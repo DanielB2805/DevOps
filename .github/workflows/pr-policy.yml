@@ -8,7 +8,7 @@ on:
       - reopened
       - ready_for_review
     branches:
-      - developer
+      - develop
       - main
 
 permissions:
@@ -29,13 +29,13 @@ jobs:
           echo "Source branch: $HEAD_REF"
           echo "Target branch: $BASE_REF"
 
-          if [[ "$BASE_REF" == "main" && "$HEAD_REF" != "developer" ]]; then
-            echo "::error::Pull requests into main must come from developer."
+          if [[ "$BASE_REF" == "main" && "$HEAD_REF" != "develop" ]]; then
+            echo "::error::Pull requests into main must come from develop."
             exit 1
           fi
 
-          if [[ "$BASE_REF" == "developer" && "$HEAD_REF" == "main" ]]; then
-            echo "::error::Pull requests from main into developer are not allowed."
+          if [[ "$BASE_REF" == "develop" && "$HEAD_REF" == "main" ]]; then
+            echo "::error::Pull requests from main into develop are not allowed."
             exit 1
           fi
 

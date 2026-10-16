@@ -1,0 +1,32 @@
+class AppError extends Error {
+  constructor(message, status = 500, details = []) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+function notFound(req, res, next) {
+  next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404));
+}
+
+function errorHandler(err, req, res, next) {
+  // Malformed JSON body from express.json()
+  if (err.type === 'entity.parse.failed') {
+    err = new AppError('Invalid JSON body', 400);
+  }
+
+  const status = err.status || 500;
+  const isProd = process.env.NODE_ENV === 'production';
+
+  // Hide internals of unexpected errors in production
+  const message = status === 500 && isProd ? 'Internal server error' : err.message;
+
+  if (status === 500) console.error(err); // log server-side only
+
+  res.status(status).json({
+    error: { message, details: err.details || [] },
+  });
+}
+
+export { AppError, notFound, errorHandler };

@@ -1,0 +1,42 @@
+name: Pull Request Policy
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+    branches:
+      - developer
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  pr-policy:
+    name: pr-policy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate branch flow
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "Source branch: $HEAD_REF"
+          echo "Target branch: $BASE_REF"
+
+          if [[ "$BASE_REF" == "main" && "$HEAD_REF" != "developer" ]]; then
+            echo "::error::Pull requests into main must come from developer."
+            exit 1
+          fi
+
+          if [[ "$BASE_REF" == "developer" && "$HEAD_REF" == "main" ]]; then
+            echo "::error::Pull requests from main into developer are not allowed."
+            exit 1
+          fi
+
+          echo "Branch flow is valid."

@@ -1,6 +1,8 @@
+# Contributing
+
 ## 1. Branching model (Git Flow)
 
-```
+```text
 main        production; auto-deploys; protected
  └─ develop integration branch; protected
      ├─ feature/<issue-no>-short-name
@@ -13,26 +15,25 @@ main        production; auto-deploys; protected
 - Branch names: lowercase, hyphen-separated, start with the issue number, e.g. `feature/user-login`.
 - Keep branches short-lived and rebase/merge `develop` into them regularly to avoid large conflicts.
 
-
 ## 2. Commit messages
 
 We use [Conventional Commits](https://www.conventionalcommits.org/):
 
-```
+```text
 <type>: <short summary in present tense> (#issue)
 ```
 
 Types: `feat`, `fix`, `docs`, `test`, `refactor`, `style`, `ci`, `chore`.
 
 Examples:
-```
+
+```text
 feat: add POST /api/auth/login endpoint (#12)
 fix: prevent crash when cart is empty (#27)
 ci: cache npm dependencies in workflow (#31)
 ```
 
 Make small, logical commits. Avoid "misc changes" or "WIP" on shared branches.
-
 
 ## 3. Pull requests
 
@@ -55,7 +56,6 @@ Make small, logical commits. Avoid "misc changes" or "WIP" on shared branches.
 - Branch up to date with the target branch
 - Merge method: **squash and merge** into `develop`; **merge commit** for releases into `main`
 
-
 ## 4. Code review
 
 **Reviewers** should check:
@@ -68,7 +68,6 @@ Make small, logical commits. Avoid "misc changes" or "WIP" on shared branches.
 **Authors** should respond to every comment (fix it or explain why not), and should not merge their own PR.
 
 Be kind and specific. Review the code, not the person.
-
 
 ## 5. Local development
 

@@ -35,6 +35,19 @@ For “Forgot password”.
 | expires_at | `timestamptz` | e.g. valid for 1 hour |
 | used_at | `timestamptz` | `NULL` until the link is used |
 
+### refresh_tokens
+
+For staying logged in (`POST /auth/refresh`) and for logout.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | `serial` | PK |
+| user_id | FK → users.id | `ON DELETE CASCADE` |
+| token_hash | `varchar(255)` | Store the token hashed |
+| expires_at | `timestamptz` | 7 days after login |
+| revoked_at | `timestamptz` | `NULL` until logout; a revoked token can't be used again |
+| created_at | `timestamptz` | Default `now()` |
+
 ### follows
 
 | Column | Type | Notes |
@@ -132,9 +145,9 @@ The chips on the sign-up page.
 
 ## Interactions
 
-### likes and saves
+### likes
 
-Two tables with the same structure.
+A like also counts as saving the recipe: the user finds all liked recipes again on their own page. There is no separate `saves` table.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -223,7 +236,7 @@ Counters on the profile and cards (recipes, followers, following, likes, number 
 
 ## Indexes
 
-Add six indexes after creating the tables, so list queries stay fast as data grows.
+Add seven indexes after creating the tables, so list queries stay fast as data grows.
 
 An index works like the index at the back of a book. Without one, a query such as “all ingredients of recipe 42” makes PostgreSQL read every row of `ingredients` (a *sequential scan*). With an index it jumps straight to the matching rows. With 50 recipes you won’t notice; with 100,000 ingredient rows the recipe page gets noticeably slower.
 
@@ -237,6 +250,9 @@ PostgreSQL automatically creates an index for every primary key and `UNIQUE` col
 | `steps(recipe_id)` | Method steps on the recipe detail page |
 | `comments(recipe_id)` | Comments on the recipe detail page |
 | `likes(recipe_id, created_at)` | Like count and “trending in the last 7 days” |
+| `recipe_categories(category_id)` | Discovery category filter: “all recipes in Dinner” |
+
+There is no index on `recipes.title`: the title search uses `ILIKE '%…%'`, and a normal index can't help with a leading `%`.
 
 ### How to create them
 
@@ -249,6 +265,7 @@ CREATE INDEX idx_ingredients_recipe_id ON ingredients (recipe_id);
 CREATE INDEX idx_steps_recipe_id       ON steps (recipe_id);
 CREATE INDEX idx_comments_recipe_id    ON comments (recipe_id);
 CREATE INDEX idx_likes_recipe_created  ON likes (recipe_id, created_at);
+CREATE INDEX idx_recipe_categories_category_id ON recipe_categories (category_id);
 ```
 
 Where they go depends on how you set up the database:

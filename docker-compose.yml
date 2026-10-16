@@ -1,20 +1,20 @@
+# Local development only. Values come from the .env file (copy .env.example to .env).
 services:
   db:
     image: postgres:16
-    container_name: recipe-db
     environment:
-      POSTGRES_USER: recipe
-      POSTGRES_PASSWORD: recipe
-      POSTGRES_DB: recipe_app
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
     ports:
-        - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-          - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-        test: ["CMD-SHELL", "pg_isready -U recipe -d recipe_app"]
-        interval: 5s
-        timeout: 3s
-        retries: 10
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   pgdata:

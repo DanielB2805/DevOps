@@ -2,7 +2,7 @@
 
 | Person | Area |
 |---|---|
-| A | Backend: auth / users / favorites |
+| A | Backend: auth / users / likes |
 | B | Frontend: layout / auth / profile / dashboard |
 | C | Recipes (full-stack) |
 | D | Database / DevOps / AWS |
@@ -21,7 +21,7 @@ Some tasks block other people and should be done first in week 1:
 ## Week 1 (everyone)
 
 - [ ] Agree on the DB schema
-- [ ] Write the API endpoints and response formats into `API.md`
+- [ ] Write the API endpoints and response formats into [`API.md`](API.md)
 - [ ] Backend structure + auth middleware (A + C together)
 - [ ] Agree on branch and PR rules
 - [ ] Rough wireframes
@@ -53,7 +53,7 @@ Reusable `validate(schema)` middleware with zod.
 ## Phase 1 – Auth
 
 ### A-04 POST /auth/register
-Takes email, username and password (min 8 characters). Hashes the password with bcrypt. A duplicate email or username returns 409.
+Takes first name, last name, email, password (min 8 characters) and optional diet preferences. There are no usernames: users are identified by their uuid. Hashes the password with bcrypt. A duplicate email returns 409.
 **Done when:** the password is never in a response and is stored hashed in the DB.
 
 ### A-05 POST /auth/login
@@ -69,7 +69,7 @@ Returns the logged-in user, without the password.
 **Done when:** B can check on page load whether someone is logged in.
 
 ### A-08 POST /auth/refresh + /auth/logout
-Refresh returns a new access token. Logout deletes the cookie and invalidates the refresh token.
+Refresh returns a new access token. Refresh tokens are stored hashed in the `refresh_tokens` table. Logout deletes the cookie and sets `revoked_at` on the token.
 **Done when:** refreshing fails after logout.
 
 ### A-09 Rate limiting
@@ -79,35 +79,37 @@ Refresh returns a new access token. Logout deletes the cookie and invalidates th
 ## Phase 2 – Users
 
 ### A-10 GET /users/:id
-Public profile with username, bio, avatar, join date and number of recipes. Never includes the email.
+Public profile with first and last name, bio, avatar, cover image, join date, badges and counters (recipes, followers, following, likes received). `:id` is the user's uuid. Never includes the email.
 **Done when:** B can build the profile page with it.
 
 ### A-11 PUT /users/me
-Edit username and bio, with validation. The username must stay unique.
+Edit first name, last name and bio, with validation.
 **Done when:** a user can only change their own profile.
 
 ### A-12 Avatar upload
 Same upload logic as C's recipe images (agree with C). Max 2 MB, images only.
 **Done when:** the avatar shows up on the profile.
 
-## Phase 3 – Favorites
+## Phase 3 – Likes
 
-### A-13 POST / DELETE /recipes/:id/favorite
-Mark or unmark a recipe as a favorite. Sending it twice causes no error. A non-existent recipe returns 404.
-**Done when:** the favorites table (from D) is filled correctly.
+A like also counts as saving the recipe: users find their liked recipes again on their own page. There is no separate save or favorite function.
 
-### A-14 GET /users/me/favorites
+### A-13 POST / DELETE /recipes/:id/like
+Like or unlike a recipe. Returns `isLiked` and the new like count. Sending it twice causes no error. A non-existent recipe returns 404.
+**Done when:** the `likes` table (from D) is filled correctly.
+
+### A-14 GET /users/me/liked
 Paginated, in the same recipe format as C's list.
 **Done when:** B can use the response directly with C's RecipeCard.
 
-### A-15 isFavorited in recipe responses (with C)
-Recipe responses include `isFavorited: true/false` for the logged-in user.
+### A-15 isLiked in recipe responses (with C)
+Recipe responses include `isLiked: true/false` for the logged-in user.
 **Done when:** the heart button shows the right state.
 
 ## Phase 4 – Finish
 
 ### A-16 Tests
-Supertest tests for register, login, middleware (401) and favorites.
+Supertest tests for register, login, middleware (401) and likes.
 **Done when:** they run green in GitHub Actions.
 
 ### A-17 Swagger docs
@@ -155,7 +157,7 @@ Email and password, client-side validation, and server errors shown. After login
 **Done when:** a wrong password shows a clear message.
 
 ### B-08 Register page
-Username, email, password and password confirmation. Shows "email already taken" on a 409. Logs the user in automatically after success.
+First name, last name, email, password, password confirmation and diet preference chips. Shows "email already taken" on a 409. Logs the user in automatically after success.
 **Done when:** all validation errors show up under the right field.
 
 ### B-09 Protected routes
@@ -163,35 +165,35 @@ Username, email, password and password confirmation. Shows "email already taken"
 **Done when:** `/dashboard` and `/recipes/new` can't be opened without a login.
 
 ### B-10 User menu + logout
-Avatar and name in the navbar, with a dropdown for profile, dashboard and logout.
+Avatar and first name in the navbar, with a dropdown for profile, dashboard and logout.
 **Done when:** logout clears the state and redirects to the home page.
 
 ## Phase 2 – Profile
 
 ### B-11 Public profile page
-Avatar, username, bio, join date and a grid of the user's recipes (using C's RecipeCard).
+Cover image, avatar, first and last name, bio, join date, counters, badges and a grid of the user's recipes (using C's RecipeCard).
 **Done when:** a non-existent user shows a "not found" message.
 
 ### B-12 Edit profile page
-Form for username and bio, plus avatar upload with a preview.
+Form for first name, last name and bio, plus avatar and cover upload with a preview.
 **Done when:** the changes show up in the navbar immediately.
 
 ## Phase 3 – Dashboard
 
 ### B-13 Dashboard layout
-Tabs for "My recipes" and "Favorites", plus a "New recipe" button.
-**Done when:** the selected tab shows in the URL (`?tab=favorites`).
+Tabs for "My recipes" and "Liked recipes", plus a "New recipe" button.
+**Done when:** the selected tab shows in the URL (`?tab=liked`).
 
 ### B-14 My recipes tab
 RecipeCards with edit and delete buttons. Delete uses C's API and the confirm modal.
 **Done when:** a deleted recipe disappears from the list without a reload.
 
-### B-15 Favorite button + favorites tab
-A heart button component that updates right away and rolls back on an error. C uses it on the detail page.
-**Done when:** favoriting on the detail page shows up in the dashboard.
+### B-15 Like button + liked recipes tab
+A heart button component that updates right away (`isLiked` and like count) and rolls back on an error. C uses it on the detail page and the RecipeCard.
+**Done when:** liking on the detail page shows up in the "Liked recipes" tab.
 
 ### B-16 (Optional) Stats
-Number of recipes and favorites received.
+Number of recipes and likes received.
 
 ## Phase 4 – Finish
 
@@ -216,25 +218,31 @@ Order: first **show** recipes, then **create**, then **edit/delete**, finally **
 ## Phase 0 – Prep (week 1, with the team)
 
 ### C-01 Define recipe data model
-Agree with D on the fields for `recipes`, `ingredients`, `steps` and `categories`.
+Agree with D on the fields for `recipes`, `ingredient_sections`, `ingredients`, `steps`, `categories` and `recipe_categories`, as defined in [`database-schema.md`](database-schema.md).
 **Done when:** the schema is in Prisma and D has run the migration.
 
 ### C-02 Define recipe API contract
-Write the recipe endpoints and the JSON format into `API.md`, for example:
+Write the recipe endpoints and the JSON format into [`API.md`](API.md) (`RecipeCard` and `RecipeDetail`). Shortened example:
 
 ```json
 {
-  "id": 1,
+  "id": "0b8e7d6c-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
   "title": "Spaghetti Carbonara",
   "description": "...",
-  "imageUrl": "/uploads/abc.jpg",
-  "prepTime": 25,
+  "coverUrl": "/uploads/recipes/abc.webp",
+  "prepMinutes": 10,
+  "cookMinutes": 15,
+  "totalMinutes": 25,
   "servings": 2,
-  "category": { "id": 3, "name": "Pasta" },
-  "author": { "id": 7, "username": "lena" },
-  "ingredients": [{ "name": "Eggs", "amount": "3", "unit": "pcs" }],
-  "steps": [{ "order": 1, "text": "Boil the pasta..." }],
-  "createdAt": "2026-10-16T09:00:00Z"
+  "difficulty": "easy",
+  "categories": [{ "id": 3, "name": "Pasta", "slug": "pasta", "type": "dish" }],
+  "author": { "id": "6f1c2a9e-…", "firstName": "Lena", "lastName": "Hofer", "avatarUrl": null },
+  "ingredientSections": [
+    { "id": null, "title": null, "position": 0, "ingredients": [{ "id": 21, "position": 0, "quantity": 3, "unit": null, "name": "eggs", "note": null }] }
+  ],
+  "steps": [{ "id": 31, "position": 1, "title": "Cook the pasta", "description": "Boil the pasta..." }],
+  "isLiked": false,
+  "publishedAt": "2026-10-16T09:00:00Z"
 }
 ```
 
@@ -249,11 +257,11 @@ Create a `mockRecipes.json` with 5–10 recipes in exactly this format.
 ## Phase 1 – Show recipes
 
 ### C-04 GET /recipes
-List of recipes with simple pagination (`?page=1&limit=12`). Return `items`, `total` and `page`.
+List of published, public recipes with simple pagination (`?page=1&limit=12`). Return `items`, `total`, `page` and `limit`.
 **Done when:** the endpoint returns the seed recipes and a page 2 works.
 
 ### C-05 GET /recipes/:id
-One recipe including ingredients, steps, category and author.
+One recipe including ingredient sections, ingredients, steps, categories and author.
 **Done when:** a non-existent ID returns 404 instead of crashing.
 
 ### C-06 GET /categories
@@ -261,7 +269,7 @@ List of all categories (for filters and the form later).
 **Done when:** it returns the categories from the seed data.
 
 ### C-07 Recipe card component
-Shows image, title, prep time, category and author, and links to the detail page. Uses a placeholder image if there is none.
+Shows cover image, title, total time, categories, author and the like button (B-15), and links to the detail page. Uses a placeholder image if there is none.
 **Done when:** the card looks good with long titles and without an image.
 
 ### C-08 Recipe list page
@@ -269,31 +277,31 @@ Grid of recipe cards on the home page, first with mock data, then with `GET /rec
 **Done when:** real recipes from the DB are shown and loading and error states are visible.
 
 ### C-09 Recipe detail page
-Large image, title, info (time, servings, category), ingredient list, numbered steps and author with a link to the profile.
+Large cover image, title, info (prep/cook time, servings, difficulty, categories), ingredient list grouped by section, numbered steps, cook's note and author with a link to the profile.
 **Done when:** opening `/recipes/1` directly in the browser works, and a non-existent ID shows a "not found" message.
 
 ## Phase 2 – Create recipes
 
 ### C-10 POST /recipes
-Logged-in users only (auth middleware). Validate with zod: title required, at least 1 ingredient and 1 step, prep time and servings positive. Save the recipe, ingredients and steps in one transaction.
+Logged-in users only (auth middleware). Validate with zod, using the rules in `API.md`: a draft only needs a title; to publish (`"publish": true`) it also needs a cover image, at least 1 ingredient and 1 step, prep/cook time, servings and difficulty. Save the recipe, ingredient sections, ingredients, steps and categories in one transaction.
 **Done when:** without a login it returns 401, with invalid data 400 plus clear error messages, and with valid data 201 plus the new recipe.
 
 ### C-11 Create recipe form (basic fields)
-Page `/recipes/new`: title, description, category (dropdown from C-06), prep time and servings. Logged-in users only.
+Page `/recipes/new`: title, description, categories (multi-select from C-06), prep time, cook time, servings, difficulty, cook's note, visibility and "allow comments". Buttons for "Save draft" and "Publish". Logged-in users only.
 **Done when:** the form shows validation errors under the fields and redirects to the new recipe after saving.
 
 ### C-12 Dynamic ingredients
-Rows with name, amount and unit. "Add ingredient" and remove buttons.
-**Done when:** you can add or remove any number of rows and empty rows are not sent.
+Rows with quantity (number), unit, name and note. "Add ingredient", remove and "Add section" buttons (e.g. "For the sauce").
+**Done when:** you can add or remove any number of rows and sections, and empty rows are not sent.
 
 ### C-13 Dynamic steps
-Text fields for steps with automatic numbering. Add, remove and move up/down.
+Steps with a title and a description, numbered automatically. Add, remove and move up/down.
 **Done when:** the order is saved correctly and shows correctly on the detail page.
 
 ## Phase 3 – Images
 
 ### C-14 Recipe image upload (backend)
-Upload endpoint with multer. Allow only jpg, png and webp, max 5 MB, and store files under a random name. Return the image URL.
+`POST /uploads/recipe-image` with multer. Allow only jpg, png and webp, max 5 MB, and store files under a random name. Return the image URL.
 **Done when:** wrong file types and files that are too big are rejected.
 
 ### C-15 Image upload in the form (frontend)
@@ -305,11 +313,11 @@ File picker with a preview and a remove button. Upload first, then save the reci
 ## Phase 4 – Edit & delete
 
 ### C-16 PUT /recipes/:id
-Only the author may edit (otherwise 403). Ingredients and steps are replaced completely.
+Only the author may edit (otherwise 403). Ingredient sections, ingredients, steps and categories are replaced completely.
 **Done when:** another user gets 403 and the author can change everything.
 
 ### C-17 DELETE /recipes/:id
-Only the author. Ingredients, steps and favorites are deleted along with the recipe (cascade).
+Only the author. Ingredient sections, ingredients, steps, likes and comments are deleted along with the recipe (cascade).
 **Done when:** the recipe is gone and no orphaned rows are left in the DB.
 
 ### C-18 Edit recipe page
@@ -323,11 +331,11 @@ Delete button on the detail page with a confirmation dialog (modal from B), then
 ## Phase 5 – Search & filters
 
 ### C-20 Search and filters (backend)
-Extend `GET /recipes`: `?search=` (title, case-insensitive), `?category=`, `?maxTime=` and `?author=`, plus sorting by newest.
+Extend `GET /recipes`: `?search=` (title, case-insensitive), `?category=` (one or more category slugs, comma-separated), `?difficulty=`, `?maxTime=` (total time) and `?author=` (user uuid), plus `?sort=newest|trending|popular` (newest = by `publishedAt`).
 **Done when:** the filters can be combined and pagination still works.
 
 ### C-21 Search bar and filters (frontend)
-Search field (with a short delay before it searches) and filters for category and max time. The filters show up in the URL (`?search=pasta&category=3`).
+Search field (with a short delay before it searches) and filters for category and max time. The filters show up in the URL (`?search=pasta&category=dinner,vegetarian`).
 **Done when:** reloading the page keeps the filters, and an empty result shows "No recipes found".
 
 ### C-22 Pagination UI
@@ -362,15 +370,15 @@ Prisma in the backend, with npm scripts for `migrate`, `studio` and `seed`.
 **Done when:** `npx prisma studio` shows the DB.
 
 ### D-03 Schema
-Tables `users`, `recipes`, `ingredients`, `steps`, `categories` and `favorites`, plus a refresh tokens table if A needs one. Add relations, `onDelete: Cascade`, a unique constraint on `(userId, recipeId)` in favorites, and `createdAt`/`updatedAt`.
+All 19 tables from [`database-schema.md`](database-schema.md), including `refresh_tokens` for A. Add the relations, `onDelete: Cascade` / `SetNull` as noted there, the composite primary keys (e.g. `(userId, recipeId)` in `likes`, so nobody can like twice), and `createdAt`/`updatedAt`.
 **Done when:** the migration runs and an ER diagram is in the README.
 
 ### D-04 Indexes
-On `recipes.title`, `categoryId`, `authorId` and `createdAt`.
-**Done when:** C's search and filters use these fields.
+The seven indexes from the "Indexes" section in `database-schema.md`.
+**Done when:** `EXPLAIN` shows an "Index Scan" for C's list, detail and filter queries.
 
 ### D-05 Seed data
-3 test users (passwords documented in the README), 6–8 categories, 15–20 recipes with ingredients and steps, and a few favorites.
+3 test users (passwords documented in the README), 6–8 categories, 15–20 recipes with ingredients and steps, and a few likes.
 **Done when:** `npm run seed` resets the DB and fills it again.
 
 ### D-06 README: local setup
@@ -406,7 +414,7 @@ Put the real GitHub names in, and require 1 review plus a green CI.
 **Done when:** you can't push directly to `main`.
 
 ### D-13 Help A
-Once Phase 0 to 2 are done, take over a task from A (e.g. A-13 to A-15 favorites).
+Once Phase 0 to 2 are done, take over a task from A (e.g. A-13 to A-15 likes).
 
 ## Phase 3 – AWS
 

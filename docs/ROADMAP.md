@@ -2,10 +2,10 @@
 
 | Person | Area |
 |---|---|
-| A | Backend: auth / users / likes |
-| B | Frontend: layout / auth / profile / dashboard |
-| C | Recipes (full-stack) |
-| D | Database / DevOps / AWS |
+| Soeren | Backend: auth / users / likes |
+| Chris | Frontend: layout / auth / profile / dashboard |
+| Daniel | Recipes (full-stack) |
+| Radhika | Database / DevOps / AWS |
 
 ## Who has to deliver first
 
@@ -13,18 +13,18 @@ Some tasks block other people and should be done first in week 1:
 
 | Who | What | Who is waiting |
 |---|---|---|
-| D | D-01 to D-05 (database, schema, seed data) | Everyone |
-| A | A-01 and A-06 (backend structure, auth middleware) | C |
-| B | B-01, B-03, B-05 (routing, components, API client) | C |
-| C | C-02 (recipe JSON format) | B (dashboard) |
+| Radhika | D-01 to D-05 (database, schema, seed data) | Everyone |
+| Soeren | A-01 and A-06 (backend structure, auth middleware) | Daniel |
+| Chris | B-01, B-03, B-05 (routing, components, API client) | Daniel |
+| Daniel | C-02 (recipe JSON format) | Chris (dashboard) |
 
 ## Week 1 (everyone)
 
-- [ ] Agree on the DB schema
-- [ ] Write the API endpoints and response formats into [`API.md`](API.md)
-- [ ] Backend structure + auth middleware (A + C together)
-- [ ] Agree on branch and PR rules
-- [ ] Rough wireframes
+- [X] Agree on the DB schema
+- [X] Write the API endpoints and response formats into [`API.md`](API.md)
+- [X] Backend structure + auth middleware (Soeren + Daniel together)
+- [X] Agree on branch and PR rules
+- [X] Rough wireframes
 
 ## Rules
 
@@ -34,13 +34,13 @@ Some tasks block other people and should be done first in week 1:
 
 ---
 
-# Person A – Backend: auth / users
+# Soeren – Backend: auth / users
 
 ## Phase 0 – Foundation (week 1)
 
-### A-01 Backend structure (with C)
+### A-01 Backend structure (with Daniel)
 Express app with folders `routes/`, `controllers/`, `services/`, `middleware/`, plus a `GET /health` endpoint.
-**Done when:** the server starts, `/health` returns 200, and C knows where the recipe code goes.
+**Done when:** the server starts, `/health` returns 200, and Daniel knows where the recipe code goes.
 
 ### A-02 Error handling
 Central error middleware with one error format for the whole API: `{ "error": { "message": "...", "details": [...] } }`.
@@ -48,7 +48,7 @@ Central error middleware with one error format for the whole API: `{ "error": { 
 
 ### A-03 Validation middleware
 Reusable `validate(schema)` middleware with zod.
-**Done when:** C uses it for the recipe endpoints too.
+**Done when:** Daniel uses it for the recipe endpoints too.
 
 ## Phase 1 – Auth
 
@@ -58,15 +58,15 @@ Takes first name, last name, email, password (min 8 characters) and optional die
 
 ### A-05 POST /auth/login
 Returns an access token (JWT, 15 min) and sets a refresh token as an httpOnly cookie (7 days). A wrong email and a wrong password both return the same 401 message.
-**Done when:** login works with the seed users from D.
+**Done when:** login works with the seed users from Radhika.
 
-### A-06 Auth middleware (high priority, C needs it)
+### A-06 Auth middleware (high priority, Daniel needs it)
 `requireAuth` reads the Bearer token and sets `req.user`.
-**Done when:** a missing, invalid or expired token returns 401, and C can use the middleware.
+**Done when:** a missing, invalid or expired token returns 401, and Daniel can use the middleware.
 
 ### A-07 GET /auth/me
 Returns the logged-in user, without the password.
-**Done when:** B can check on page load whether someone is logged in.
+**Done when:** Chris can check on page load whether someone is logged in.
 
 ### A-08 POST /auth/refresh + /auth/logout
 Refresh returns a new access token. Refresh tokens are stored hashed in the `refresh_tokens` table. Logout deletes the cookie and sets `revoked_at` on the token.
@@ -80,14 +80,14 @@ Refresh returns a new access token. Refresh tokens are stored hashed in the `ref
 
 ### A-10 GET /users/:id
 Public profile with first and last name, bio, avatar, cover image, join date, badges and counters (recipes, followers, following, likes received). `:id` is the user's uuid. Never includes the email.
-**Done when:** B can build the profile page with it.
+**Done when:** Chris can build the profile page with it.
 
 ### A-11 PUT /users/me
 Edit first name, last name and bio, with validation.
 **Done when:** a user can only change their own profile.
 
 ### A-12 Avatar upload
-Same upload logic as C's recipe images (agree with C). Max 2 MB, images only.
+Same upload logic as Daniel's recipe images (agree with Daniel). Max 2 MB, images only.
 **Done when:** the avatar shows up on the profile.
 
 ## Phase 3 – Likes
@@ -96,13 +96,13 @@ A like also counts as saving the recipe: users find their liked recipes again on
 
 ### A-13 POST / DELETE /recipes/:id/like
 Like or unlike a recipe. Returns `isLiked` and the new like count. Sending it twice causes no error. A non-existent recipe returns 404.
-**Done when:** the `likes` table (from D) is filled correctly.
+**Done when:** the `likes` table (from Radhika) is filled correctly.
 
 ### A-14 GET /users/me/liked
-Paginated, in the same recipe format as C's list.
-**Done when:** B can use the response directly with C's RecipeCard.
+Paginated, in the same recipe format as Daniel's list.
+**Done when:** Chris can use the response directly with Daniel's RecipeCard.
 
-### A-15 isLiked in recipe responses (with C)
+### A-15 isLiked in recipe responses (with Daniel)
 Recipe responses include `isLiked: true/false` for the logged-in user.
 **Done when:** the heart button shows the right state.
 
@@ -113,7 +113,7 @@ Supertest tests for register, login, middleware (401) and likes.
 **Done when:** they run green in GitHub Actions.
 
 ### A-17 Swagger docs
-All endpoints, including C's, documented at `/api/docs`.
+All endpoints, including Daniel's, documented at `/api/docs`.
 **Done when:** the frontend team can look up any endpoint there.
 
 ### A-18 Security basics
@@ -122,7 +122,7 @@ Add helmet, restrict CORS to the frontend URL only, and keep no secrets in the c
 
 ---
 
-# Person B – Frontend: layout / auth / profile / dashboard
+# Chris – Frontend: layout / auth / profile / dashboard
 
 ## Phase 0 – Foundation (week 1, others depend on this)
 
@@ -136,7 +136,7 @@ Navbar (logo, links, login/register buttons or user menu), footer and content co
 
 ### B-03 Base components
 Button (primary/secondary/danger, loading state), Input and Textarea (with label and error text), Select, Card, Modal (confirm dialog), Spinner and EmptyState.
-**Done when:** C can use them, and there is one demo page that shows all of them.
+**Done when:** Daniel can use them, and there is one demo page that shows all of them.
 
 ### B-04 Styles
 Colors, fonts and spacing as CSS variables or Tailwind config.
@@ -144,9 +144,9 @@ Colors, fonts and spacing as CSS variables or Tailwind config.
 
 ### B-05 API client
 Axios instance with the base URL from `.env`. It attaches the token automatically, and on a 401 it tries one refresh, then logs the user out.
-**Done when:** C and B only use this client, never plain `fetch`.
+**Done when:** Daniel and Chris only use this client, never plain `fetch`.
 
-## Phase 1 – Auth (use mock data until A is ready)
+## Phase 1 – Auth (use mock data until Soeren is ready)
 
 ### B-06 Auth context
 Holds `user`, `login()`, `logout()`, `register()` and `loading`. Calls `/auth/me` on app start. Keeps the access token in memory only, not in localStorage.
@@ -171,7 +171,7 @@ Avatar and first name in the navbar, with a dropdown for profile, dashboard and 
 ## Phase 2 – Profile
 
 ### B-11 Public profile page
-Cover image, avatar, first and last name, bio, join date, counters, badges and a grid of the user's recipes (using C's RecipeCard).
+Cover image, avatar, first and last name, bio, join date, counters, badges and a grid of the user's recipes (using Daniel's RecipeCard).
 **Done when:** a non-existent user shows a "not found" message.
 
 ### B-12 Edit profile page
@@ -185,11 +185,11 @@ Tabs for "My recipes" and "Liked recipes", plus a "New recipe" button.
 **Done when:** the selected tab shows in the URL (`?tab=liked`).
 
 ### B-14 My recipes tab
-RecipeCards with edit and delete buttons. Delete uses C's API and the confirm modal.
+RecipeCards with edit and delete buttons. Delete uses Daniel's API and the confirm modal.
 **Done when:** a deleted recipe disappears from the list without a reload.
 
 ### B-15 Like button + liked recipes tab
-A heart button component that updates right away (`isLiked` and like count) and rolls back on an error. C uses it on the detail page and the RecipeCard.
+Soeren heart button component that updates right away (`isLiked` and like count) and rolls back on an error. Daniel uses it on the detail page and the RecipeCard.
 **Done when:** liking on the detail page shows up in the "Liked recipes" tab.
 
 ### B-16 (Optional) Stats
@@ -211,15 +211,15 @@ Component tests for login validation and protected routes.
 
 ---
 
-# Person C – Recipes (full-stack)
+# Daniel – Recipes (full-stack)
 
 Order: first **show** recipes, then **create**, then **edit/delete**, finally **search** and polish.
 
 ## Phase 0 – Prep (week 1, with the team)
 
 ### C-01 Define recipe data model
-Agree with D on the fields for `recipes`, `ingredient_sections`, `ingredients`, `steps`, `categories` and `recipe_categories`, as defined in [`database-schema.md`](database-schema.md).
-**Done when:** the schema is in Prisma and D has run the migration.
+Agree with Radhika on the fields for `recipes`, `ingredient_sections`, `ingredients`, `steps`, `categories` and `recipe_categories`, as defined in [`database-schema.md`](database-schema.md).
+**Done when:** the schema is in Prisma and Radhika has run the migration.
 
 ### C-02 Define recipe API contract
 Write the recipe endpoints and the JSON format into [`API.md`](API.md) (`RecipeCard` and `RecipeDetail`). Shortened example:
@@ -246,13 +246,13 @@ Write the recipe endpoints and the JSON format into [`API.md`](API.md) (`RecipeC
 }
 ```
 
-**Done when:** the team has agreed on the format and B knows what the dashboard gets.
+**Done when:** the team has agreed on the format and Chris knows what the dashboard gets.
 
 ### C-03 Mock data
 Create a `mockRecipes.json` with 5–10 recipes in exactly this format.
 **Done when:** the frontend can work without a backend.
 
-> Depends on: D (tables), A (auth middleware), B (layout, base components, API client)
+> Depends on: Radhika (tables), Soeren (auth middleware), Chris (layout, base components, API client)
 
 ## Phase 1 – Show recipes
 
@@ -308,7 +308,7 @@ Steps with a title and a description, numbered automatically. Add, remove and mo
 File picker with a preview and a remove button. Upload first, then save the recipe with the image URL.
 **Done when:** the image shows up on the card and the detail page.
 
-> Later: when D switches to S3, only the storage location in C-14 changes.
+> Later: when Radhika switches to S3, only the storage location in C-14 changes.
 
 ## Phase 4 – Edit & delete
 
@@ -325,7 +325,7 @@ Only the author. Ingredient sections, ingredients, steps, likes and comments are
 **Done when:** the edit button only shows for the author, and changes appear immediately after saving.
 
 ### C-19 Delete with confirmation
-Delete button on the detail page with a confirmation dialog (modal from B), then redirect to the home page.
+Delete button on the detail page with a confirmation dialog (modal from Chris), then redirect to the home page.
 **Done when:** nothing gets deleted by accident.
 
 ## Phase 5 – Search & filters
@@ -353,11 +353,11 @@ Check every recipe page at phone width: 1 column grid, usable form, no horizonta
 **Done when:** everything is checked in the browser's dev tools at 375px.
 
 ### C-25 Polish
-Consistent loading and error states, a cleaned-up console, and a quick check with B that the "My recipes" dashboard uses the same recipe card.
+Consistent loading and error states, a cleaned-up console, and a quick check with Chris that the "My recipes" dashboard uses the same recipe card.
 
 ---
 
-# Person D – DB / DevOps
+# Radhika – DB / DevOps
 
 ## Phase 0 – Database (week 1, everyone waits on this)
 
@@ -370,12 +370,12 @@ Prisma in the backend, with npm scripts for `migrate`, `studio` and `seed`.
 **Done when:** `npx prisma studio` shows the DB.
 
 ### D-03 Schema
-All 19 tables from [`database-schema.md`](database-schema.md), including `refresh_tokens` for A. Add the relations, `onDelete: Cascade` / `SetNull` as noted there, the composite primary keys (e.g. `(userId, recipeId)` in `likes`, so nobody can like twice), and `createdAt`/`updatedAt`.
+All 19 tables from [`database-schema.md`](database-schema.md), including `refresh_tokens` for Soeren. Add the relations, `onDelete: Cascade` / `SetNull` as noted there, the composite primary keys (e.g. `(userId, recipeId)` in `likes`, so nobody can like twice), and `createdAt`/`updatedAt`.
 **Done when:** the migration runs and an ER diagram is in the README.
 
 ### D-04 Indexes
 The seven indexes from the "Indexes" section in `database-schema.md`.
-**Done when:** `EXPLAIN` shows an "Index Scan" for C's list, detail and filter queries.
+**Done when:** `EXPLAIN` shows an "Index Scan" for Daniel's list, detail and filter queries.
 
 ### D-05 Seed data
 3 test users (passwords documented in the README), 6–8 categories, 15–20 recipes with ingredients and steps, and a few likes.
@@ -413,8 +413,8 @@ Add the workflows, adjust the script names, and get all checks green.
 Put the real GitHub names in, and require 1 review plus a green CI.
 **Done when:** you can't push directly to `main`.
 
-### D-13 Help A
-Once Phase 0 to 2 are done, take over a task from A (e.g. A-13 to A-15 likes).
+### D-13 Help Soeren
+Once Phase 0 to 2 are done, take over a task from Soeren (e.g. A-13 to A-15 likes).
 
 ## Phase 3 – AWS
 
@@ -430,7 +430,7 @@ IAM users for the team, no root account usage, MFA, and **set a budget alarm** (
 Postgres on a free-tier instance, not publicly reachable, with access only from the EC2 instance.
 **Done when:** the backend on EC2 can connect.
 
-### D-17 S3 for images (with A + C)
+### D-17 S3 for images (with Soeren + Daniel)
 Create the bucket and switch the upload code to S3.
 **Done when:** new images land in S3 and display correctly.
 

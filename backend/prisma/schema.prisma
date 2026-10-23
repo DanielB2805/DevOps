@@ -11,3 +11,292 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// Tables follow docs/database-schema.md.
+// Fields are camelCase in code and snake_case in the database (@map / @@map).
+
+// ---------- Users ----------
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  firstName    String   @map("first_name") @db.VarChar(100)
+  lastName     String   @map("last_name") @db.VarChar(100)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  bio          String?
+  avatarUrl    String?  @map("avatar_url")
+  coverUrl     String?  @map("cover_url")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  passwordResets    PasswordReset[]
+  refreshTokens     RefreshToken[]
+  following         Follow[]             @relation("follower")
+  followers         Follow[]             @relation("following")
+  recipes           Recipe[]
+  dietPreferences   UserDietPreference[]
+  likes             Like[]
+  comments          Comment[]
+  commentLikes      CommentLike[]
+  collections       Collection[]
+  shoppingListItems ShoppingListItem[]
+  badges            UserBadge[]
+
+  @@map("users")
+}
+
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model Follow {
+  followerId  String   @map("follower_id") @db.Uuid
+  followingId String   @map("following_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  follower  User @relation("follower", fields: [followerId], references: [id])
+  following User @relation("following", fields: [followingId], references: [id])
+
+  @@id([followerId, followingId])
+  @@map("follows")
+}
+
+// ---------- Recipes ----------
+
+model Recipe {
+  id            String    @id @default(uuid()) @db.Uuid
+  authorId      String    @map("author_id") @db.Uuid
+  title         String    @db.VarChar(150)
+  description   String?
+  coverUrl      String?   @map("cover_url")
+  prepMinutes   Int?      @map("prep_minutes")
+  cookMinutes   Int?      @map("cook_minutes")
+  servings      Int?
+  difficulty    String?   @db.VarChar(10)
+  cookNote      String?   @map("cook_note")
+  visibility    String    @default("public") @db.VarChar(10)
+  allowComments Boolean   @default(true) @map("allow_comments")
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  author             User                @relation(fields: [authorId], references: [id])
+  ingredientSections IngredientSection[]
+  ingredients        Ingredient[]
+  steps              Step[]
+  categories         RecipeCategory[]
+  likes              Like[]
+  comments           Comment[]
+  collections        CollectionRecipe[]
+  shoppingListItems  ShoppingListItem[]
+
+  @@map("recipes")
+}
+
+model IngredientSection {
+  id       Int     @id @default(autoincrement())
+  recipeId String  @map("recipe_id") @db.Uuid
+  title    String? @db.VarChar(100)
+  position Int
+
+  recipe      Recipe       @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredients Ingredient[]
+
+  @@map("ingredient_sections")
+}
+
+model Ingredient {
+  id        Int      @id @default(autoincrement())
+  recipeId  String   @map("recipe_id") @db.Uuid
+  sectionId Int?     @map("section_id")
+  position  Int
+  quantity  Decimal? @db.Decimal(10, 2)
+  unit      String?  @db.VarChar(20)
+  name      String   @db.VarChar(200)
+  note      String?  @db.VarChar(200)
+
+  recipe  Recipe             @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  section IngredientSection? @relation(fields: [sectionId], references: [id])
+
+  @@map("ingredients")
+}
+
+model Step {
+  id          Int     @id @default(autoincrement())
+  recipeId    String  @map("recipe_id") @db.Uuid
+  position    Int
+  title       String? @db.VarChar(150)
+  description String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@map("steps")
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String @db.VarChar(50)
+  slug String @unique @db.VarChar(50)
+  type String @db.VarChar(20)
+
+  recipes         RecipeCategory[]
+  dietPreferences UserDietPreference[]
+
+  @@map("categories")
+}
+
+model RecipeCategory {
+  recipeId   String @map("recipe_id") @db.Uuid
+  categoryId Int    @map("category_id")
+
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@id([recipeId, categoryId])
+  @@map("recipe_categories")
+}
+
+model UserDietPreference {
+  userId     String @map("user_id") @db.Uuid
+  categoryId Int    @map("category_id")
+
+  user     User     @relation(fields: [userId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@id([userId, categoryId])
+  @@map("user_diet_preferences")
+}
+
+// ---------- Interactions ----------
+
+model Like {
+  userId    String   @map("user_id") @db.Uuid
+  recipeId  String   @map("recipe_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user   User   @relation(fields: [userId], references: [id])
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+  @@map("likes")
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  recipeId  String   @map("recipe_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  parentId  Int?     @map("parent_id")
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  recipe  Recipe        @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  author  User          @relation(fields: [authorId], references: [id])
+  parent  Comment?      @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[]     @relation("replies")
+  likes   CommentLike[]
+
+  @@map("comments")
+}
+
+model CommentLike {
+  userId    String   @map("user_id") @db.Uuid
+  commentId Int      @map("comment_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user    User    @relation(fields: [userId], references: [id])
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, commentId])
+  @@map("comment_likes")
+}
+
+// ---------- Collections and shopping list ----------
+
+model Collection {
+  id          Int      @id @default(autoincrement())
+  ownerId     String   @map("owner_id") @db.Uuid
+  name        String   @db.VarChar(100)
+  description String?
+  isPublic    Boolean  @default(false) @map("is_public")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  owner   User               @relation(fields: [ownerId], references: [id])
+  recipes CollectionRecipe[]
+
+  @@map("collections")
+}
+
+model CollectionRecipe {
+  collectionId Int      @map("collection_id")
+  recipeId     String   @map("recipe_id") @db.Uuid
+  addedAt      DateTime @default(now()) @map("added_at") @db.Timestamptz
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, recipeId])
+  @@map("collection_recipes")
+}
+
+model ShoppingListItem {
+  id        Int      @id @default(autoincrement())
+  userId    String   @map("user_id") @db.Uuid
+  recipeId  String?  @map("recipe_id") @db.Uuid
+  name      String   @db.VarChar(200)
+  quantity  Decimal? @db.Decimal(10, 2)
+  unit      String?  @db.VarChar(20)
+  checked   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user   User    @relation(fields: [userId], references: [id])
+  recipe Recipe? @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+
+  @@map("shopping_list_items")
+}
+
+// ---------- Badges ----------
+
+model Badge {
+  id          Int     @id @default(autoincrement())
+  name        String  @db.VarChar(50)
+  icon        String  @db.VarChar(50)
+  description String?
+
+  users UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  userId    String   @map("user_id") @db.Uuid
+  badgeId   Int      @map("badge_id")
+  awardedAt DateTime @default(now()) @map("awarded_at") @db.Timestamptz
+
+  user  User  @relation(fields: [userId], references: [id])
+  badge Badge @relation(fields: [badgeId], references: [id])
+
+  @@id([userId, badgeId])
+  @@map("user_badges")
+}

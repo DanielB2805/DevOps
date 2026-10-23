@@ -71,6 +71,14 @@ docker compose up db -d
 
 > **Warning:** `docker compose down -v` deletes all data stored in the local database.
 
+If `npm run migrate` fails on Windows with **`spawn UNKNOWN`**, Windows Smart App Control is blocking Prisma's schema engine (`schema-engine-windows.exe`). Run the migration in a Docker container instead, from the repository root:
+
+```bash
+docker compose run --rm migrate
+```
+
+The container reads the credentials from the root `.env` and connects to the `db` service. New migration files are written to `backend/prisma/migrations` as usual. `npm run studio` is not affected and works natively.
+
 ## Database schema
 
 The ER diagram below shows all 19 tables. Full column details are in [docs/database-schema.md](docs/database-schema.md); the Prisma schema is in `backend/prisma/schema.prisma`.

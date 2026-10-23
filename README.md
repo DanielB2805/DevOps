@@ -71,6 +71,181 @@ docker compose up db -d
 
 > **Warning:** `docker compose down -v` deletes all data stored in the local database.
 
+## Database schema
+
+The ER diagram below shows all 19 tables. Full column details are in [docs/database-schema.md](docs/database-schema.md); the Prisma schema is in `backend/prisma/schema.prisma`.
+
+```mermaid
+erDiagram
+    users ||--o{ password_resets : "resets password"
+    users ||--o{ refresh_tokens : "stays logged in"
+    users ||--o{ follows : "follows (follower_id)"
+    users ||--o{ follows : "is followed (following_id)"
+    users ||--o{ user_diet_preferences : chooses
+    categories ||--o{ user_diet_preferences : "diet category"
+    users ||--o{ recipes : writes
+    recipes ||--o{ ingredient_sections : has
+    recipes ||--o{ ingredients : has
+    ingredient_sections |o--o{ ingredients : groups
+    recipes ||--o{ steps : has
+    recipes ||--o{ recipe_categories : "tagged with"
+    categories ||--o{ recipe_categories : contains
+    users ||--o{ likes : gives
+    recipes ||--o{ likes : receives
+    users ||--o{ comments : writes
+    recipes ||--o{ comments : has
+    comments |o--o{ comments : "replies (parent_id)"
+    users ||--o{ comment_likes : gives
+    comments ||--o{ comment_likes : receives
+    users ||--o{ collections : owns
+    collections ||--o{ collection_recipes : contains
+    recipes ||--o{ collection_recipes : "saved in"
+    users ||--o{ shopping_list_items : owns
+    recipes |o--o{ shopping_list_items : "source of"
+    users ||--o{ user_badges : earns
+    badges ||--o{ user_badges : "awarded as"
+
+    users {
+        uuid id PK
+        varchar first_name
+        varchar last_name
+        varchar email UK
+        varchar password_hash
+        text bio
+        text avatar_url
+        text cover_url
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    password_resets {
+        serial id PK
+        uuid user_id FK
+        varchar token_hash
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    refresh_tokens {
+        serial id PK
+        uuid user_id FK
+        varchar token_hash
+        timestamptz expires_at
+        timestamptz revoked_at
+        timestamptz created_at
+    }
+    follows {
+        uuid follower_id PK, FK
+        uuid following_id PK, FK
+        timestamptz created_at
+    }
+    recipes {
+        uuid id PK
+        uuid author_id FK
+        varchar title
+        text description
+        text cover_url
+        integer prep_minutes
+        integer cook_minutes
+        integer servings
+        varchar difficulty
+        text cook_note
+        varchar visibility
+        boolean allow_comments
+        timestamptz published_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    ingredient_sections {
+        serial id PK
+        uuid recipe_id FK
+        varchar title
+        integer position
+    }
+    ingredients {
+        serial id PK
+        uuid recipe_id FK
+        integer section_id FK
+        integer position
+        numeric quantity
+        varchar unit
+        varchar name
+        varchar note
+    }
+    steps {
+        serial id PK
+        uuid recipe_id FK
+        integer position
+        varchar title
+        text description
+    }
+    categories {
+        serial id PK
+        varchar name
+        varchar slug UK
+        varchar type
+    }
+    recipe_categories {
+        uuid recipe_id PK, FK
+        integer category_id PK, FK
+    }
+    user_diet_preferences {
+        uuid user_id PK, FK
+        integer category_id PK, FK
+    }
+    likes {
+        uuid user_id PK, FK
+        uuid recipe_id PK, FK
+        timestamptz created_at
+    }
+    comments {
+        serial id PK
+        uuid recipe_id FK
+        uuid author_id FK
+        integer parent_id FK
+        text body
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    comment_likes {
+        uuid user_id PK, FK
+        integer comment_id PK, FK
+        timestamptz created_at
+    }
+    collections {
+        serial id PK
+        uuid owner_id FK
+        varchar name
+        text description
+        boolean is_public
+        timestamptz created_at
+    }
+    collection_recipes {
+        integer collection_id PK, FK
+        uuid recipe_id PK, FK
+        timestamptz added_at
+    }
+    shopping_list_items {
+        serial id PK
+        uuid user_id FK
+        uuid recipe_id FK
+        varchar name
+        numeric quantity
+        varchar unit
+        boolean checked
+        timestamptz created_at
+    }
+    badges {
+        serial id PK
+        varchar name
+        varchar icon
+        text description
+    }
+    user_badges {
+        uuid user_id PK, FK
+        integer badge_id PK, FK
+        timestamptz awarded_at
+    }
+```
+
 ## Start the application
 
 Make sure the database is running (see [Database setup](#database-setup)).

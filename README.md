@@ -29,6 +29,20 @@ npm ci
 
 The backend uses PostgreSQL (via Docker) and Prisma.
 
+### Quick start
+
+Once the root `.env` exists (step 1 below), one command does the rest. Run it from the repository root:
+
+```bash
+node scripts/db.mjs              # start the database
+node scripts/db.mjs --migrate    # also apply Prisma migrations (runs in Docker)
+node scripts/db.mjs --studio     # also open Prisma Studio afterwards
+```
+
+The script creates `backend/.env` if it is missing (or stops if its `DATABASE_URL` differs from the root `.env`), starts Docker Desktop on Windows if it is not running, and waits until the database is healthy. The flags can be combined.
+
+### Manual setup
+
 1. Create the environment file in the repository root and replace the placeholder values:
 
    ```bash

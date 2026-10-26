@@ -12,9 +12,10 @@
     "dev": "node --watch --env-file=.env src/server.js",
     "migrate": "prisma migrate dev",
     "studio": "prisma studio",
-    "seed": "prisma db seed"
+    "seed": "prisma db seed",
+    "generate": "prisma generate --config prisma7.config.ts",
+    "postinstall": "npm run generate"
   },
-
   "keywords": [],
   "author": "",
   "license": "ISC",

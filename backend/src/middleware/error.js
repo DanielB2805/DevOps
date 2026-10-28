@@ -16,6 +16,13 @@ function errorHandler(err, req, res, next) {
     err = new AppError('Invalid JSON body', 400);
   }
 
+  if (err.name === 'MulterError') {
+    err =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? new AppError('File too large', 413)
+        : new AppError('Invalid file upload', 400);
+  }
+
   const status = err.status || 500;
   const isProd = process.env.NODE_ENV === 'production';
 

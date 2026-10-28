@@ -3,6 +3,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import routes from './routes/index.js';
 import { notFound, errorHandler } from './middleware/error.js';
+import { UPLOAD_DIR } from './config/uploads.js';
 
 const app = express();
 
@@ -10,9 +11,14 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+
+app.use('/uploads', express.static(UPLOAD_DIR));
+
 app.use(routes);
 
 app.use(notFound);
 app.use(errorHandler);
+
+
 
 export default app;

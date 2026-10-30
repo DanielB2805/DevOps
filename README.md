@@ -68,11 +68,11 @@ The script creates `backend/.env` if it is missing (or stops if its `DATABASE_UR
 
 Further Prisma scripts in `backend`:
 
-| Command           | Description                              |
-| ----------------- | ---------------------------------------- |
-| `npm run migrate` | Create and apply database migrations     |
-| `npm run seed`    | Fill the database with seed data         |
-| `npm run studio`  | Open Prisma Studio to browse the data    |
+| Command           | Description                           |
+| ----------------- | ------------------------------------- |
+| `npm run migrate` | Create and apply database migrations  |
+| `npm run seed`    | Fill the database with seed data      |
+| `npm run studio`  | Open Prisma Studio to browse the data |
 
 ### Troubleshooting
 

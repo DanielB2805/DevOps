@@ -14,7 +14,7 @@ app.use(cookieParser());
 
 app.use('/uploads', express.static(UPLOAD_DIR));
 
-app.use(routes);
+app.use('/api', routes);
 
 app.use(notFound);
 app.use(errorHandler);

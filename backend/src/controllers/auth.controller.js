@@ -5,7 +5,7 @@ const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
-  path: '/auth', // cookie is only sent to /auth/* routes
+  path: '/api/auth', // cookie is only sent to /auth/* routes
 };
 
 export async function register(req, res) {

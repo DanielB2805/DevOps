@@ -1,6 +1,6 @@
-// Single source of truth for the recipe card format (lists AND detail pages).
-// Daniel's recipe list should use recipeCardSelect() + toRecipeCard() too,
-// so every endpoint returns exactly the same shape (and isLiked comes for free).
+// Single source of truth for the recipe card format (lists AND detail pages),
+// matching RecipeCard in docs/API.md. Every endpoint that returns recipes uses
+// recipeCardSelect() + toRecipeCard(), so they all return exactly the same shape.
 
 // Which recipes may a viewer see? Public + published, plus their own (drafts/private).
 export const visibleTo = (viewerId) => ({
@@ -20,22 +20,30 @@ export const recipeCardSelect = (viewerId) => ({
   cookMinutes: true,
   servings: true,
   difficulty: true,
+  visibility: true,
   publishedAt: true,
-  createdAt: true,
+  updatedAt: true,
   author: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
   categories: {
     select: { category: { select: { id: true, name: true, slug: true, type: true } } },
   },
-  _count: { select: { likes: true } },
+  _count: { select: { likes: true, comments: true } },
   // only the viewer's own like row (0 or 1 rows) -> becomes isLiked
   likes: viewerId ? { where: { userId: viewerId }, select: { userId: true } } : false,
 });
 
+function totalMinutes({ prepMinutes, cookMinutes }) {
+  if (prepMinutes == null && cookMinutes == null) return null;
+  return (prepMinutes ?? 0) + (cookMinutes ?? 0);
+}
+
 export function toRecipeCard({ _count, likes, categories, ...recipe }) {
   return {
     ...recipe,
+    totalMinutes: totalMinutes(recipe),
     categories: categories.map((c) => c.category),
-    likeCount: _count.likes,
-    isLiked: Array.isArray(likes) && likes.length > 0,
+    stats: { likes: _count.likes, comments: _count.comments },
+    // only when a token was sent (likes is not selected for anonymous visitors)
+    ...(Array.isArray(likes) && { isLiked: likes.length > 0 }),
   };
 }

@@ -13,7 +13,7 @@ export async function likeRecipe(userId, recipeId) {
 
   // skipDuplicates = "ON CONFLICT DO NOTHING": liking twice is fine, even at the same moment
   await prisma.like.createMany({ data: [{ userId, recipeId }], skipDuplicates: true });
-  return { isLiked: true, likeCount: await countLikes(recipeId) };
+  return { isLiked: true, likes: await countLikes(recipeId) };
 }
 
 export async function unlikeRecipe(userId, recipeId) {
@@ -28,7 +28,7 @@ export async function unlikeRecipe(userId, recipeId) {
   if (!recipe) throw new AppError('Recipe not found', 404);
 
   await prisma.like.deleteMany({ where: { userId, recipeId } }); // 0 rows is fine
-  return { isLiked: false, likeCount: await countLikes(recipeId) };
+  return { isLiked: false, likes: await countLikes(recipeId) };
 }
 
 export async function listLikedRecipes(userId, { page, limit }) {
@@ -51,6 +51,5 @@ export async function listLikedRecipes(userId, { page, limit }) {
     page,
     limit,
     total,
-    totalPages: Math.ceil(total / limit),
   };
 }

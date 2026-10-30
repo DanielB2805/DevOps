@@ -1,22 +1,18 @@
-import "./Login.css";
-import hero from "../assets/Login Images/loginimagetest.avif";
+import './Login.css';
+import hero from '../assets/Login Images/loginimagetest.avif';
 
 export default function Login() {
   return (
     <div className="login-page">
-      
       <div className="login-hero">
         <img className="login-hero-img" src={hero} alt="Menschen essen gemeinsam am Tisch" />
         <div className="login-hero-overlay" />
         <div className="login-quote">
-          <p className="login-quote-text">
-            “The best recipes are the ones we pass around.”
-          </p>
+          <p className="login-quote-text">“The best recipes are the ones we pass around.”</p>
           <p className="login-quote-author">Mara Bell · home cook in Portland</p>
         </div>
       </div>
 
-     
       <div className="login-panel">
         <header className="login-header">
           <div className="login-brand">
@@ -31,7 +27,15 @@ export default function Login() {
 
           <div className="login-toggle">
             <span className="login-toggle-knob">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc5b37" strokeWidth="2" strokeLinecap="round">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#dc5b37"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
               </svg>
@@ -43,8 +47,7 @@ export default function Login() {
           <form className="login-form">
             <h1 className="login-title">Welcome back</h1>
             <p className="login-subtitle">
-              Save the dishes you love, swap kitchen notes, and find tonight’s
-              next favourite.
+              Save the dishes you love, swap kitchen notes, and find tonight’s next favourite.
             </p>
 
             <div className="login-field">
@@ -52,7 +55,17 @@ export default function Login() {
                 Email address
               </label>
               <div className="login-input-wrap">
-                <svg className="login-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6f6a60" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  className="login-input-icon"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6f6a60"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <rect x="3" y="5" width="18" height="14" rx="2" />
                   <path d="M3 7l9 6 9-6" />
                 </svg>
@@ -92,7 +105,7 @@ export default function Login() {
             </button>
 
             <p className="login-signup">
-              New to mise?{" "}
+              New to mise?{' '}
               <a className="login-link" href="#">
                 Create an account
               </a>

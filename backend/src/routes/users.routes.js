@@ -9,24 +9,24 @@ import * as ctrl from '../controllers/users.controller.js';
 const router = Router();
 
 const profileParams = z.object({
-    params: z.object({ id: z.string().uuid() }),
+  params: z.object({ id: z.string().uuid() }),
 });
 
 const updateMeSchema = z.object({
-    body: z
-        .object({
-            firstName: z.string().trim().min(1).max(100).optional(),
-            lastName: z.string().trim().min(1).max(100).optional(),
-            // empty string or null clears the bio
-            bio: z
-                .string()
-                .trim()
-                .max(500)
-                .transform((v) => (v === '' ? null : v))
-                .nullable()
-                .optional(),
-        })
-        .refine((b) => Object.keys(b).length > 0, { message: 'At least one field is required' }),
+  body: z
+    .object({
+      firstName: z.string().trim().min(1).max(100).optional(),
+      lastName: z.string().trim().min(1).max(100).optional(),
+      // empty string or null clears the bio
+      bio: z
+        .string()
+        .trim()
+        .max(500)
+        .transform((v) => (v === '' ? null : v))
+        .nullable()
+        .optional(),
+    })
+    .refine((b) => Object.keys(b).length > 0, { message: 'At least one field is required' }),
 });
 
 // "/me" routes first, so they can never be mistaken for "/:id"

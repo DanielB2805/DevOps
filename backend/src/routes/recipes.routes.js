@@ -9,10 +9,10 @@ const router = Router();
 
 // Pagination defaults and limits from docs/API.md
 const listSchema = z.object({
-    query: z.object({
-        page: z.coerce.number().int().min(1).default(1),
-        limit: z.coerce.number().int().min(1).max(50).default(12),
-    }),
+  query: z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(12),
+  }),
 });
 
 router.get('/', optionalAuth, validate(listSchema), asyncHandler(ctrl.list));

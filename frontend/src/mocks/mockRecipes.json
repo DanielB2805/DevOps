@@ -32,7 +32,14 @@
         "title": null,
         "position": 0,
         "ingredients": [
-          { "id": 1, "position": 0, "quantity": 400, "unit": "g", "name": "thick udon noodles", "note": null }
+          {
+            "id": 1,
+            "position": 0,
+            "quantity": 400,
+            "unit": "g",
+            "name": "thick udon noodles",
+            "note": null
+          }
         ]
       },
       {
@@ -40,18 +47,61 @@
         "title": "For the sauce",
         "position": 1,
         "ingredients": [
-          { "id": 2, "position": 0, "quantity": 2, "unit": "tbsp", "name": "soy sauce", "note": null },
-          { "id": 3, "position": 1, "quantity": 3, "unit": null, "name": "garlic cloves", "note": "finely sliced" },
-          { "id": 4, "position": 2, "quantity": 1, "unit": "tbsp", "name": "chili oil", "note": null },
+          {
+            "id": 2,
+            "position": 0,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "soy sauce",
+            "note": null
+          },
+          {
+            "id": 3,
+            "position": 1,
+            "quantity": 3,
+            "unit": null,
+            "name": "garlic cloves",
+            "note": "finely sliced"
+          },
+          {
+            "id": 4,
+            "position": 2,
+            "quantity": 1,
+            "unit": "tbsp",
+            "name": "chili oil",
+            "note": null
+          },
           { "id": 5, "position": 3, "quantity": 1, "unit": "tsp", "name": "sugar", "note": null },
-          { "id": 6, "position": 4, "quantity": null, "unit": null, "name": "spring onions", "note": "to serve" }
+          {
+            "id": 6,
+            "position": 4,
+            "quantity": null,
+            "unit": null,
+            "name": "spring onions",
+            "note": "to serve"
+          }
         ]
       }
     ],
     "steps": [
-      { "id": 1, "position": 1, "title": "Cook the noodles", "description": "Boil the udon for 3 minutes, then drain and rinse briefly with cold water." },
-      { "id": 2, "position": 2, "title": "Build the sauce", "description": "Fry the garlic in a little oil until golden, then add soy sauce and sugar." },
-      { "id": 3, "position": 3, "title": "Toss and serve", "description": "Toss the noodles in the sauce, drizzle with chili oil and top with spring onions." }
+      {
+        "id": 1,
+        "position": 1,
+        "title": "Cook the noodles",
+        "description": "Boil the udon for 3 minutes, then drain and rinse briefly with cold water."
+      },
+      {
+        "id": 2,
+        "position": 2,
+        "title": "Build the sauce",
+        "description": "Fry the garlic in a little oil until golden, then add soy sauce and sugar."
+      },
+      {
+        "id": 3,
+        "position": 3,
+        "title": "Toss and serve",
+        "description": "Toss the noodles in the sauce, drizzle with chili oil and top with spring onions."
+      }
     ],
     "createdAt": "2026-10-14T10:00:00Z"
   },
@@ -88,19 +138,74 @@
         "title": null,
         "position": 0,
         "ingredients": [
-          { "id": 7, "position": 0, "quantity": 200, "unit": "g", "name": "spaghetti", "note": null },
-          { "id": 8, "position": 1, "quantity": 100, "unit": "g", "name": "guanciale", "note": "cut into strips" },
-          { "id": 9, "position": 2, "quantity": 3, "unit": null, "name": "eggs", "note": "yolks only for 2 of them" },
-          { "id": 10, "position": 3, "quantity": 50, "unit": "g", "name": "pecorino romano", "note": "finely grated" },
-          { "id": 11, "position": 4, "quantity": null, "unit": null, "name": "black pepper", "note": "freshly ground" }
+          {
+            "id": 7,
+            "position": 0,
+            "quantity": 200,
+            "unit": "g",
+            "name": "spaghetti",
+            "note": null
+          },
+          {
+            "id": 8,
+            "position": 1,
+            "quantity": 100,
+            "unit": "g",
+            "name": "guanciale",
+            "note": "cut into strips"
+          },
+          {
+            "id": 9,
+            "position": 2,
+            "quantity": 3,
+            "unit": null,
+            "name": "eggs",
+            "note": "yolks only for 2 of them"
+          },
+          {
+            "id": 10,
+            "position": 3,
+            "quantity": 50,
+            "unit": "g",
+            "name": "pecorino romano",
+            "note": "finely grated"
+          },
+          {
+            "id": 11,
+            "position": 4,
+            "quantity": null,
+            "unit": null,
+            "name": "black pepper",
+            "note": "freshly ground"
+          }
         ]
       }
     ],
     "steps": [
-      { "id": 4, "position": 1, "title": "Cook the pasta", "description": "Boil the spaghetti in salted water until al dente. Keep a cup of the pasta water." },
-      { "id": 5, "position": 2, "title": "Crisp the guanciale", "description": "Fry the guanciale in a dry pan over medium heat until crispy." },
-      { "id": 6, "position": 3, "title": "Mix the egg cream", "description": "Whisk eggs, yolks, pecorino and plenty of pepper in a bowl." },
-      { "id": 7, "position": 4, "title": "Combine", "description": "Off the heat, toss the pasta with the guanciale, then stir in the egg mix and a splash of pasta water until creamy." }
+      {
+        "id": 4,
+        "position": 1,
+        "title": "Cook the pasta",
+        "description": "Boil the spaghetti in salted water until al dente. Keep a cup of the pasta water."
+      },
+      {
+        "id": 5,
+        "position": 2,
+        "title": "Crisp the guanciale",
+        "description": "Fry the guanciale in a dry pan over medium heat until crispy."
+      },
+      {
+        "id": 6,
+        "position": 3,
+        "title": "Mix the egg cream",
+        "description": "Whisk eggs, yolks, pecorino and plenty of pepper in a bowl."
+      },
+      {
+        "id": 7,
+        "position": 4,
+        "title": "Combine",
+        "description": "Off the heat, toss the pasta with the guanciale, then stir in the egg mix and a splash of pasta water until creamy."
+      }
     ],
     "createdAt": "2026-10-12T16:00:00Z"
   },
@@ -137,10 +242,38 @@
         "title": null,
         "position": 0,
         "ingredients": [
-          { "id": 12, "position": 0, "quantity": 50, "unit": "g", "name": "rolled oats", "note": null },
-          { "id": 13, "position": 1, "quantity": 150, "unit": "ml", "name": "milk", "note": "or oat milk" },
-          { "id": 14, "position": 2, "quantity": 2, "unit": "tbsp", "name": "greek yogurt", "note": null },
-          { "id": 15, "position": 3, "quantity": 1, "unit": "tsp", "name": "chia seeds", "note": null }
+          {
+            "id": 12,
+            "position": 0,
+            "quantity": 50,
+            "unit": "g",
+            "name": "rolled oats",
+            "note": null
+          },
+          {
+            "id": 13,
+            "position": 1,
+            "quantity": 150,
+            "unit": "ml",
+            "name": "milk",
+            "note": "or oat milk"
+          },
+          {
+            "id": 14,
+            "position": 2,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "greek yogurt",
+            "note": null
+          },
+          {
+            "id": 15,
+            "position": 3,
+            "quantity": 1,
+            "unit": "tsp",
+            "name": "chia seeds",
+            "note": null
+          }
         ]
       },
       {
@@ -148,15 +281,37 @@
         "title": "Topping",
         "position": 1,
         "ingredients": [
-          { "id": 16, "position": 0, "quantity": 1, "unit": "handful", "name": "mixed berries", "note": "fresh or frozen" },
+          {
+            "id": 16,
+            "position": 0,
+            "quantity": 1,
+            "unit": "handful",
+            "name": "mixed berries",
+            "note": "fresh or frozen"
+          },
           { "id": 17, "position": 1, "quantity": 1, "unit": "tsp", "name": "honey", "note": null }
         ]
       }
     ],
     "steps": [
-      { "id": 8, "position": 1, "title": null, "description": "Mix oats, milk, yogurt and chia seeds in a jar." },
-      { "id": 9, "position": 2, "title": null, "description": "Close the jar and leave it in the fridge overnight." },
-      { "id": 10, "position": 3, "title": null, "description": "In the morning, top with berries and honey." }
+      {
+        "id": 8,
+        "position": 1,
+        "title": null,
+        "description": "Mix oats, milk, yogurt and chia seeds in a jar."
+      },
+      {
+        "id": 9,
+        "position": 2,
+        "title": null,
+        "description": "Close the jar and leave it in the fridge overnight."
+      },
+      {
+        "id": 10,
+        "position": 3,
+        "title": null,
+        "description": "In the morning, top with berries and honey."
+      }
     ],
     "createdAt": "2026-10-15T21:00:00Z"
   },
@@ -195,19 +350,76 @@
         "title": null,
         "position": 0,
         "ingredients": [
-          { "id": 18, "position": 0, "quantity": 1, "unit": "kg", "name": "ripe tomatoes", "note": "halved" },
-          { "id": 19, "position": 1, "quantity": 1, "unit": null, "name": "onion", "note": "quartered" },
-          { "id": 20, "position": 2, "quantity": 4, "unit": null, "name": "garlic cloves", "note": null },
-          { "id": 21, "position": 3, "quantity": 3, "unit": "tbsp", "name": "olive oil", "note": null },
-          { "id": 22, "position": 4, "quantity": 500, "unit": "ml", "name": "vegetable stock", "note": null },
-          { "id": 23, "position": 5, "quantity": null, "unit": null, "name": "fresh basil", "note": "to serve" }
+          {
+            "id": 18,
+            "position": 0,
+            "quantity": 1,
+            "unit": "kg",
+            "name": "ripe tomatoes",
+            "note": "halved"
+          },
+          {
+            "id": 19,
+            "position": 1,
+            "quantity": 1,
+            "unit": null,
+            "name": "onion",
+            "note": "quartered"
+          },
+          {
+            "id": 20,
+            "position": 2,
+            "quantity": 4,
+            "unit": null,
+            "name": "garlic cloves",
+            "note": null
+          },
+          {
+            "id": 21,
+            "position": 3,
+            "quantity": 3,
+            "unit": "tbsp",
+            "name": "olive oil",
+            "note": null
+          },
+          {
+            "id": 22,
+            "position": 4,
+            "quantity": 500,
+            "unit": "ml",
+            "name": "vegetable stock",
+            "note": null
+          },
+          {
+            "id": 23,
+            "position": 5,
+            "quantity": null,
+            "unit": null,
+            "name": "fresh basil",
+            "note": "to serve"
+          }
         ]
       }
     ],
     "steps": [
-      { "id": 11, "position": 1, "title": "Roast", "description": "Spread tomatoes, onion and garlic on a tray, drizzle with olive oil and roast at 200 °C for 35 minutes." },
-      { "id": 12, "position": 2, "title": "Simmer", "description": "Put everything in a pot with the stock and simmer for 10 minutes." },
-      { "id": 13, "position": 3, "title": "Blend", "description": "Blend until smooth, season with salt and pepper and serve with basil." }
+      {
+        "id": 11,
+        "position": 1,
+        "title": "Roast",
+        "description": "Spread tomatoes, onion and garlic on a tray, drizzle with olive oil and roast at 200 °C for 35 minutes."
+      },
+      {
+        "id": 12,
+        "position": 2,
+        "title": "Simmer",
+        "description": "Put everything in a pot with the stock and simmer for 10 minutes."
+      },
+      {
+        "id": 13,
+        "position": 3,
+        "title": "Blend",
+        "description": "Blend until smooth, season with salt and pepper and serve with basil."
+      }
     ],
     "createdAt": "2026-10-09T15:20:00Z"
   },
@@ -222,9 +434,7 @@
     "servings": 6,
     "difficulty": "hard",
     "visibility": "public",
-    "categories": [
-      { "id": 3, "name": "Dinner", "slug": "dinner", "type": "meal" }
-    ],
+    "categories": [{ "id": 3, "name": "Dinner", "slug": "dinner", "type": "meal" }],
     "author": {
       "id": "2d4e6f80-1a3c-4e5b-8d7f-9a0b1c2d3e4f",
       "firstName": "Jonas",
@@ -243,12 +453,54 @@
         "title": "For the goulash",
         "position": 0,
         "ingredients": [
-          { "id": 24, "position": 0, "quantity": 1.2, "unit": "kg", "name": "beef shoulder", "note": "in 4 cm cubes" },
-          { "id": 25, "position": 1, "quantity": 1.2, "unit": "kg", "name": "onions", "note": "finely chopped" },
-          { "id": 26, "position": 2, "quantity": 3, "unit": "tbsp", "name": "sweet paprika powder", "note": null },
-          { "id": 27, "position": 3, "quantity": 1, "unit": "tsp", "name": "caraway seeds", "note": "crushed" },
-          { "id": 28, "position": 4, "quantity": 2, "unit": "tbsp", "name": "tomato paste", "note": null },
-          { "id": 29, "position": 5, "quantity": 750, "unit": "ml", "name": "beef stock", "note": null }
+          {
+            "id": 24,
+            "position": 0,
+            "quantity": 1.2,
+            "unit": "kg",
+            "name": "beef shoulder",
+            "note": "in 4 cm cubes"
+          },
+          {
+            "id": 25,
+            "position": 1,
+            "quantity": 1.2,
+            "unit": "kg",
+            "name": "onions",
+            "note": "finely chopped"
+          },
+          {
+            "id": 26,
+            "position": 2,
+            "quantity": 3,
+            "unit": "tbsp",
+            "name": "sweet paprika powder",
+            "note": null
+          },
+          {
+            "id": 27,
+            "position": 3,
+            "quantity": 1,
+            "unit": "tsp",
+            "name": "caraway seeds",
+            "note": "crushed"
+          },
+          {
+            "id": 28,
+            "position": 4,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "tomato paste",
+            "note": null
+          },
+          {
+            "id": 29,
+            "position": 5,
+            "quantity": 750,
+            "unit": "ml",
+            "name": "beef stock",
+            "note": null
+          }
         ]
       },
       {
@@ -256,18 +508,59 @@
         "title": "For the bread dumplings",
         "position": 1,
         "ingredients": [
-          { "id": 30, "position": 0, "quantity": 300, "unit": "g", "name": "stale white bread", "note": "diced" },
-          { "id": 31, "position": 1, "quantity": 250, "unit": "ml", "name": "warm milk", "note": null },
+          {
+            "id": 30,
+            "position": 0,
+            "quantity": 300,
+            "unit": "g",
+            "name": "stale white bread",
+            "note": "diced"
+          },
+          {
+            "id": 31,
+            "position": 1,
+            "quantity": 250,
+            "unit": "ml",
+            "name": "warm milk",
+            "note": null
+          },
           { "id": 32, "position": 2, "quantity": 2, "unit": null, "name": "eggs", "note": null },
-          { "id": 33, "position": 3, "quantity": null, "unit": null, "name": "parsley", "note": "chopped" }
+          {
+            "id": 33,
+            "position": 3,
+            "quantity": null,
+            "unit": null,
+            "name": "parsley",
+            "note": "chopped"
+          }
         ]
       }
     ],
     "steps": [
-      { "id": 14, "position": 1, "title": "Brown the onions", "description": "Cook the onions slowly in oil for about 20 minutes until golden brown." },
-      { "id": 15, "position": 2, "title": "Add the spices", "description": "Stir in paprika, caraway and tomato paste for one minute. Don't let the paprika burn." },
-      { "id": 16, "position": 3, "title": "Braise", "description": "Add the beef and stock, cover and braise on low heat for about 3 hours until the meat is very tender." },
-      { "id": 17, "position": 4, "title": "Make the dumplings", "description": "Soak the bread in the milk, mix in eggs and parsley, form dumplings and simmer them in salted water for 20 minutes." }
+      {
+        "id": 14,
+        "position": 1,
+        "title": "Brown the onions",
+        "description": "Cook the onions slowly in oil for about 20 minutes until golden brown."
+      },
+      {
+        "id": 15,
+        "position": 2,
+        "title": "Add the spices",
+        "description": "Stir in paprika, caraway and tomato paste for one minute. Don't let the paprika burn."
+      },
+      {
+        "id": 16,
+        "position": 3,
+        "title": "Braise",
+        "description": "Add the beef and stock, cover and braise on low heat for about 3 hours until the meat is very tender."
+      },
+      {
+        "id": 17,
+        "position": 4,
+        "title": "Make the dumplings",
+        "description": "Soak the bread in the milk, mix in eggs and parsley, form dumplings and simmer them in salted water for 20 minutes."
+      }
     ],
     "createdAt": "2026-10-07T13:00:00Z"
   },
@@ -306,12 +599,54 @@
         "title": null,
         "position": 0,
         "ingredients": [
-          { "id": 34, "position": 0, "quantity": 3, "unit": null, "name": "tomatoes", "note": "in wedges" },
-          { "id": 35, "position": 1, "quantity": 1, "unit": null, "name": "cucumber", "note": "in thick slices" },
-          { "id": 36, "position": 2, "quantity": 1, "unit": null, "name": "red onion", "note": "in thin rings" },
-          { "id": 37, "position": 3, "quantity": 1, "unit": null, "name": "green bell pepper", "note": null },
-          { "id": 38, "position": 4, "quantity": 80, "unit": "g", "name": "kalamata olives", "note": null },
-          { "id": 39, "position": 5, "quantity": 200, "unit": "g", "name": "feta", "note": "as one block" }
+          {
+            "id": 34,
+            "position": 0,
+            "quantity": 3,
+            "unit": null,
+            "name": "tomatoes",
+            "note": "in wedges"
+          },
+          {
+            "id": 35,
+            "position": 1,
+            "quantity": 1,
+            "unit": null,
+            "name": "cucumber",
+            "note": "in thick slices"
+          },
+          {
+            "id": 36,
+            "position": 2,
+            "quantity": 1,
+            "unit": null,
+            "name": "red onion",
+            "note": "in thin rings"
+          },
+          {
+            "id": 37,
+            "position": 3,
+            "quantity": 1,
+            "unit": null,
+            "name": "green bell pepper",
+            "note": null
+          },
+          {
+            "id": 38,
+            "position": 4,
+            "quantity": 80,
+            "unit": "g",
+            "name": "kalamata olives",
+            "note": null
+          },
+          {
+            "id": 39,
+            "position": 5,
+            "quantity": 200,
+            "unit": "g",
+            "name": "feta",
+            "note": "as one block"
+          }
         ]
       },
       {
@@ -319,15 +654,46 @@
         "title": "For the dressing",
         "position": 1,
         "ingredients": [
-          { "id": 40, "position": 0, "quantity": 4, "unit": "tbsp", "name": "olive oil", "note": null },
-          { "id": 41, "position": 1, "quantity": 1, "unit": "tbsp", "name": "red wine vinegar", "note": null },
-          { "id": 42, "position": 2, "quantity": 1, "unit": "tsp", "name": "dried oregano", "note": null }
+          {
+            "id": 40,
+            "position": 0,
+            "quantity": 4,
+            "unit": "tbsp",
+            "name": "olive oil",
+            "note": null
+          },
+          {
+            "id": 41,
+            "position": 1,
+            "quantity": 1,
+            "unit": "tbsp",
+            "name": "red wine vinegar",
+            "note": null
+          },
+          {
+            "id": 42,
+            "position": 2,
+            "quantity": 1,
+            "unit": "tsp",
+            "name": "dried oregano",
+            "note": null
+          }
         ]
       }
     ],
     "steps": [
-      { "id": 18, "position": 1, "title": "Cut the vegetables", "description": "Cut all vegetables into big pieces and put them in a bowl with the olives." },
-      { "id": 19, "position": 2, "title": "Dress and serve", "description": "Whisk the dressing, pour it over the salad and put the feta block on top." }
+      {
+        "id": 18,
+        "position": 1,
+        "title": "Cut the vegetables",
+        "description": "Cut all vegetables into big pieces and put them in a bowl with the olives."
+      },
+      {
+        "id": 19,
+        "position": 2,
+        "title": "Dress and serve",
+        "description": "Whisk the dressing, pour it over the salad and put the feta block on top."
+      }
     ],
     "createdAt": "2026-10-14T11:30:00Z"
   },
@@ -364,19 +730,55 @@
         "title": null,
         "position": 0,
         "ingredients": [
-          { "id": 43, "position": 0, "quantity": 120, "unit": "g", "name": "dark chocolate", "note": "70 %" },
-          { "id": 44, "position": 1, "quantity": 100, "unit": "g", "name": "butter", "note": "plus extra for the molds" },
+          {
+            "id": 43,
+            "position": 0,
+            "quantity": 120,
+            "unit": "g",
+            "name": "dark chocolate",
+            "note": "70 %"
+          },
+          {
+            "id": 44,
+            "position": 1,
+            "quantity": 100,
+            "unit": "g",
+            "name": "butter",
+            "note": "plus extra for the molds"
+          },
           { "id": 45, "position": 2, "quantity": 2, "unit": null, "name": "eggs", "note": null },
-          { "id": 46, "position": 3, "quantity": 2, "unit": null, "name": "egg yolks", "note": null },
+          {
+            "id": 46,
+            "position": 3,
+            "quantity": 2,
+            "unit": null,
+            "name": "egg yolks",
+            "note": null
+          },
           { "id": 47, "position": 4, "quantity": 60, "unit": "g", "name": "sugar", "note": null },
           { "id": 48, "position": 5, "quantity": 2, "unit": "tbsp", "name": "flour", "note": null }
         ]
       }
     ],
     "steps": [
-      { "id": 20, "position": 1, "title": "Melt", "description": "Melt chocolate and butter together over a water bath." },
-      { "id": 21, "position": 2, "title": "Whisk", "description": "Beat eggs, yolks and sugar until pale, then fold in the chocolate and flour." },
-      { "id": 22, "position": 3, "title": "Bake", "description": "Fill buttered molds and bake at 220 °C for 10–12 minutes. Turn out and serve right away." }
+      {
+        "id": 20,
+        "position": 1,
+        "title": "Melt",
+        "description": "Melt chocolate and butter together over a water bath."
+      },
+      {
+        "id": 21,
+        "position": 2,
+        "title": "Whisk",
+        "description": "Beat eggs, yolks and sugar until pale, then fold in the chocolate and flour."
+      },
+      {
+        "id": 22,
+        "position": 3,
+        "title": "Bake",
+        "description": "Fill buttered molds and bake at 220 °C for 10–12 minutes. Turn out and serve right away."
+      }
     ],
     "createdAt": "2026-10-17T13:40:00Z"
   },
@@ -413,8 +815,22 @@
         "title": null,
         "position": 0,
         "ingredients": [
-          { "id": 49, "position": 0, "quantity": 200, "unit": "g", "name": "rice noodles", "note": null },
-          { "id": 50, "position": 1, "quantity": 200, "unit": "g", "name": "firm tofu", "note": null }
+          {
+            "id": 49,
+            "position": 0,
+            "quantity": 200,
+            "unit": "g",
+            "name": "rice noodles",
+            "note": null
+          },
+          {
+            "id": 50,
+            "position": 1,
+            "quantity": 200,
+            "unit": "g",
+            "name": "firm tofu",
+            "note": null
+          }
         ]
       }
     ],

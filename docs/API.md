@@ -6,16 +6,16 @@ REST API for the mise recipe app. The endpoints and fields are derived from [dat
 
 ## Conventions
 
-| Topic | Rule |
-| --- | --- |
-| Base URL | `/api`, e.g. `http://localhost:3000/api/recipes` |
-| Format | JSON in both directions, `Content-Type: application/json` (except uploads: `multipart/form-data`) |
-| Field names | `camelCase` in JSON, `snake_case` in the database (`prep_minutes` → `prepMinutes`) |
-| IDs | `users` and `recipes` use `uuid` (string), all other tables use `serial` (number) |
-| Dates | ISO 8601 in UTC, e.g. `"2026-10-16T09:00:00Z"` |
-| Numbers | `numeric` columns (`quantity`) are sent as JSON numbers, not strings. Note: `pg` returns `numeric` as a string, so convert it. |
-| Auth | `Authorization: Bearer <accessToken>` on every endpoint marked 🔒 |
-| Optional auth | Endpoints marked 👤 work without a token, but return extra fields (`isLiked`, `isFollowing`) when one is sent |
+| Topic         | Rule                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Base URL      | `/api`, e.g. `http://localhost:3000/api/recipes`                                                                               |
+| Format        | JSON in both directions, `Content-Type: application/json` (except uploads: `multipart/form-data`)                              |
+| Field names   | `camelCase` in JSON, `snake_case` in the database (`prep_minutes` → `prepMinutes`)                                             |
+| IDs           | `users` and `recipes` use `uuid` (string), all other tables use `serial` (number)                                              |
+| Dates         | ISO 8601 in UTC, e.g. `"2026-10-16T09:00:00Z"`                                                                                 |
+| Numbers       | `numeric` columns (`quantity`) are sent as JSON numbers, not strings. Note: `pg` returns `numeric` as a string, so convert it. |
+| Auth          | `Authorization: Bearer <accessToken>` on every endpoint marked 🔒                                                              |
+| Optional auth | Endpoints marked 👤 work without a token, but return extra fields (`isLiked`, `isFollowing`) when one is sent                  |
 
 ### Pagination
 
@@ -38,29 +38,27 @@ All errors use one format (A-02):
 {
   "error": {
     "message": "Validation failed",
-    "details": [
-      { "field": "title", "message": "Title is required" }
-    ]
+    "details": [{ "field": "title", "message": "Title is required" }]
   }
 }
 ```
 
 `details` is only present for validation errors (400). Stack traces are never sent in production.
 
-| Status | When |
-| --- | --- |
-| `200 OK` | Successful read or update |
-| `201 Created` | Something was created, the body contains it |
-| `204 No Content` | Successful delete, like/unlike, follow/unfollow (no body) |
-| `400 Bad Request` | Validation failed (zod) |
-| `401 Unauthorized` | Token missing, invalid or expired; wrong login |
-| `403 Forbidden` | Logged in, but not allowed (e.g. editing someone else's recipe) |
-| `404 Not Found` | Resource or route does not exist; also for private recipes of other users |
-| `409 Conflict` | Email already registered |
-| `413 Payload Too Large` | Upload is too big |
-| `415 Unsupported Media Type` | Upload has the wrong file type |
-| `429 Too Many Requests` | Rate limit hit (login, register, forgot password) |
-| `500 Internal Server Error` | Unexpected error |
+| Status                       | When                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `200 OK`                     | Successful read or update                                                 |
+| `201 Created`                | Something was created, the body contains it                               |
+| `204 No Content`             | Successful delete, like/unlike, follow/unfollow (no body)                 |
+| `400 Bad Request`            | Validation failed (zod)                                                   |
+| `401 Unauthorized`           | Token missing, invalid or expired; wrong login                            |
+| `403 Forbidden`              | Logged in, but not allowed (e.g. editing someone else's recipe)           |
+| `404 Not Found`              | Resource or route does not exist; also for private recipes of other users |
+| `409 Conflict`               | Email already registered                                                  |
+| `413 Payload Too Large`      | Upload is too big                                                         |
+| `415 Unsupported Media Type` | Upload has the wrong file type                                            |
+| `429 Too Many Requests`      | Rate limit hit (login, register, forgot password)                         |
+| `500 Internal Server Error`  | Unexpected error                                                          |
 
 ---
 
@@ -101,7 +99,13 @@ Public profile (`GET /users/:id`). **Never contains the email.** Counters are ca
     "likesReceived": 1204
   },
   "badges": [
-    { "id": 1, "name": "Early member", "icon": "sparkles", "description": "Joined in the first month", "awardedAt": "2026-09-01T12:00:00Z" }
+    {
+      "id": 1,
+      "name": "Early member",
+      "icon": "sparkles",
+      "description": "Joined in the first month",
+      "awardedAt": "2026-09-01T12:00:00Z"
+    }
   ],
   "isFollowing": false
 }
@@ -122,9 +126,7 @@ The logged-in user (`GET /auth/me`, login, register). Same as `UserProfile` plus
   "bio": "Home cook, noodle enthusiast.",
   "avatarUrl": "/uploads/avatars/a1b2c3.webp",
   "coverUrl": null,
-  "dietPreferences": [
-    { "id": 5, "name": "Vegetarian", "slug": "vegetarian", "type": "diet" }
-  ],
+  "dietPreferences": [{ "id": 5, "name": "Vegetarian", "slug": "vegetarian", "type": "diet" }],
   "createdAt": "2026-09-01T12:00:00Z",
   "updatedAt": "2026-10-10T08:30:00Z"
 }
@@ -190,7 +192,14 @@ Full recipe (`GET /recipes/:id`). Everything from `RecipeCard`, plus:
       "title": null,
       "position": 0,
       "ingredients": [
-        { "id": 21, "position": 0, "quantity": 400, "unit": "g", "name": "thick udon noodles", "note": null }
+        {
+          "id": 21,
+          "position": 0,
+          "quantity": 400,
+          "unit": "g",
+          "name": "thick udon noodles",
+          "note": null
+        }
       ]
     },
     {
@@ -198,15 +207,46 @@ Full recipe (`GET /recipes/:id`). Everything from `RecipeCard`, plus:
       "title": "For the sauce",
       "position": 1,
       "ingredients": [
-        { "id": 22, "position": 0, "quantity": 2, "unit": "tbsp", "name": "soy sauce", "note": null },
-        { "id": 23, "position": 1, "quantity": 3, "unit": null, "name": "garlic cloves", "note": "finely sliced" },
-        { "id": 24, "position": 2, "quantity": null, "unit": null, "name": "spring onions", "note": "to serve" }
+        {
+          "id": 22,
+          "position": 0,
+          "quantity": 2,
+          "unit": "tbsp",
+          "name": "soy sauce",
+          "note": null
+        },
+        {
+          "id": 23,
+          "position": 1,
+          "quantity": 3,
+          "unit": null,
+          "name": "garlic cloves",
+          "note": "finely sliced"
+        },
+        {
+          "id": 24,
+          "position": 2,
+          "quantity": null,
+          "unit": null,
+          "name": "spring onions",
+          "note": "to serve"
+        }
       ]
     }
   ],
   "steps": [
-    { "id": 31, "position": 1, "title": "Cook the noodles", "description": "Boil the udon for 3 minutes, then drain." },
-    { "id": 32, "position": 2, "title": "Build the sauce", "description": "Fry the garlic in oil until golden ..." }
+    {
+      "id": 31,
+      "position": 1,
+      "title": "Cook the noodles",
+      "description": "Boil the udon for 3 minutes, then drain."
+    },
+    {
+      "id": 32,
+      "position": 2,
+      "title": "Build the sauce",
+      "description": "Fry the garlic in oil until golden ..."
+    }
   ],
   "createdAt": "2026-10-14T10:00:00Z"
 }
@@ -301,12 +341,12 @@ Request:
 }
 ```
 
-| Field | Rules |
-| --- | --- |
-| `firstName`, `lastName` | Required, 1–100 characters |
-| `email` | Required, valid email, max 255, stored in lowercase |
-| `password` | Required, min 8 characters, stored as bcrypt hash |
-| `dietPreferenceIds` | Optional, IDs of categories with `type = 'diet'` (the chips on the sign-up page) |
+| Field                   | Rules                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `firstName`, `lastName` | Required, 1–100 characters                                                       |
+| `email`                 | Required, valid email, max 255, stored in lowercase                              |
+| `password`              | Required, min 8 characters, stored as bcrypt hash                                |
+| `dietPreferenceIds`     | Optional, IDs of categories with `type = 'diet'` (the chips on the sign-up page) |
 
 Response `201` (sets the `refreshToken` cookie, logs the user in directly):
 
@@ -438,8 +478,8 @@ Response `200`:
 
 👤 Paginated `RecipeCard` list, newest first. Profile tab "My recipes".
 
-| Query | Notes |
-| --- | --- |
+| Query    | Notes                                                                                  |
+| -------- | -------------------------------------------------------------------------------------- |
 | `status` | `published` (default) or `draft`. `draft` only works for your own ID, otherwise `403`. |
 
 Private recipes are only included for your own ID.
@@ -506,8 +546,8 @@ Errors: `400` when following yourself, `404` user doesn't exist.
 
 No auth. Not paginated (the list is short).
 
-| Query | Notes |
-| --- | --- |
+| Query  | Notes                              |
+| ------ | ---------------------------------- |
 | `type` | Optional, `meal`, `diet` or `dish` |
 
 Response `200`:
@@ -529,15 +569,15 @@ Response `200`:
 
 👤 Discovery page. Paginated `RecipeCard` list. Only returns published, public recipes.
 
-| Query | Notes |
-| --- | --- |
-| `search` | Searches the title, case-insensitive |
-| `category` | Category slug, several separated by commas: `?category=dinner,vegetarian` (recipe must have **all** of them) |
-| `difficulty` | `easy`, `medium` or `hard` |
-| `maxTime` | Max `totalMinutes` |
-| `author` | User ID |
-| `sort` | `newest` (default, by `publishedAt`), `trending` (most likes in the last 7 days), `popular` (most likes overall) |
-| `page`, `limit` | See pagination |
+| Query           | Notes                                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `search`        | Searches the title, case-insensitive                                                                             |
+| `category`      | Category slug, several separated by commas: `?category=dinner,vegetarian` (recipe must have **all** of them)     |
+| `difficulty`    | `easy`, `medium` or `hard`                                                                                       |
+| `maxTime`       | Max `totalMinutes`                                                                                               |
+| `author`        | User ID                                                                                                          |
+| `sort`          | `newest` (default, by `publishedAt`), `trending` (most likes in the last 7 days), `popular` (most likes overall) |
+| `page`, `limit` | See pagination                                                                                                   |
 
 All filters can be combined. Example: `GET /recipes?search=udon&category=dinner&maxTime=30&sort=trending&page=2`.
 
@@ -569,9 +609,7 @@ Request:
   "ingredientSections": [
     {
       "title": null,
-      "ingredients": [
-        { "quantity": 400, "unit": "g", "name": "thick udon noodles", "note": null }
-      ]
+      "ingredients": [{ "quantity": 400, "unit": "g", "name": "thick udon noodles", "note": null }]
     },
     {
       "title": "For the sauce",
@@ -595,21 +633,21 @@ Request:
 
 Validation:
 
-| Field | Draft | Publish |
-| --- | --- | --- |
-| `title` | Required, max 150 | Required, max 150 |
-| `coverUrl` | Optional | **Required** |
-| `ingredientSections` | Optional | At least 1 ingredient in total |
-| `steps` | Optional | At least 1 step |
-| `prepMinutes`, `cookMinutes` | Optional, integer ≥ 0 | Required, integer ≥ 0 |
-| `servings` | Optional, integer ≥ 1 | Required, integer ≥ 1 |
-| `difficulty` | Optional | Required, `easy` / `medium` / `hard` |
-| `visibility` | Default `public` | `public` / `private` |
-| `ingredient.name` | Required, max 200 | Required, max 200 |
-| `ingredient.unit` | Optional, max 20 | Optional, max 20 |
-| `ingredient.quantity` | Optional, number > 0 | Optional, number > 0 |
-| `step.title` | Optional, max 150 | Optional, max 150 |
-| `step.description` | Required | Required |
+| Field                        | Draft                 | Publish                              |
+| ---------------------------- | --------------------- | ------------------------------------ |
+| `title`                      | Required, max 150     | Required, max 150                    |
+| `coverUrl`                   | Optional              | **Required**                         |
+| `ingredientSections`         | Optional              | At least 1 ingredient in total       |
+| `steps`                      | Optional              | At least 1 step                      |
+| `prepMinutes`, `cookMinutes` | Optional, integer ≥ 0 | Required, integer ≥ 0                |
+| `servings`                   | Optional, integer ≥ 1 | Required, integer ≥ 1                |
+| `difficulty`                 | Optional              | Required, `easy` / `medium` / `hard` |
+| `visibility`                 | Default `public`      | `public` / `private`                 |
+| `ingredient.name`            | Required, max 200     | Required, max 200                    |
+| `ingredient.unit`            | Optional, max 20      | Optional, max 20                     |
+| `ingredient.quantity`        | Optional, number > 0  | Optional, number > 0                 |
+| `step.title`                 | Optional, max 150     | Optional, max 150                    |
+| `step.description`           | Required              | Required                             |
 
 Response `201`: `RecipeDetail`. Errors: `400`, `401`.
 
@@ -673,9 +711,9 @@ Error: `404` recipe not found.
 { "body": "Made this tonight, so good!", "parentId": null }
 ```
 
-| Field | Rules |
-| --- | --- |
-| `body` | Required, 1–2000 characters |
+| Field      | Rules                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| `body`     | Required, 1–2000 characters                                                                         |
 | `parentId` | Optional. ID of a top-level comment on the same recipe. Replying to a reply is not allowed (`400`). |
 
 Response `201`: `Comment`. Errors: `400`, `401`, `403` if the recipe has `allowComments: false`, `404`.
@@ -708,7 +746,7 @@ Response `201`: `Comment`. Errors: `400`, `401`, `403` if the recipe has `allowC
 {
   "...": "all Collection fields",
   "recipes": {
-    "items": [ { "...": "RecipeCard" } ],
+    "items": [{ "...": "RecipeCard" }],
     "total": 6,
     "page": 1,
     "limit": 12
@@ -756,7 +794,7 @@ Not paginated. Unchecked items first, then by `createdAt`.
 
 ```json
 {
-  "items": [ { "...": "ShoppingListItem" } ]
+  "items": [{ "...": "ShoppingListItem" }]
 }
 ```
 
@@ -782,16 +820,16 @@ Adds all ingredients of a recipe. The backend multiplies the quantities and copi
 }
 ```
 
-| Field | Notes |
-| --- | --- |
-| `recipeId` | Required |
-| `servings` | Optional, default = the recipe's `servings`. Factor = `servings / recipe.servings` (2× / 3× in the UI) |
-| `ingredientIds` | Optional, only these ingredients. Default = all |
+| Field           | Notes                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| `recipeId`      | Required                                                                                               |
+| `servings`      | Optional, default = the recipe's `servings`. Factor = `servings / recipe.servings` (2× / 3× in the UI) |
+| `ingredientIds` | Optional, only these ingredients. Default = all                                                        |
 
 Response `201`:
 
 ```json
-{ "items": [ { "...": "ShoppingListItem" } ] }
+{ "items": [{ "...": "ShoppingListItem" }] }
 ```
 
 Error: `404` recipe not found or not visible to you.
@@ -814,8 +852,8 @@ Response `204`. Error: `404`.
 
 Clears the list.
 
-| Query | Notes |
-| --- | --- |
+| Query          | Notes                                            |
+| -------------- | ------------------------------------------------ |
 | `checked=true` | Only delete ticked-off items ("Clear completed") |
 
 Response `204`.
@@ -831,8 +869,18 @@ No auth. All badges that exist:
 ```json
 {
   "items": [
-    { "id": 1, "name": "Early member", "icon": "sparkles", "description": "Joined in the first month" },
-    { "id": 2, "name": "Baking club", "icon": "cookie", "description": "Published 5 baking recipes" }
+    {
+      "id": 1,
+      "name": "Early member",
+      "icon": "sparkles",
+      "description": "Joined in the first month"
+    },
+    {
+      "id": 2,
+      "name": "Baking club",
+      "icon": "cookie",
+      "description": "Published 5 baking recipes"
+    }
   ]
 }
 ```
@@ -843,47 +891,47 @@ A user's badges come with the profile (`UserProfile.badges`). Badges are awarded
 
 ## Endpoint overview
 
-| Method | Path | Auth | Roadmap |
-| --- | --- | --- | --- |
-| GET | `/health` | – | A-01 |
-| POST | `/auth/register` | – | A-04 |
-| POST | `/auth/login` | – | A-05 |
-| POST | `/auth/refresh` | cookie | A-08 |
-| POST | `/auth/logout` | 🔒 | A-08 |
-| GET | `/auth/me` | 🔒 | A-07 |
-| POST | `/auth/forgot-password` | – | |
-| POST | `/auth/reset-password` | – | |
-| GET | `/users/:id` | 👤 | A-10 |
-| PUT | `/users/me` | 🔒 | A-11 |
-| PUT | `/users/me/diet-preferences` | 🔒 | |
-| POST / DELETE | `/users/me/avatar` | 🔒 | A-12 |
-| POST / DELETE | `/users/me/cover` | 🔒 | |
-| GET | `/users/:id/recipes` | 👤 | B-14 |
-| GET | `/users/me/liked` | 🔒 | A-14 |
-| GET | `/users/me/activity` | 🔒 | |
-| GET | `/users/:id/followers` | 👤 | |
-| GET | `/users/:id/following` | 👤 | |
-| POST / DELETE | `/users/:id/follow` | 🔒 | |
-| GET | `/users/:id/collections` | 👤 | |
-| GET | `/categories` | – | C-06 |
-| GET | `/recipes` | 👤 | C-04, C-20 |
-| GET | `/recipes/:id` | 👤 | C-05 |
-| POST | `/recipes` | 🔒 | C-10 |
-| PUT | `/recipes/:id` | 🔒 | C-16 |
-| DELETE | `/recipes/:id` | 🔒 | C-17 |
-| POST / DELETE | `/recipes/:id/like` | 🔒 | A-13 |
-| POST | `/uploads/recipe-image` | 🔒 | C-14 |
-| GET | `/recipes/:id/comments` | 👤 | |
-| POST | `/recipes/:id/comments` | 🔒 | |
-| PUT / DELETE | `/comments/:id` | 🔒 | |
-| POST / DELETE | `/comments/:id/like` | 🔒 | |
-| GET | `/collections/:id` | 👤 | |
-| POST | `/collections` | 🔒 | |
-| PUT / DELETE | `/collections/:id` | 🔒 | |
-| POST | `/collections/:id/recipes` | 🔒 | |
-| DELETE | `/collections/:id/recipes/:recipeId` | 🔒 | |
-| GET / DELETE | `/shopping-list` | 🔒 | |
-| POST | `/shopping-list/items` | 🔒 | |
-| POST | `/shopping-list/from-recipe` | 🔒 | |
-| PATCH / DELETE | `/shopping-list/items/:id` | 🔒 | |
-| GET | `/badges` | – | |
+| Method         | Path                                 | Auth   | Roadmap    |
+| -------------- | ------------------------------------ | ------ | ---------- |
+| GET            | `/health`                            | –      | A-01       |
+| POST           | `/auth/register`                     | –      | A-04       |
+| POST           | `/auth/login`                        | –      | A-05       |
+| POST           | `/auth/refresh`                      | cookie | A-08       |
+| POST           | `/auth/logout`                       | 🔒     | A-08       |
+| GET            | `/auth/me`                           | 🔒     | A-07       |
+| POST           | `/auth/forgot-password`              | –      |            |
+| POST           | `/auth/reset-password`               | –      |            |
+| GET            | `/users/:id`                         | 👤     | A-10       |
+| PUT            | `/users/me`                          | 🔒     | A-11       |
+| PUT            | `/users/me/diet-preferences`         | 🔒     |            |
+| POST / DELETE  | `/users/me/avatar`                   | 🔒     | A-12       |
+| POST / DELETE  | `/users/me/cover`                    | 🔒     |            |
+| GET            | `/users/:id/recipes`                 | 👤     | B-14       |
+| GET            | `/users/me/liked`                    | 🔒     | A-14       |
+| GET            | `/users/me/activity`                 | 🔒     |            |
+| GET            | `/users/:id/followers`               | 👤     |            |
+| GET            | `/users/:id/following`               | 👤     |            |
+| POST / DELETE  | `/users/:id/follow`                  | 🔒     |            |
+| GET            | `/users/:id/collections`             | 👤     |            |
+| GET            | `/categories`                        | –      | C-06       |
+| GET            | `/recipes`                           | 👤     | C-04, C-20 |
+| GET            | `/recipes/:id`                       | 👤     | C-05       |
+| POST           | `/recipes`                           | 🔒     | C-10       |
+| PUT            | `/recipes/:id`                       | 🔒     | C-16       |
+| DELETE         | `/recipes/:id`                       | 🔒     | C-17       |
+| POST / DELETE  | `/recipes/:id/like`                  | 🔒     | A-13       |
+| POST           | `/uploads/recipe-image`              | 🔒     | C-14       |
+| GET            | `/recipes/:id/comments`              | 👤     |            |
+| POST           | `/recipes/:id/comments`              | 🔒     |            |
+| PUT / DELETE   | `/comments/:id`                      | 🔒     |            |
+| POST / DELETE  | `/comments/:id/like`                 | 🔒     |            |
+| GET            | `/collections/:id`                   | 👤     |            |
+| POST           | `/collections`                       | 🔒     |            |
+| PUT / DELETE   | `/collections/:id`                   | 🔒     |            |
+| POST           | `/collections/:id/recipes`           | 🔒     |            |
+| DELETE         | `/collections/:id/recipes/:recipeId` | 🔒     |            |
+| GET / DELETE   | `/shopping-list`                     | 🔒     |            |
+| POST           | `/shopping-list/items`               | 🔒     |            |
+| POST           | `/shopping-list/from-recipe`         | 🔒     |            |
+| PATCH / DELETE | `/shopping-list/items/:id`           | 🔒     |            |
+| GET            | `/badges`                            | –      |            |

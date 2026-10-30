@@ -1,18 +1,32 @@
+import { useState } from 'react';
 import './Login.css';
 import hero from '../assets/Login Images/loginimagetest.avif';
 
 export default function Login() {
+  const [email, setEmail] = useState('');
+  const [passwort, setPasswort] = useState('');
+  const [zeigePasswort, setZeigePasswort] = useState(false);
+  const [dunkel, setDunkel] = useState(false);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    // später: hier kommt der fetch() ans Backend
+    console.log('Login mit:', email, passwort);
+  }
+
   return (
-    <div className="login-page">
+    <div className={`login-page ${dunkel ? 'login-dark' : ''}`}>
+      {/* Linke Seite: Foto + Zitat */}
       <div className="login-hero">
         <img className="login-hero-img" src={hero} alt="Menschen essen gemeinsam am Tisch" />
         <div className="login-hero-overlay" />
         <div className="login-quote">
-          <p className="login-quote-text">“The best recipes are the ones we pass around.”</p>
-          <p className="login-quote-author">Mara Bell · home cook in Portland</p>
+          <p className="login-quote-text">„Die besten Rezepte sind die, die wir weitergeben.“</p>
+          <p className="login-quote-author">Mara Bell · Hobbyköchin in Portland</p>
         </div>
       </div>
 
+      {/* Rechte Seite */}
       <div className="login-panel">
         <header className="login-header">
           <div className="login-brand">
@@ -25,34 +39,48 @@ export default function Login() {
             <span className="login-brand-name">mise</span>
           </div>
 
-          <div className="login-toggle">
+          <button
+            type="button"
+            className="login-toggle"
+            onClick={() => setDunkel(!dunkel)}
+            aria-label={dunkel ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'}
+          >
             <span className="login-toggle-knob">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#dc5b37"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-              </svg>
+              {dunkel ? (
+                /* Mond */
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />
+                </svg>
+              ) : (
+                /* Sonne */
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                </svg>
+              )}
             </span>
-          </div>
+          </button>
         </header>
 
         <main className="login-main">
-          <form className="login-form">
-            <h1 className="login-title">Welcome back</h1>
+          <form className="login-form" onSubmit={handleSubmit}>
+            <h1 className="login-title">Willkommen zurück</h1>
             <p className="login-subtitle">
-              Save the dishes you love, swap kitchen notes, and find tonight’s next favourite.
+              Speichere die Gerichte, die du liebst, tausche Küchentipps und finde dein nächstes
+              Lieblingsrezept für heute Abend.
             </p>
 
             <div className="login-field">
               <label className="login-label" htmlFor="email">
-                Email address
+                E-Mail-Adresse
               </label>
               <div className="login-input-wrap">
                 <svg
@@ -61,7 +89,7 @@ export default function Login() {
                   height="18"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#6f6a60"
+                  stroke="currentColor"
                   strokeWidth="1.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -73,7 +101,9 @@ export default function Login() {
                   className="login-input login-input-with-icon"
                   id="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder="du@beispiel.de"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
             </div>
@@ -81,40 +111,50 @@ export default function Login() {
             <div className="login-field">
               <div className="login-label-row">
                 <label className="login-label" htmlFor="password">
-                  Password
+                  Passwort
                 </label>
                 <a className="login-link" href="#">
-                  Forgot password?
+                  Passwort vergessen?
                 </a>
               </div>
               <div className="login-input-wrap">
                 <input
-                  className="login-input"
+                  className="login-input login-input-with-action"
                   id="password"
-                  type="password"
-                  defaultValue="••••••••••"
+                  type={zeigePasswort ? 'text' : 'password'}
+                  placeholder="Passwort eingeben"
+                  value={passwort}
+                  onChange={(e) => setPasswort(e.target.value)}
                 />
-                <button className="login-show" type="button">
-                  Show
+                <button
+                  className="login-show"
+                  type="button"
+                  onClick={() => setZeigePasswort(!zeigePasswort)}
+                >
+                  {zeigePasswort ? 'Verbergen' : 'Anzeigen'}
                 </button>
               </div>
             </div>
 
             <button className="login-button" type="submit">
-              Sign in
+              Anmelden
             </button>
 
             <p className="login-signup">
-              New to mise?{' '}
+              Neu bei mise?{' '}
               <a className="login-link" href="#">
-                Create an account
+                Konto erstellen
               </a>
             </p>
           </form>
         </main>
 
         <footer className="login-footer">
-          By continuing, you agree to our Terms and Privacy Policy.
+          Mit dem Fortfahren stimmst du unserer{' '}
+          <a className="login-link login-link-small" href="/privacy">
+            Datenschutzerklärung
+          </a>{' '}
+          zu.
         </footer>
       </div>
     </div>

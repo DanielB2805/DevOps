@@ -34,7 +34,7 @@ Some tasks block other people and should be done first in week 1:
 
 ---
 
-# Soeren – Backend: auth / users
+## Soeren – Backend: auth / users
 
 ## Phase 0 – Foundation (week 1)
 
@@ -140,7 +140,7 @@ Add helmet, restrict CORS to the frontend URL only, and keep no secrets in the c
 
 ---
 
-# Chris – Frontend: layout / auth / profile / dashboard
+## Chris – Frontend: layout / auth / profile / dashboard
 
 ## Phase 0 – Foundation (week 1, others depend on this)
 
@@ -229,7 +229,7 @@ Soeren heart button component that updates right away (`isLiked` and like count)
 
 Number of recipes and likes received.
 
-## Phase 4 – Finish
+## Phase 4 -- Finish
 
 ### B-17 States + notifications
 
@@ -248,7 +248,7 @@ Component tests for login validation and protected routes.
 
 ---
 
-# Daniel – Recipes (full-stack)
+## Daniel – Recipes (full-stack)
 
 Order: first **show** recipes, then **create**, then **edit/delete**, finally **search** and polish.
 
@@ -428,7 +428,7 @@ Consistent loading and error states, a cleaned-up console, and a quick check wit
 
 ---
 
-# Radhika – DB / DevOps
+### Radhika – DB / DevOps
 
 ## Phase 0 – Database (week 1, everyone waits on this)
 
@@ -544,7 +544,7 @@ Send the container logs to CloudWatch.
 
 ---
 
-# End (everyone)
+## End (everyone)
 
 - [ ] Test each other's features (everyone tests something they didn't build)
 - [ ] Bugfixes

@@ -7,6 +7,7 @@
 | Daniel  | Recipes (full-stack)                          |
 | Radhika | Database / DevOps / AWS                       |
 
+
 ## Who has to deliver first
 
 Some tasks block other people and should be done first in week 1:
@@ -44,7 +45,7 @@ Express app with folders `routes/`, `controllers/`, `services/`, `middleware/`, 
 **Done when:** the server starts, `/health` returns 200, and Daniel knows where the recipe code goes.
 
 ### A-02 Error handling
-
+ main
 Central error middleware with one error format for the whole API: `{ "error": { "message": "...", "details": [...] } }`.
 **Done when:** unknown routes return a 404 as JSON, and errors never show a stack trace in production.
 

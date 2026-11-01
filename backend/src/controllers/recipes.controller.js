@@ -4,3 +4,8 @@ export async function list(req, res) {
   const result = await recipesService.listRecipes(req.validated.query, req.user?.id);
   res.json(result);
 }
+
+export async function getById(req, res) {
+  const recipe = await recipesService.getRecipe(req.params.id, req.user?.id);
+  res.json(recipe);
+}

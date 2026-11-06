@@ -42,8 +42,8 @@ export function toRecipeCard({ _count, likes, categories, ...recipe }) {
     ...recipe,
     totalMinutes: totalMinutes(recipe),
     categories: categories.map((c) => c.category),
+    likeCount: _count.likes,
     stats: { likes: _count.likes, comments: _count.comments },
-    // only when a token was sent (likes is not selected for anonymous visitors)
-    ...(Array.isArray(likes) && { isLiked: likes.length > 0 }),
+    isLiked: Array.isArray(likes) && likes.length > 0,
   };
 }

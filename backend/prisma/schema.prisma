@@ -111,6 +111,8 @@ model Recipe {
   collections        CollectionRecipe[]
   shoppingListItems  ShoppingListItem[]
 
+  @@index([authorId], map: "idx_recipes_author_id")
+  @@index([publishedAt], map: "idx_recipes_published_at")
   @@map("recipes")
 }
 
@@ -139,6 +141,7 @@ model Ingredient {
   recipe  Recipe             @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   section IngredientSection? @relation(fields: [sectionId], references: [id])
 
+  @@index([recipeId], map: "idx_ingredients_recipe_id")
   @@map("ingredients")
 }
 
@@ -151,6 +154,7 @@ model Step {
 
   recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
+  @@index([recipeId], map: "idx_steps_recipe_id")
   @@map("steps")
 }
 
@@ -174,6 +178,7 @@ model RecipeCategory {
   category Category @relation(fields: [categoryId], references: [id])
 
   @@id([recipeId, categoryId])
+  @@index([categoryId], map: "idx_recipe_categories_category_id")
   @@map("recipe_categories")
 }
 
@@ -199,6 +204,7 @@ model Like {
   recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
   @@id([userId, recipeId])
+  @@index([recipeId, createdAt], map: "idx_likes_recipe_created")
   @@map("likes")
 }
 
@@ -217,6 +223,7 @@ model Comment {
   replies Comment[]     @relation("replies")
   likes   CommentLike[]
 
+  @@index([recipeId], map: "idx_comments_recipe_id")
   @@map("comments")
 }
 

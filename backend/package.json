@@ -7,8 +7,8 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --config tests/unit/vitest.config.js",
+    "test:watch": "vitest --config tests/unit/vitest.config.js",
     "db:test:migrate": "node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy",
     "start": "node src/server.js",
     "dev": "node --watch --env-file=.env src/server.js",

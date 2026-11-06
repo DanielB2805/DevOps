@@ -8,7 +8,7 @@ if (existsSync('.env.test')) process.loadEnvFile('.env.test');
 export default defineConfig({
   test: {
     environment: 'node',
-    setupFiles: ['./test/setup.js'],
+    setupFiles: ['./tests/unit/setup.js'],
     // All test files share one database, so they must run one after another
     fileParallelism: false,
     env: {

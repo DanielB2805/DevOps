@@ -1,0 +1,500 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.create-page,
+.create-page * {
+  box-sizing: border-box;
+}
+
+.create-page {
+  --create-bg: #f6f1e7;
+  --create-input-bg: #fffcf5;
+  --create-border: #e3dccd;
+  --create-text: #2b2823;
+  --create-title: #2b2823;
+  --create-muted: #6f6a60;
+  --create-accent: #dc5b37;
+  --create-accent-hover: #c74d2b;
+  --create-error: #c0392b;
+  --create-toggle-track: #ece6d9;
+  --create-knob-bg: #fff;
+  --create-knob-icon: #dc5b37;
+  --create-chip-bg: #fffcf5;
+  --create-chip-active-bg: #2b2823;
+  --create-chip-active-text: #fff;
+  --create-bar-off: #e3dccd;
+  --create-bar-weak: #dc5b37;
+  --create-bar-good: #a9c47f;
+  --create-bar-strong: #7fa650;
+  --create-card-bg: rgba(246, 241, 231, 0.92);
+
+  /* Größen, die mit der Fensterhöhe mitschrumpfen */
+  --c-input-h: clamp(34px, 5.2vh, 46px);
+  --c-gap: clamp(6px, 1.7vh, 16px);
+  --c-label-gap: clamp(3px, 0.8vh, 8px);
+  --c-label-fs: clamp(11px, 1.5vh, 13px);
+  --c-fs: clamp(12px, 1.7vh, 14px);
+
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  color: var(--create-text);
+  background: var(--create-bg);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+/* ---------- Dunkler Modus ---------- */
+.create-page.create-dark {
+  --create-bg: #1c1a17;
+  --create-input-bg: #262320;
+  --create-border: #3d3831;
+  --create-text: #f3eee4;
+  --create-title: #fff;
+  --create-muted: #a8a193;
+  --create-accent: #e8694a;
+  --create-accent-hover: #f07a5c;
+  --create-error: #ff7a6b;
+  --create-toggle-track: #3d3831;
+  --create-knob-bg: #f6f1e7;
+  --create-knob-icon: #2b2823;
+  --create-chip-bg: #262320;
+  --create-chip-active-bg: #f3eee4;
+  --create-chip-active-text: #1c1a17;
+  --create-bar-off: #3d3831;
+  --create-card-bg: rgba(28, 26, 23, 0.88);
+}
+
+/* ---------- Linke Seite ---------- */
+.create-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(12px, 2.5vh, 32px) clamp(24px, 6vw, 88px);
+  overflow-y: auto; /* nur Notausgang bei extrem kleinen Fenstern */
+}
+
+.create-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.create-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.create-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--create-accent);
+  border-radius: 50%;
+}
+
+.create-brand-name {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Hell/Dunkel-Schalter */
+.create-toggle {
+  display: flex;
+  align-items: center;
+  width: 52px;
+  height: 30px;
+  padding: 3px;
+  background: var(--create-toggle-track);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.create-toggle-knob {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--create-knob-icon);
+  background: var(--create-knob-bg);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+
+.create-dark .create-toggle-knob {
+  transform: translateX(22px);
+}
+
+.create-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(4px, 1vh, 16px) 0;
+}
+
+.create-form {
+  width: 100%;
+  max-width: 470px;
+}
+
+.create-eyebrow {
+  margin: 0 0 clamp(4px, 0.8vh, 10px);
+  font-size: clamp(10px, 1.3vh, 11px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--create-accent);
+}
+
+.create-title {
+  margin: 0 0 clamp(4px, 0.9vh, 10px);
+  font-family: 'Fraunces', serif;
+  font-size: clamp(24px, 4.4vh, 44px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--create-title);
+}
+
+.create-subtitle {
+  margin: 0 0 clamp(8px, 2vh, 24px);
+  font-size: clamp(12px, 1.6vh, 14px);
+  line-height: 1.4;
+  color: var(--create-muted);
+}
+
+/* ---------- Felder ---------- */
+.create-row {
+  display: flex;
+  gap: 16px;
+}
+
+.create-row .create-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.create-field {
+  margin-bottom: var(--c-gap);
+}
+
+.create-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--c-label-gap);
+}
+
+.create-label {
+  display: block;
+  margin: 0;
+  font-size: var(--c-label-fs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-label-plain {
+  margin: 0 0 var(--c-label-gap);
+  cursor: default;
+}
+
+.create-optional {
+  font-weight: 400;
+  color: var(--create-muted);
+}
+
+.create-hint {
+  font-size: clamp(10px, 1.4vh, 12px);
+  font-weight: 500;
+  color: var(--create-error);
+}
+
+.create-input-wrap {
+  position: relative;
+  color: var(--create-muted);
+}
+
+.create-input {
+  width: 100%;
+  height: var(--c-input-h);
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: var(--c-fs);
+  color: var(--create-text);
+  caret-color: var(--create-accent);
+  background: var(--create-input-bg);
+  border: 1px solid var(--create-border);
+  border-radius: 10px;
+  outline: none;
+  /* Eigener Textcursor mit weißem Rand: auf hellem UND dunklem Hintergrund sichtbar */
+  cursor:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M8 3h8M8 21h8M12 3v18' stroke='white' stroke-width='4' stroke-linecap='round' fill='none'/><path d='M8 3h8M8 21h8M12 3v18' stroke='black' stroke-width='2' stroke-linecap='round' fill='none'/></svg>")
+      12 12,
+    text;
+  transition:
+    background 0.2s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.create-input::placeholder {
+  color: var(--create-muted);
+  opacity: 0.7;
+}
+
+.create-input:focus {
+  border-color: var(--create-accent);
+  box-shadow: 0 0 0 3px rgba(220, 91, 55, 0.18);
+}
+
+.create-input-with-icon {
+  padding-left: 44px;
+}
+
+.create-input-with-action {
+  padding-right: 46px;
+}
+
+.create-input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Augensymbol im Passwortfeld */
+.create-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px;
+  color: var(--create-muted);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.create-eye:hover {
+  color: var(--create-text);
+}
+
+/* ---------- Passwort-Stärke ---------- */
+.create-strength {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(5px, 1vh, 12px);
+}
+
+.create-strength-bars {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+}
+
+.create-strength-bar {
+  flex: 1;
+  height: 3px;
+  background: var(--create-bar-off);
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.create-strength-bar.is-on.level-1 {
+  background: var(--create-bar-weak);
+}
+
+.create-strength-bar.is-on.level-2 {
+  background: var(--create-bar-good);
+}
+
+.create-strength-bar.is-on.level-3 {
+  background: var(--create-bar-strong);
+}
+
+.create-strength-text {
+  min-width: 48px;
+  font-size: 11px;
+  text-align: right;
+  color: var(--create-muted);
+}
+
+/* ---------- Chips ---------- */
+.create-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.create-chip {
+  padding: clamp(5px, 1vh, 8px) 14px;
+  font-family: inherit;
+  font-size: clamp(11px, 1.5vh, 12px);
+  font-weight: 600;
+  color: var(--create-text);
+  background: var(--create-chip-bg);
+  border: 1px solid var(--create-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.create-chip:hover {
+  border-color: var(--create-text);
+}
+
+.create-chip.is-active {
+  color: var(--create-chip-active-text);
+  background: var(--create-chip-active-bg);
+  border-color: var(--create-chip-active-bg);
+}
+
+/* ---------- Button und Links ---------- */
+.create-button {
+  width: 100%;
+  height: var(--c-input-h);
+  margin-top: 4px;
+  font-family: inherit;
+  font-size: var(--c-fs);
+  font-weight: 600;
+  color: #fff;
+  background: var(--create-accent);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.create-button:hover {
+  background: var(--create-accent-hover);
+}
+
+.create-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--create-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.create-link:hover {
+  text-decoration: underline;
+}
+
+.create-link-small {
+  font-size: inherit;
+}
+
+.create-signin {
+  margin: clamp(8px, 1.8vh, 20px) 0 0;
+  text-align: center;
+  font-size: clamp(12px, 1.6vh, 13px);
+  color: var(--create-muted);
+}
+
+.create-footer {
+  font-size: clamp(10px, 1.4vh, 12px);
+  color: var(--create-muted);
+}
+
+/* ---------- Rechte Seite ---------- */
+.create-hero {
+  position: relative;
+  flex: 0 0 50%;
+  overflow: hidden;
+}
+
+.create-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.create-card {
+  position: absolute;
+  left: clamp(20px, 3vw, 36px);
+  right: clamp(20px, 3vw, 36px);
+  bottom: clamp(20px, 3vw, 40px);
+  padding: 18px 24px;
+  color: var(--create-text);
+  background: var(--create-card-bg);
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.create-card-title {
+  margin: 0 0 6px;
+  font-family: 'Fraunces', serif;
+  font-size: clamp(18px, 1.9vw, 26px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.create-card-meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--create-muted);
+}
+
+/* ---------- Kleinere Fenster ---------- */
+@media (max-width: 1000px) {
+  .create-hero {
+    flex-basis: 40%;
+  }
+}
+
+@media (max-width: 800px) {
+  .create-hero {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .create-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* Sehr niedrige Fenster: Nebensächliches ausblenden, damit alles passt */
+@media (max-height: 680px) {
+  .create-eyebrow,
+  .create-subtitle {
+    display: none;
+  }
+}

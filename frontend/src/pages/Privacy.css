@@ -1,0 +1,245 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+.privacy-page,
+.privacy-page * {
+  box-sizing: border-box;
+}
+
+.privacy-page {
+  --privacy-bg: #f6f1e7;
+  --privacy-card-bg: #fffcf5;
+  --privacy-border: #e3dccd;
+  --privacy-text: #2b2823;
+  --privacy-title: #2b2823;
+  --privacy-muted: #6f6a60;
+  --privacy-accent: #dc5b37;
+  --privacy-accent-hover: #c74d2b;
+  --privacy-toggle-track: #ece6d9;
+  --privacy-knob-bg: #fff;
+  --privacy-knob-icon: #dc5b37;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: 'Inter', sans-serif;
+  color: var(--privacy-text);
+  background: var(--privacy-bg);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+/* ---------- Dunkler Modus ---------- */
+.privacy-page.privacy-dark {
+  --privacy-bg: #1c1a17;
+  --privacy-card-bg: #262320;
+  --privacy-border: #3d3831;
+  --privacy-text: #f3eee4;
+  --privacy-title: #fff;
+  --privacy-muted: #a8a193;
+  --privacy-accent: #e8694a;
+  --privacy-accent-hover: #f07a5c;
+  --privacy-toggle-track: #3d3831;
+  --privacy-knob-bg: #f6f1e7;
+  --privacy-knob-icon: #2b2823;
+}
+
+/* ---------- Kopfzeile ---------- */
+.privacy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px) clamp(20px, 4vw, 40px) 0;
+}
+
+.privacy-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.privacy-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--privacy-accent);
+  border-radius: 50%;
+}
+
+.privacy-brand-name {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Hell/Dunkel-Schalter */
+.privacy-toggle {
+  display: flex;
+  align-items: center;
+  width: 52px;
+  height: 30px;
+  padding: 3px;
+  background: var(--privacy-toggle-track);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.privacy-toggle-knob {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--privacy-knob-icon);
+  background: var(--privacy-knob-bg);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+
+.privacy-dark .privacy-toggle-knob {
+  transform: translateX(22px);
+}
+
+/* ---------- Inhalt ---------- */
+.privacy-main {
+  flex: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 40px) clamp(20px, 4vw, 40px);
+}
+
+.privacy-content {
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--privacy-card-bg);
+  border: 1px solid var(--privacy-border);
+  border-radius: 20px;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.privacy-back {
+  display: inline-block;
+  margin-bottom: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--privacy-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.privacy-back:hover {
+  text-decoration: underline;
+}
+
+.privacy-eyebrow {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--privacy-accent);
+}
+
+.privacy-title {
+  margin: 0 0 8px;
+  font-family: 'Fraunces', serif;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--privacy-title);
+}
+
+.privacy-updated {
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: var(--privacy-muted);
+}
+
+.privacy-intro {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.privacy-section {
+  padding-top: 28px;
+}
+
+.privacy-section h2 {
+  margin: 0 0 10px;
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--privacy-title);
+}
+
+.privacy-section p,
+.privacy-section li,
+.privacy-section address {
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1.65;
+  color: var(--privacy-text);
+}
+
+.privacy-section p {
+  margin: 0 0 10px;
+}
+
+.privacy-section ul {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+
+.privacy-section li {
+  margin-bottom: 8px;
+}
+
+.privacy-section li::marker {
+  color: var(--privacy-accent);
+}
+
+.privacy-section address {
+  margin: 0 0 10px;
+  padding: 14px 18px;
+  background: var(--privacy-bg);
+  border-left: 3px solid var(--privacy-accent);
+  border-radius: 6px;
+}
+
+.privacy-section strong {
+  font-weight: 600;
+}
+
+/* ---------- Fußzeile ---------- */
+.privacy-footer {
+  padding: 0 20px 28px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--privacy-muted);
+}

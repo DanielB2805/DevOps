@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import './Login.css';
 import hero from '../assets/Login Images/loginimagetest.avif';
+import { Link } from 'react-router-dom';
 
 export default function Login() {
   const [email, setEmail] = useState('');
-  const [passwort, setPasswort] = useState('');
-  const [zeigePasswort, setZeigePasswort] = useState(false);
+  const [passwort, setPassword] = useState('');
+  const [zeigePassword, setZeigePassword] = useState(false);
   const [dunkel, setDunkel] = useState(false);
 
   function handleSubmit(e) {
     e.preventDefault();
-    // später: hier kommt der fetch() ans Backend
+    // later: the fetch() call to the backend goes here
     console.log('Login mit:', email, passwort);
   }
 
@@ -18,12 +19,8 @@ export default function Login() {
     <div className={`login-page ${dunkel ? 'login-dark' : ''}`}>
       {/* Linke Seite: Foto + Zitat */}
       <div className="login-hero">
-        <img className="login-hero-img" src={hero} alt="Menschen essen gemeinsam am Tisch" />
+        <img className="login-hero-img" src={hero} alt="People sharing a meal around a table" />
         <div className="login-hero-overlay" />
-        <div className="login-quote">
-          <p className="login-quote-text">„Die besten Rezepte sind die, die wir weitergeben.“</p>
-          <p className="login-quote-author">Mara Bell · Hobbyköchin in Portland</p>
-        </div>
       </div>
 
       {/* Rechte Seite */}
@@ -43,7 +40,7 @@ export default function Login() {
             type="button"
             className="login-toggle"
             onClick={() => setDunkel(!dunkel)}
-            aria-label={dunkel ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'}
+            aria-label={dunkel ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             <span className="login-toggle-knob">
               {dunkel ? (
@@ -72,15 +69,14 @@ export default function Login() {
 
         <main className="login-main">
           <form className="login-form" onSubmit={handleSubmit}>
-            <h1 className="login-title">Willkommen zurück</h1>
+            <h1 className="login-title">Welcome back</h1>
             <p className="login-subtitle">
-              Speichere die Gerichte, die du liebst, tausche Küchentipps und finde dein nächstes
-              Lieblingsrezept für heute Abend.
+              Save the dishes you love, swap kitchen notes, and find tonight’s next favourite.
             </p>
 
             <div className="login-field">
               <label className="login-label" htmlFor="email">
-                E-Mail-Adresse
+                Email address
               </label>
               <div className="login-input-wrap">
                 <svg
@@ -101,7 +97,7 @@ export default function Login() {
                   className="login-input login-input-with-icon"
                   id="email"
                   type="email"
-                  placeholder="du@beispiel.de"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -111,50 +107,50 @@ export default function Login() {
             <div className="login-field">
               <div className="login-label-row">
                 <label className="login-label" htmlFor="password">
-                  Passwort
+                  Password
                 </label>
                 <a className="login-link" href="#">
-                  Passwort vergessen?
+                  Forgot password?
                 </a>
               </div>
               <div className="login-input-wrap">
                 <input
                   className="login-input login-input-with-action"
                   id="password"
-                  type={zeigePasswort ? 'text' : 'password'}
-                  placeholder="Passwort eingeben"
+                  type={zeigePassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
                   value={passwort}
-                  onChange={(e) => setPasswort(e.target.value)}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
                   className="login-show"
                   type="button"
-                  onClick={() => setZeigePasswort(!zeigePasswort)}
+                  onClick={() => setZeigePassword(!zeigePassword)}
                 >
-                  {zeigePasswort ? 'Verbergen' : 'Anzeigen'}
+                  {zeigePassword ? 'Hide' : 'Show'}
                 </button>
               </div>
             </div>
 
             <button className="login-button" type="submit">
-              Anmelden
+              Sign in
             </button>
 
             <p className="login-signup">
-              Neu bei mise?{' '}
-              <a className="login-link" href="#">
-                Konto erstellen
-              </a>
+              New to mise?{' '}
+              <Link className="login-link" to="/create">
+                Create an account
+              </Link>
             </p>
           </form>
         </main>
 
         <footer className="login-footer">
-          Mit dem Fortfahren stimmst du unserer{' '}
+          By continuing, you agree to our{' '}
           <a className="login-link login-link-small" href="/privacy">
-            Datenschutzerklärung
-          </a>{' '}
-          zu.
+            Privacy Policy
+          </a>
+          .
         </footer>
       </div>
     </div>

@@ -1,0 +1,126 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* Values from the Figma design ("Discovery — light mode", Trending recipes) */
+.recipe-list-page {
+  --recipe-list-bg: #f7f3ea;
+  --recipe-list-accent: #d95d39;
+  --recipe-list-accent-hover: #c74d2b;
+  --recipe-list-title: #272b23;
+  --recipe-list-muted: #706f66;
+  --recipe-list-skeleton: #ece4d4;
+  --recipe-list-skeleton-shine: #fffcf7;
+
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 54px 64px 72px;
+  background: var(--recipe-list-bg);
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+}
+
+.recipe-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.recipe-list-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.recipe-list-eyebrow,
+.recipe-list-title {
+  margin: 0;
+}
+
+.recipe-list-eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--recipe-list-accent);
+  text-transform: uppercase;
+}
+
+.recipe-list-title {
+  font-family: 'Fraunces', serif;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: normal;
+  color: var(--recipe-list-title);
+}
+
+/* 410px cards with 22px gaps like in Figma; one full-width column on phones */
+.recipe-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 410px));
+  gap: 22px;
+  align-items: start;
+}
+
+.recipe-list-skeleton {
+  height: 341px;
+  border-radius: 22px;
+  background: linear-gradient(
+    90deg,
+    var(--recipe-list-skeleton) 25%,
+    var(--recipe-list-skeleton-shine) 50%,
+    var(--recipe-list-skeleton) 75%
+  );
+  background-size: 200% 100%;
+  animation: recipe-list-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes recipe-list-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.recipe-list-state {
+  padding: 64px 16px;
+  text-align: center;
+  color: var(--recipe-list-muted);
+}
+
+.recipe-list-state h2 {
+  margin: 0 0 8px;
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--recipe-list-title);
+}
+
+.recipe-list-state p {
+  margin: 0;
+}
+
+.recipe-list-button {
+  margin-top: 20px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--recipe-list-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recipe-list-button:hover {
+  background: var(--recipe-list-accent-hover);
+}
+
+@media (max-width: 600px) {
+  .recipe-list-page {
+    padding: 32px 16px 48px;
+  }
+
+  .recipe-list-title {
+    font-size: 28px;
+  }
+}

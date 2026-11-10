@@ -268,6 +268,59 @@ erDiagram
     }
 ```
 
+### Indexes
+
+The seven indexes from the [Indexes](docs/database-schema.md#indexes) section in `docs/database-schema.md` are created by a Prisma migration (`backend/prisma/migrations/20261106104822_add_indexes`). They speed up the recipe list, the recipe detail page and the filters.
+
+| Index                               | Table               | Columns                   | Used by                         |
+| ----------------------------------- | ------------------- | ------------------------- | ------------------------------- |
+| `idx_recipes_published_at`          | `recipes`           | `published_at`            | Recipe list (newest first)      |
+| `idx_recipes_author_id`             | `recipes`           | `author_id`               | Filter by author, profile pages |
+| `idx_ingredients_recipe_id`         | `ingredients`       | `recipe_id`               | Recipe detail                   |
+| `idx_steps_recipe_id`               | `steps`             | `recipe_id`               | Recipe detail                   |
+| `idx_recipe_categories_category_id` | `recipe_categories` | `category_id`             | Filter by category              |
+| `idx_likes_recipe_created`          | `likes`             | `recipe_id`, `created_at` | Like counts, trending sort      |
+| `idx_comments_recipe_id`            | `comments`          | `recipe_id`               | Comments of a recipe            |
+
+#### Check that the indexes are used
+
+1. Get the latest code and apply the migration:
+
+   ```bash
+   git pull
+   cd backend
+   npm ci
+   npm run migrate
+   ```
+
+   On Windows with Smart App Control, run `node scripts/db.mjs --migrate` from the repository root instead (see [Troubleshooting](#troubleshooting)).
+
+2. Open `psql` in the database container (from the repository root, with the values from your root `.env`):
+
+   ```bash
+   docker compose exec db psql -U <POSTGRES_USER> -d <POSTGRES_DB>
+   ```
+
+3. Turn off full table scans for this session, then run `EXPLAIN` on the list, detail and filter queries. With an (almost) empty database Postgres prefers a full table scan, because it is faster on tiny tables, so without these two settings it would ignore the indexes:
+
+   ```sql
+   SET enable_seqscan = off;
+   SET enable_bitmapscan = off;
+
+   -- Recipe list (newest first)
+   EXPLAIN SELECT * FROM recipes WHERE published_at IS NOT NULL ORDER BY published_at DESC LIMIT 12;
+
+   -- Recipe detail
+   EXPLAIN SELECT * FROM ingredients WHERE recipe_id = '00000000-0000-4000-8000-000000000000';
+   EXPLAIN SELECT * FROM steps WHERE recipe_id = '00000000-0000-4000-8000-000000000000';
+
+   -- Filters (category and author)
+   EXPLAIN SELECT * FROM recipe_categories WHERE category_id = 1;
+   EXPLAIN SELECT * FROM recipes WHERE author_id = '00000000-0000-4000-8000-000000000000';
+   ```
+
+4. Each query plan shows `Index Scan using idx_...` (the recipe list shows `Index Scan Backward`, because it reads the index in descending order). The two `SET` commands only apply to the current `psql` session, so nothing changes for the app.
+
 ## Start the application
 
 Make sure the database is running (see [Database setup](#database-setup)).

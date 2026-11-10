@@ -16,5 +16,6 @@ const listSchema = z.object({
 });
 
 router.get('/', optionalAuth, validate(listSchema), asyncHandler(ctrl.list));
+router.get('/:id', optionalAuth, asyncHandler(ctrl.getById));
 
 export default router;

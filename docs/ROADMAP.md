@@ -32,9 +32,24 @@ Some tasks block other people and should be done first in week 1:
 - Nobody merges their own PR
 - Only use the agreed API format; if it needs to change, tell the team first
 
+## Public and private pages
+
+Visitors land directly on the recipes, without logging in:
+
+| Page                         | Route                               | Login needed | Task       |
+| ---------------------------- | ----------------------------------- | ------------ | ---------- |
+| Home page (all recipes)      | `/`                                 | No           | C-08       |
+| Recipe detail                | `/recipes/:id`                      | No           | C-09       |
+| Public profile               | `/users/:id`                        | No           | B-11       |
+| Dashboard (your own recipes) | `/dashboard`                        | Yes          | B-13       |
+| Create / edit recipe         | `/recipes/new`, `/recipes/:id/edit` | Yes          | C-11, C-18 |
+| Settings                     | `/settings/profile`                 | Yes          | B-12       |
+
+"Dashboard" always means the user's own page with "My recipes" and "Liked recipes", never the home page. Guests need a login only to like, create or edit.
+
 ---
 
-# Soeren – Backend: auth / users
+## Soeren – Backend: auth / users
 
 ## Phase 0 – Foundation (week 1)
 
@@ -140,14 +155,14 @@ Add helmet, restrict CORS to the frontend URL only, and keep no secrets in the c
 
 ---
 
-# Chris – Frontend: layout / auth / profile / dashboard
+## Chris – Frontend: layout / auth / profile / dashboard
 
 ## Phase 0 – Foundation (week 1, others depend on this)
 
 ### B-01 Routing
 
-React Router with `/`, `/login`, `/register`, `/recipes/:id`, `/recipes/new`, `/recipes/:id/edit`, `/users/:id`, `/dashboard`, `/settings/profile` and a 404 page.
-**Done when:** every route shows at least a placeholder page.
+React Router with `/`, `/login`, `/register`, `/recipes/:id`, `/recipes/new`, `/recipes/:id/edit`, `/users/:id`, `/dashboard`, `/settings/profile` and a 404 page. `/` is the home page with all recipes (Daniel's C-08); the login page lives at `/login` only.
+**Done when:** every route shows at least a placeholder page, and opening the app shows the home page, not the login.
 
 ### B-02 Base layout
 
@@ -189,7 +204,7 @@ First name, last name, email, password, password confirmation and diet preferenc
 ### B-09 Protected routes
 
 `<ProtectedRoute>` redirects to `/login?redirect=...`.
-**Done when:** `/dashboard` and `/recipes/new` can't be opened without a login.
+**Done when:** `/dashboard` and `/recipes/new` can't be opened without a login, while `/`, `/recipes/:id` and `/users/:id` stay open for guests.
 
 ### B-10 User menu + logout
 
@@ -222,14 +237,14 @@ RecipeCards with edit and delete buttons. Delete uses Daniel's API and the confi
 
 ### B-15 Like button + liked recipes tab
 
-Soeren heart button component that updates right away (`isLiked` and like count) and rolls back on an error. Daniel uses it on the detail page and the RecipeCard.
-**Done when:** liking on the detail page shows up in the "Liked recipes" tab.
+Soeren heart button component that updates right away (`isLiked` and like count) and rolls back on an error. Daniel uses it on the detail page and the RecipeCard. For guests it shows the like count, and a click leads to `/login?redirect=...`.
+**Done when:** liking on the detail page shows up in the "Liked recipes" tab, and a guest's click opens the login instead of an error.
 
 ### B-16 (Optional) Stats
 
 Number of recipes and likes received.
 
-## Phase 4 – Finish
+## Phase 4 -- Finish
 
 ### B-17 States + notifications
 
@@ -248,7 +263,7 @@ Component tests for login validation and protected routes.
 
 ---
 
-# Daniel – Recipes (full-stack)
+## Daniel – Recipes (full-stack)
 
 Order: first **show** recipes, then **create**, then **edit/delete**, finally **search** and polish.
 
@@ -325,15 +340,15 @@ List of all categories (for filters and the form later).
 Shows cover image, title, total time, categories, author and the like button (B-15), and links to the detail page. Uses a placeholder image if there is none.
 **Done when:** the card looks good with long titles and without an image.
 
-### C-08 Recipe list page
+### C-08 Recipe list page (home page)
 
-Grid of recipe cards on the home page, first with mock data, then with `GET /recipes`.
-**Done when:** real recipes from the DB are shown and loading and error states are visible.
+Grid of recipe cards on the home page (`/`), first with mock data, then with `GET /recipes`. This is the first page every visitor sees, with or without a login.
+**Done when:** real recipes from the DB are shown without a login, and loading and error states are visible.
 
 ### C-09 Recipe detail page
 
 Large cover image, title, info (prep/cook time, servings, difficulty, categories), ingredient list grouped by section, numbered steps, cook's note and author with a link to the profile.
-**Done when:** opening `/recipes/1` directly in the browser works, and a non-existent ID shows a "not found" message.
+**Done when:** opening `/recipes/1` directly in the browser works (also without a login), and a non-existent ID shows a "not found" message.
 
 ## Phase 2 – Create recipes
 
@@ -428,7 +443,7 @@ Consistent loading and error states, a cleaned-up console, and a quick check wit
 
 ---
 
-# Radhika – DB / DevOps
+### Radhika – DB / DevOps
 
 ## Phase 0 – Database (week 1, everyone waits on this)
 
@@ -544,7 +559,7 @@ Send the container logs to CloudWatch.
 
 ---
 
-# End (everyone)
+## End (everyone)
 
 - [ ] Test each other's features (everyone tests something they didn't build)
 - [ ] Bugfixes

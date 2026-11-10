@@ -33,7 +33,7 @@ export default function Login() {
                 <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
               </svg>
             </span>
-            <span className="login-brand-name">mise</span>
+            <span className="login-brand-name">Mahlzeit</span>
           </div>
 
           <button

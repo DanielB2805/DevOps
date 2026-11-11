@@ -4,7 +4,7 @@ This repository contains the DevOps application frontend and backend.
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or later
+- [Node.js](https://nodejs.org/) 24 or later (the backend loads the generated Prisma client as TypeScript, which older versions can't run). Check with `node -v`; with nvm: `nvm install 24`
 - npm (included with Node.js)
 - [Docker](https://www.docker.com/) with Docker Compose (for the local PostgreSQL database)
 
@@ -73,6 +73,18 @@ Further Prisma scripts in `backend`:
 | `npm run migrate` | Create and apply database migrations  |
 | `npm run seed`    | Fill the database with seed data      |
 | `npm run studio`  | Open Prisma Studio to browse the data |
+
+### Test users
+
+`npm run seed` empties the database and fills it again with sample data: 3 users, 8 categories, 18 recipes (17 published, 1 draft) with ingredients and steps, and a few likes. All test users have the same password.
+
+| Name        | Email               | Password       |
+| ----------- | ------------------- | -------------- |
+| Lena Hofer  | `lena@example.com`  | `Password123!` |
+| Jonas Weber | `jonas@example.com` | `Password123!` |
+| Mia Schulz  | `mia@example.com`   | `Password123!` |
+
+> **Warning:** the seed deletes all existing data first. Only run it against your local database.
 
 ### Troubleshooting
 

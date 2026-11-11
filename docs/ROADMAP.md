@@ -481,7 +481,7 @@ Step by step from `git clone` to a running app.
 
 ### D-07 Backend Dockerfile
 
-`node:20-alpine`, `npm ci --omit=dev`, `prisma generate`, migrations on start, running as a non-root user.
+`node:24-alpine`, `npm ci --omit=dev`, `prisma generate`, migrations on start, running as a non-root user.
 **Done when:** the image builds and connects to the DB.
 
 ### D-08 Frontend Dockerfile

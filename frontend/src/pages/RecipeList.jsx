@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
 import { getRecipes } from '../services/recipes';
 import './RecipeList.css';
 
 const PAGE_SIZE = 12;
 const SKELETON_COUNT = 6;
+const CATEGORIES = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Dessert'];
+const POPULAR = ['Vegetarian', 'Under 30 min', 'Beginner-friendly'];
 
 // Home page (/): all published recipes, open to everyone without a login (C-08).
 export default function RecipeList() {
   const [result, setResult] = useState(null); // null while loading, then { recipes } or { error }
   const [attempt, setAttempt] = useState(0);
+  const [category, setCategory] = useState('All');
 
   useEffect(() => {
     let ignore = false; // drop responses that arrive after a newer request
@@ -28,48 +33,140 @@ export default function RecipeList() {
   };
 
   return (
-    <main className="recipe-list-page">
-      <section className="recipe-list-section" aria-labelledby="recipe-list-title">
-        <header className="recipe-list-heading">
-          <p className="recipe-list-eyebrow">Loved right now</p>
-          <h1 className="recipe-list-title" id="recipe-list-title">
-            Trending in home kitchens
-          </h1>
-        </header>
+    <>
+      <Navbar />
 
-        {!result && (
-          <div className="recipe-list-grid" aria-busy="true" aria-label="Loading recipes">
-            {Array.from({ length: SKELETON_COUNT }, (_, i) => (
-              <div key={i} className="recipe-list-skeleton" />
-            ))}
+      <main className="recipe-list-page">
+        {/* Filterleiste */}
+        <div className="recipe-list-filters">
+          <div className="recipe-list-browse">
+            <span className="recipe-list-browse-label">BROWSE</span>
+            <div className="recipe-list-chips">
+              {CATEGORIES.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={`recipe-list-chip ${category === name ? 'is-active' : ''}`}
+                  onClick={() => setCategory(name)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
           </div>
-        )}
 
-        {result?.error && (
-          <div className="recipe-list-state" role="alert">
-            <h2>Recipes could not be loaded</h2>
-            <p>Please check your connection and try again.</p>
-            <button className="recipe-list-button" type="button" onClick={retry}>
-              Try again
+          <div className="recipe-list-dropdowns">
+            <button type="button" className="recipe-list-chip">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14" />
+                <path d="M5 19c2-4 5-7 9-9" />
+              </svg>
+              Dietary
+            </button>
+            <button type="button" className="recipe-list-chip">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              Cook time
+            </button>
+            <button type="button" className="recipe-list-chip">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+                <circle cx="16" cy="7" r="2" />
+                <circle cx="8" cy="17" r="2" />
+              </svg>
+              Difficulty
             </button>
           </div>
-        )}
+        </div>
 
-        {result?.recipes?.length === 0 && (
-          <div className="recipe-list-state">
-            <h2>No recipes yet</h2>
-            <p>Be the first to share one.</p>
-          </div>
-        )}
+        <p className="recipe-list-popular">
+          <span className="recipe-list-popular-label">Popular:</span>
+          {POPULAR.map((tag, i) => (
+            <span key={tag}>
+              <a href="#" className="recipe-list-tag">
+                {tag}
+              </a>
+              {i < POPULAR.length - 1 && ' · '}
+            </span>
+          ))}
+        </p>
 
-        {result?.recipes?.length > 0 && (
-          <div className="recipe-list-grid">
-            {result.recipes.map((recipe) => (
-              <RecipeCard key={recipe.id} recipe={recipe} />
-            ))}
+        <section className="recipe-list-section" aria-labelledby="recipe-list-title">
+          <div className="recipe-list-section-head">
+            <header className="recipe-list-heading">
+              <p className="recipe-list-eyebrow">Loved right now</p>
+              <h1 className="recipe-list-title" id="recipe-list-title">
+                Trending in home kitchens
+              </h1>
+            </header>
+            <Link to="/" className="recipe-list-see-all">
+              See all recipes →
+            </Link>
           </div>
-        )}
-      </section>
-    </main>
+
+          {!result && (
+            <div className="recipe-list-grid" aria-busy="true" aria-label="Loading recipes">
+              {Array.from({ length: SKELETON_COUNT }, (_, i) => (
+                <div key={i} className="recipe-list-skeleton" />
+              ))}
+            </div>
+          )}
+
+          {result?.error && (
+            <div className="recipe-list-state" role="alert">
+              <h2>Recipes could not be loaded</h2>
+              <p>Please check your connection and try again.</p>
+              <button className="recipe-list-button" type="button" onClick={retry}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          {result?.recipes?.length === 0 && (
+            <div className="recipe-list-state">
+              <h2>No recipes yet</h2>
+              <p>Be the first to share one.</p>
+            </div>
+          )}
+
+          {result?.recipes?.length > 0 && (
+            <div className="recipe-list-grid">
+              {result.recipes.map((recipe) => (
+                <RecipeCard key={recipe.id} recipe={recipe} />
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

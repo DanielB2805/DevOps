@@ -124,3 +124,127 @@
     font-size: 28px;
   }
 }
+
+/* ---------- Ergänzungen: Filterleiste und Abschnittskopf ---------- */
+.recipe-list-page {
+  min-height: calc(100vh - 69px);
+  --recipe-list-border: #e4dccb;
+  --recipe-list-surface: #fffcf7;
+}
+
+.recipe-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.recipe-list-browse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.recipe-list-browse-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--recipe-list-muted);
+}
+
+.recipe-list-chips,
+.recipe-list-dropdowns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recipe-list-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--recipe-list-title-color, #272b23);
+  background: var(--recipe-list-surface);
+  border: 1px solid var(--recipe-list-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.recipe-list-chip:hover {
+  border-color: #272b23;
+}
+
+.recipe-list-chip.is-active {
+  color: #fff;
+  background: #272b23;
+  border-color: #272b23;
+}
+
+.recipe-list-popular {
+  margin: 14px 0 44px;
+  font-size: 11px;
+  color: var(--recipe-list-muted);
+}
+
+.recipe-list-popular-label {
+  margin-right: 6px;
+}
+
+.recipe-list-tag {
+  font-weight: 700;
+  color: var(--recipe-list-accent);
+  text-decoration: none;
+}
+
+.recipe-list-tag:hover {
+  text-decoration: underline;
+}
+
+.recipe-list-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.recipe-list-see-all {
+  padding-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--recipe-list-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.recipe-list-see-all:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .recipe-list-page {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@media (max-width: 600px) {
+  .recipe-list-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .recipe-list-see-all {
+    padding-bottom: 0;
+  }
+}

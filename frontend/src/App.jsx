@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import RecipeList from './pages/RecipeList';
+import RecipeDetail from './pages/RecipeDetail';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Create from './pages/Create';
@@ -13,6 +14,7 @@ export default function App() {
       {/* Different keys so switching between the two lists starts with a fresh loading state */}
       <Route path="/" element={<RecipeList key="home" />} />
       <Route path="/recipes" element={<RecipeList key="all" showAll />} />
+      <Route path="/recipes/:id" element={<RecipeDetail />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/login" element={<Login />} />
       <Route path="/create" element={<Create />} />

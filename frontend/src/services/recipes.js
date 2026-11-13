@@ -25,3 +25,19 @@ export async function getAllRecipes() {
   );
   return [first, ...rest].flatMap((result) => result.items);
 }
+
+// GET /recipes/:id -> RecipeDetail (docs/API.md). Unknown ids reject with error.status 404.
+export async function getRecipe(id) {
+  if (USE_MOCKS) {
+    const recipe = mockRecipes.find((r) => r.id === id);
+    if (!recipe) throw Object.assign(new Error('Recipe not found'), { status: 404 });
+    return recipe;
+  }
+  try {
+    const response = await api.get(`/recipes/${encodeURIComponent(id)}`);
+    return response.data;
+  } catch (error) {
+    error.status = error.response?.status;
+    throw error;
+  }
+}

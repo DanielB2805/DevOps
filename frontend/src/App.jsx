@@ -10,7 +10,9 @@ import NotFound from './pages/NotFound';
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<RecipeList />} />
+      {/* Different keys so switching between the two lists starts with a fresh loading state */}
+      <Route path="/" element={<RecipeList key="home" />} />
+      <Route path="/recipes" element={<RecipeList key="all" showAll />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/login" element={<Login />} />
       <Route path="/create" element={<Create />} />

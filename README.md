@@ -352,7 +352,22 @@ The seven indexes from the [Indexes](docs/database-schema.md#indexes) section in
 
 ## Start the application
 
-Make sure the database is running (see [Database setup](#database-setup)).
+To start the database, backend, and frontend together from the repository root:
+
+```bash
+npm run dev
+```
+
+Add `--migrate` when Prisma migrations should be applied while starting:
+
+```bash
+npm run dev -- --migrate
+```
+
+Press `Ctrl+C` to stop the backend and frontend. The database container remains
+running for the next start.
+
+Alternatively, start each part separately as described below.
 
 Start the backend in one terminal:
 

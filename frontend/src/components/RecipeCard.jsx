@@ -2,17 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import heartIcon from '../assets/icons/heart.svg';
 import heartFilledIcon from '../assets/icons/heart-filled.svg';
+import { capitalize, formatMinutes } from '../utils/recipeFormat';
 import './RecipeCard.css';
-
-function formatMinutes(minutes) {
-  if (minutes == null) return null;
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} h ${rest} min` : `${hours} h`;
-}
-
-const capitalize = (text) => (text ? text[0].toUpperCase() + text.slice(1) : null);
 
 // Takes a RecipeCard object from docs/API.md.
 // `dark` follows the page's dark mode toggle, like the other pages do.

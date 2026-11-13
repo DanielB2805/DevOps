@@ -13,7 +13,7 @@ This repository contains the DevOps application frontend and backend.
 Clone the repository and install the dependencies for both applications:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/DanielB2805/DevOps.git
 cd DevOps
 
 cd backend
@@ -31,7 +31,7 @@ The backend uses PostgreSQL (via Docker) and Prisma.
 
 ### Quick start
 
-Once the root `.env` exists (step 1 below), one command does the rest. Run it from the repository root:
+Once the root `.env` exists and is copied to `backend/.env` (steps 1 and 2 below), one command does the rest. Run it from the repository root:
 
 ```bash
 node scripts/db.mjs              # start the database
@@ -41,6 +41,8 @@ node scripts/db.mjs --studio     # also open Prisma Studio afterwards
 
 The script creates `backend/.env` if it is missing (or stops if its `DATABASE_URL` differs from the root `.env`), starts Docker Desktop on Windows if it is not running, and waits until the database is healthy. The flags can be combined.
 
+Then fill the database with test data: `cd backend && npm run seed` (see [Test users](#test-users)).
+
 ### Manual setup
 
 1. Create the environment file in the repository root and replace the placeholder values:
@@ -49,7 +51,13 @@ The script creates `backend/.env` if it is missing (or stops if its `DATABASE_UR
    cp .env.example .env
    ```
 
-2. Create `backend/.env` and put the **same** `DATABASE_URL` as in the root `.env` into it. Prisma reads its connection string from `backend/.env`, so differing values cause connection errors.
+2. Copy the same file to `backend/`. The backend and Prisma read their settings (`DATABASE_URL`, `JWT_ACCESS_SECRET`, `CLIENT_ORIGIN`) from `backend/.env`, so it needs the same values as the root `.env`:
+
+   ```bash
+   cp .env backend/.env
+   ```
+
+   If you change the root `.env` later, copy it again.
 
 3. Start the database from the repository root:
 
@@ -57,14 +65,23 @@ The script creates `backend/.env` if it is missing (or stops if its `DATABASE_UR
    docker compose up db -d
    ```
 
-4. Open Prisma Studio to verify the connection:
+4. Create the tables and fill them with test data:
 
    ```bash
    cd backend
+   npm run migrate
+   npm run seed
+   ```
+
+   The seed prints `Seeded 3 users, 8 categories, 18 recipes and 12 likes.` The logins are listed under [Test users](#test-users).
+
+5. Open Prisma Studio to verify the data:
+
+   ```bash
    npm run studio
    ```
 
-   Studio should open without errors.
+   Studio should open without errors and show the seeded recipes.
 
 Further Prisma scripts in `backend`:
 
@@ -344,7 +361,7 @@ cd backend
 npm run dev
 ```
 
-The backend is available at <http://localhost:3000>. Its health-check endpoint is <http://localhost:3000/health>.
+The backend is available at <http://localhost:3000>. Its health-check endpoint is <http://localhost:3000/api/health>. All API routes start with `/api`.
 
 Start the frontend in a second terminal:
 

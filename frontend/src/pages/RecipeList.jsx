@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
-import { getRecipes } from '../services/recipes';
+import { getAllRecipes, getRecipes } from '../services/recipes';
 import './RecipeList.css';
 
 const PAGE_SIZE = 12;
@@ -10,22 +10,26 @@ const SKELETON_COUNT = 6;
 const CATEGORIES = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Dessert'];
 const POPULAR = ['Vegetarian', 'Under 30 min', 'Beginner-friendly'];
 
-// Home page (/): all published recipes, open to everyone without a login (C-08).
-export default function RecipeList() {
+// Home page (/): the newest recipes, open to everyone without a login (C-08).
+// With `showAll` (/recipes) it lists every published recipe instead.
+export default function RecipeList({ showAll = false }) {
   const [result, setResult] = useState(null); // null while loading, then { recipes } or { error }
   const [attempt, setAttempt] = useState(0);
   const [category, setCategory] = useState('All');
 
   useEffect(() => {
     let ignore = false; // drop responses that arrive after a newer request
-    getRecipes({ page: 1, limit: PAGE_SIZE }).then(
-      ({ items }) => !ignore && setResult({ recipes: items }),
+    const load = showAll
+      ? getAllRecipes()
+      : getRecipes({ page: 1, limit: PAGE_SIZE }).then(({ items }) => items);
+    load.then(
+      (recipes) => !ignore && setResult({ recipes }),
       (error) => !ignore && setResult({ error }),
     );
     return () => {
       ignore = true;
     };
-  }, [attempt]);
+  }, [attempt, showAll]);
 
   const retry = () => {
     setResult(null);
@@ -123,14 +127,22 @@ export default function RecipeList() {
         <section className="recipe-list-section" aria-labelledby="recipe-list-title">
           <div className="recipe-list-section-head">
             <header className="recipe-list-heading">
-              <p className="recipe-list-eyebrow">Loved right now</p>
+              <p className="recipe-list-eyebrow">
+                {showAll ? 'Browse everything' : 'Loved right now'}
+              </p>
               <h1 className="recipe-list-title" id="recipe-list-title">
-                Trending in home kitchens
+                {showAll ? 'All recipes' : 'Trending in home kitchens'}
               </h1>
             </header>
-            <Link to="/" className="recipe-list-see-all">
-              See all recipes →
-            </Link>
+            {showAll ? (
+              <Link to="/" className="recipe-list-see-all">
+                ← Back to trending
+              </Link>
+            ) : (
+              <Link to="/recipes" className="recipe-list-see-all">
+                See all recipes →
+              </Link>
+            )}
           </div>
 
           {!result && (

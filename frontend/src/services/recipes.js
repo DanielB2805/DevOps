@@ -13,3 +13,15 @@ export async function getRecipes({ page = 1, limit = 12 } = {}) {
   const response = await api.get('/recipes', { params: { page, limit } });
   return response.data;
 }
+
+// All published recipes, loaded page by page (the API allows at most 50 per page).
+// Fine for now; with many recipes the "all recipes" page should paginate instead (C-22).
+export async function getAllRecipes() {
+  const limit = 50;
+  const first = await getRecipes({ page: 1, limit });
+  const pageCount = Math.ceil(first.total / limit);
+  const rest = await Promise.all(
+    Array.from({ length: pageCount - 1 }, (_, i) => getRecipes({ page: i + 2, limit })),
+  );
+  return [first, ...rest].flatMap((result) => result.items);
+}

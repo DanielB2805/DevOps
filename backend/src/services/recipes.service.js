@@ -87,3 +87,66 @@ export async function getRecipe(id, userId) {
     ingredientSections: toSections(ingredientSections, ingredients),
   };
 }
+
+// Unknown category ids are a client mistake, so they count as a validation error
+async function assertCategoriesExist(categoryIds) {
+  const found = await prisma.category.count({ where: { id: { in: categoryIds } } });
+  if (found !== categoryIds.length) {
+    throw new AppError('Validation failed', 400, [
+      { path: 'body.categoryIds', message: 'Unknown category' },
+    ]);
+  }
+}
+
+// Body is already validated (routes/recipes.routes.js). Everything is saved in one
+// transaction, so a failure never leaves a recipe without its ingredients or steps.
+export async function createRecipe(authorId, data) {
+  const { categoryIds, ingredientSections, steps, publish, ...fields } = data;
+  const uniqueCategoryIds = [...new Set(categoryIds)];
+  await assertCategoriesExist(uniqueCategoryIds);
+
+  const id = await prisma.$transaction(async (tx) => {
+    const recipe = await tx.recipe.create({
+      data: {
+        ...fields,
+        authorId,
+        publishedAt: publish ? new Date() : null,
+        categories: { create: uniqueCategoryIds.map((categoryId) => ({ categoryId })) },
+        // The array order is the order; step numbers start at 1 (API.md)
+        steps: {
+          create: steps.map((step, i) => ({ position: i + 1, ...step })),
+        },
+      },
+      select: { id: true },
+    });
+
+    // A section without a title holds ingredients without a section (section_id = NULL).
+    // Ingredient positions count per section, like in the seed data.
+    const ingredientRows = [];
+    let unsectionedPosition = 0;
+    for (const [position, section] of ingredientSections.entries()) {
+      const sectionId = section.title
+        ? (
+            await tx.ingredientSection.create({
+              data: { recipeId: recipe.id, title: section.title, position },
+              select: { id: true },
+            })
+          ).id
+        : null;
+      section.ingredients.forEach((ingredient, i) => {
+        ingredientRows.push({
+          ...ingredient,
+          recipeId: recipe.id,
+          sectionId,
+          position: sectionId ? i : unsectionedPosition++,
+        });
+      });
+    }
+    if (ingredientRows.length > 0) await tx.ingredient.createMany({ data: ingredientRows });
+
+    return recipe.id;
+  });
+
+  // The author can always see their own recipe, drafts included
+  return getRecipe(id, authorId);
+}

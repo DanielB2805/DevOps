@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import validate from '../middleware/validate.js';
 import optionalAuth from '../middleware/optionalAuth.js';
+import requireAuth from '../middleware/requireAuth.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import * as ctrl from '../controllers/recipes.controller.js';
 
@@ -15,7 +16,74 @@ const listSchema = z.object({
   }),
 });
 
+// Optional text: trimmed, and an empty string counts as "not set" (forms often send "")
+const optionalText = (max) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((value) => value || null);
+
+// Required text with the same message whether the field is missing or empty
+const requiredText = (message) => z.string({ error: message }).trim().min(1, message);
+
+const ingredientSchema = z.object({
+  quantity: z.number().positive().max(99999999).nullish(), // fits numeric(10, 2)
+  unit: optionalText(20),
+  name: requiredText('Name is required').max(200),
+  note: optionalText(200),
+});
+
+const sectionSchema = z.object({
+  title: optionalText(100), // null = ingredients without a section
+  ingredients: z.array(ingredientSchema).default([]),
+});
+
+const stepSchema = z.object({
+  title: optionalText(150),
+  description: requiredText('Description is required'),
+});
+
+// Field rules and the extra rules for publishing from docs/API.md (POST /recipes)
+const recipeBodySchema = z
+  .object({
+    title: requiredText('Title is required').max(150),
+    description: optionalText(2000),
+    coverUrl: optionalText(500).refine((url) => !url || /^(\/uploads\/|https?:\/\/)/.test(url), {
+      message: 'Must be an uploaded image URL',
+    }),
+    // Upper limits keep values inside the integer columns (and sensible)
+    prepMinutes: z.number().int().min(0).max(10000).nullish(),
+    cookMinutes: z.number().int().min(0).max(10000).nullish(),
+    servings: z.number().int().min(1).max(1000).nullish(),
+    difficulty: z.enum(['easy', 'medium', 'hard']).nullish(),
+    cookNote: optionalText(2000),
+    visibility: z.enum(['public', 'private']).default('public'),
+    allowComments: z.boolean().default(true),
+    categoryIds: z.array(z.number().int().positive()).default([]),
+    ingredientSections: z.array(sectionSchema).default([]),
+    steps: z.array(stepSchema).default([]),
+    publish: z.boolean().default(false),
+  })
+  .superRefine((recipe, ctx) => {
+    if (!recipe.publish) return; // a draft only needs a title
+    const missing = (path, message) => ctx.addIssue({ code: 'custom', path: [path], message });
+
+    if (!recipe.coverUrl) missing('coverUrl', 'A cover image is required to publish');
+    if (!recipe.ingredientSections.some((s) => s.ingredients.length > 0)) {
+      missing('ingredientSections', 'Add at least one ingredient to publish');
+    }
+    if (recipe.steps.length === 0) missing('steps', 'Add at least one step to publish');
+    for (const field of ['prepMinutes', 'cookMinutes', 'servings', 'difficulty']) {
+      if (recipe[field] == null) missing(field, 'Required to publish');
+    }
+  });
+
+const createSchema = z.object({ body: recipeBodySchema });
+
 router.get('/', optionalAuth, validate(listSchema), asyncHandler(ctrl.list));
 router.get('/:id', optionalAuth, asyncHandler(ctrl.getById));
+router.post('/', requireAuth, validate(createSchema), asyncHandler(ctrl.create));
 
 export default router;

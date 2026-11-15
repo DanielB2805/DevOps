@@ -9,3 +9,8 @@ export async function getById(req, res) {
   const recipe = await recipesService.getRecipe(req.params.id, req.user?.id);
   res.json(recipe);
 }
+
+export async function create(req, res) {
+  const recipe = await recipesService.createRecipe(req.user.id, req.body);
+  res.status(201).json(recipe);
+}

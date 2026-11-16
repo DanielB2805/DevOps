@@ -451,31 +451,37 @@ Consistent loading and error states, a cleaned-up console, and a quick check wit
 
 `docker-compose.yml` with Postgres and a volume, plus a `.env.example`.
 **Done when:** everyone can start the DB with `docker compose up db`.
+**Status:** ✅ Done (#77)
 
 ### D-02 Prisma setup
 
 Prisma in the backend, with npm scripts for `migrate`, `studio` and `seed`.
 **Done when:** `npx prisma studio` shows the DB.
+**Status:** ✅ Done (#82)
 
 ### D-03 Schema
 
 All 19 tables from [`database-schema.md`](database-schema.md), including `refresh_tokens` for Soeren. Add the relations, `onDelete: Cascade` / `SetNull` as noted there, the composite primary keys (e.g. `(userId, recipeId)` in `likes`, so nobody can like twice), and `createdAt`/`updatedAt`.
 **Done when:** the migration runs and an ER diagram is in the README.
+**Status:** ✅ Done (#84)
 
 ### D-04 Indexes
 
 The seven indexes from the "Indexes" section in `database-schema.md`.
 **Done when:** `EXPLAIN` shows an "Index Scan" for Daniel's list, detail and filter queries.
+**Status:** ✅ Done (#99)
 
 ### D-05 Seed data
 
 3 test users (passwords documented in the README), 6–8 categories, 15–20 recipes with ingredients and steps, and a few likes.
 **Done when:** `npm run seed` resets the DB and fills it again.
+**Status:** ✅ Done (#108)
 
 ### D-06 README: local setup
 
 Step by step from `git clone` to a running app.
 **Done when:** someone new can get the app running with only the README.
+**Status:** ✅ Done (#109)
 
 ## Phase 1 – Docker
 
@@ -483,21 +489,25 @@ Step by step from `git clone` to a running app.
 
 `node:24-alpine`, `npm ci --omit=dev`, `prisma generate`, migrations on start, running as a non-root user.
 **Done when:** the image builds and connects to the DB.
+**Status:** ✅ Done (#110). Render uses this image for the backend (D-17).
 
 ### D-08 Frontend Dockerfile
 
 Multi-stage build: build the app, then serve it with nginx, including a SPA fallback so reloading `/recipes/5` works.
 **Done when:** every route works after a reload.
+**Status:** ✅ Done (#111). Vercel builds the frontend itself (D-18), so this image is not used for the deployment.
 
 ### D-09 Full docker-compose
 
 DB, backend and frontend with healthchecks. The backend starts only once the DB is ready.
 **Done when:** `docker compose up` starts the whole app.
+**Status:** ✅ Covered by `npm run dev` in the repository root (`scripts/start.mjs`, #116): starts the database in Docker, the backend and the frontend with one command.
 
 ### D-10 .dockerignore
 
 Exclude `node_modules`, `.env` and `.git`.
 **Done when:** the images stay small.
+**Status:** ✅ Done (#114)
 
 ## Phase 2 – CI
 
@@ -505,57 +515,62 @@ Exclude `node_modules`, `.env` and `.git`.
 
 Add the workflows, adjust the script names, and get all checks green.
 **Done when:** every PR is checked automatically.
+**Status:** Partly done: `pr-policy.yml` and Soeren's `test.yml` (backend tests) exist. Missing: frontend lint + build check.
+
+> **Consult Soeren:** he closed #58 (Actions + branch protection). Agree who adds the missing checks.
 
 ### D-12 Branch protection + CODEOWNERS
 
 Put the real GitHub names in, and require 1 review plus a green CI.
 **Done when:** you can't push directly to `main`.
+**Status:** Partly done: `main` and `develop` are protected and need 1 approval. Missing: CODEOWNERS, and the CI checks are not required yet.
+
+> **Consult Daniel** (repo owner): set the default branch to `develop`, so new PRs don't target `main` by mistake.
 
 ### D-13 Help Soeren
 
 Once Phase 0 to 2 are done, take over a task from Soeren (e.g. A-13 to A-15 likes).
 
-## Phase 3 – AWS
+## Phase 3 – Deployment (replaces the AWS plan)
+
+We deploy with free services instead of AWS: frontend on **Vercel**, backend on **Render**, database on **Neon**, images on **Cloudinary**. Radhika deploys everything once the features are done. HTTPS is included on all of them.
 
 ### D-14 Architecture
 
-Recommended for a student project: one EC2 instance with Docker Compose, RDS for Postgres and S3 for images. Draw a simple diagram.
-**Done when:** the team has agreed on it.
+Short diagram and description of the four services in the README.
+**Done when:** the README shows where each part runs.
 
-### D-15 AWS account setup
+### D-15 Neon database
 
-IAM users for the team, no root account usage, MFA, and **set a budget alarm** (e.g. €10).
-**Done when:** you get an email before costs get out of hand.
+Create the Postgres database on Neon (free, doesn't expire; Render's free database is deleted after 30 days). Apply the migrations and run the seed once for the demo data.
+**Done when:** the live database has all tables and the test users.
 
-### D-16 RDS
+### D-16 Cloudinary for images
 
-Postgres on a free-tier instance, not publicly reachable, with access only from the EC2 instance.
-**Done when:** the backend on EC2 can connect.
+Render's free server has no permanent disk, so uploaded images would be lost on every restart. Switch `saveImage()` and `deleteImage()` in `backend/src/services/storage.service.js` to Cloudinary. Nothing else in the code changes.
+**Done when:** an uploaded image still shows after a backend restart.
 
-### D-17 S3 for images (with Soeren + Daniel)
+> **Heads-up Soeren:** he wrote `storage.service.js`. Same functions, only the storage location changes.
+> **Heads-up Daniel:** recipe image uploads (C-14) use the same `saveImage()`. Image URLs become full `https://res.cloudinary.com/...` URLs.
 
-Create the bucket and switch the upload code to S3.
-**Done when:** new images land in S3 and display correctly.
+### D-17 Render backend
 
-### D-18 EC2 deployment
+Deploy the backend from `backend/Dockerfile` (D-07), which applies migrations on start. Environment variables: `DATABASE_URL` (Neon), `JWT_ACCESS_SECRET`, `CLIENT_ORIGIN` (Vercel URL), Cloudinary credentials. Health check: `/api/health`.
+**Done when:** `https://<backend>.onrender.com/api/health` returns `{"status":"ok"}`.
 
-Install Docker on EC2 and use a `docker-compose.prod.yml` that pulls the images from ECR.
-**Done when:** the app runs on the public IP.
+> **Consult Soeren:** `app.set('trust proxy', ...)` in `backend/src/app.js` must be turned on behind Render's proxy, otherwise all visitors share one IP and the login rate limit (A-09) blocks everyone. The exact value is confirmed during the test deployment.
 
-### D-19 Deploy workflow
+### D-18 Vercel frontend
 
-On a push to `main`: build the images, push them to ECR, and update EC2. Keep the secrets in GitHub Secrets.
-**Done when:** a merge to `main` goes live automatically.
+Deploy the `frontend/` folder. A `vercel.json` forwards `/api/*` to the Render backend (so the login cookie works without code changes) and sends every other path to `index.html` (SPA fallback).
+**Done when:** every page works after a reload, and login stays active after a reload.
 
-### D-20 Domain + HTTPS
+### D-19 Test and final deployment
 
-Domain via Route 53 or another provider, and HTTPS via Caddy/nginx with Let's Encrypt.
-**Done when:** the site runs over `https://`.
+First a test deployment of `develop` to find problems early, then the final deployment of `main` once all features are done. Smoke test on the live URLs: register, login, browse, create a recipe, like, reload pages.
+**Done when:** the live site works end to end and the links are in the README.
 
-### D-21 Logs + monitoring
-
-Send the container logs to CloudWatch.
-**Done when:** you can see backend errors in CloudWatch.
+Note: Render's free backend sleeps after 15 minutes without visitors, so the first visit then takes about a minute. Open the site a minute before a demo.
 
 ---
 

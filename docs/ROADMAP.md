@@ -515,15 +515,15 @@ Exclude `node_modules`, `.env` and `.git`.
 
 Add the workflows, adjust the script names, and get all checks green.
 **Done when:** every PR is checked automatically.
-**Status:** Partly done: `pr-policy.yml` and Soeren's `test.yml` (backend tests) exist. Missing: frontend lint + build check.
+**Status:** Handed over: CI checks belong to the people who write the code. `pr-policy.yml` and Soeren's `test.yml` (backend tests) exist.
 
-> **Consult Soeren:** he closed #58 (Actions + branch protection). Agree who adds the missing checks.
+> **Heads-up Soeren / Chris:** a frontend lint + build check is still missing (#58 is closed).
 
 ### D-12 Branch protection + CODEOWNERS
 
 Put the real GitHub names in, and require 1 review plus a green CI.
 **Done when:** you can't push directly to `main`.
-**Status:** Partly done: `main` and `develop` are protected and need 1 approval. Missing: CODEOWNERS, and the CI checks are not required yet.
+**Status:** Handed over: `main` and `develop` are protected and need 1 approval. CODEOWNERS and required CI checks are left to the team.
 
 > **Consult Daniel** (repo owner): set the default branch to `develop`, so new PRs don't target `main` by mistake.
 

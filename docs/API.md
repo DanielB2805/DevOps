@@ -45,20 +45,19 @@ All errors use one format (A-02):
 
 `details` is only present for validation errors (400). Stack traces are never sent in production.
 
-| Status                       | When                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| `200 OK`                     | Successful read or update                                                 |
-| `201 Created`                | Something was created, the body contains it                               |
-| `204 No Content`             | Successful delete, like/unlike, follow/unfollow (no body)                 |
-| `400 Bad Request`            | Validation failed (zod)                                                   |
-| `401 Unauthorized`           | Token missing, invalid or expired; wrong login                            |
-| `403 Forbidden`              | Logged in, but not allowed (e.g. editing someone else's recipe)           |
-| `404 Not Found`              | Resource or route does not exist; also for private recipes of other users |
-| `409 Conflict`               | Email already registered                                                  |
-| `413 Payload Too Large`      | Upload is too big                                                         |
-| `415 Unsupported Media Type` | Upload has the wrong file type                                            |
-| `429 Too Many Requests`      | Rate limit hit (login, register, forgot password)                         |
-| `500 Internal Server Error`  | Unexpected error                                                          |
+| Status                      | When                                                                      |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `200 OK`                    | Successful read or update                                                 |
+| `201 Created`               | Something was created, the body contains it                               |
+| `204 No Content`            | Successful delete, like/unlike, follow/unfollow (no body)                 |
+| `400 Bad Request`           | Validation failed (zod); also uploads without a file or of the wrong type |
+| `401 Unauthorized`          | Token missing, invalid or expired; wrong login                            |
+| `403 Forbidden`             | Logged in, but not allowed (e.g. editing someone else's recipe)           |
+| `404 Not Found`             | Resource or route does not exist; also for private recipes of other users |
+| `409 Conflict`              | Email already registered                                                  |
+| `413 Payload Too Large`     | Upload is too big                                                         |
+| `429 Too Many Requests`     | Rate limit hit (login, register, forgot password)                         |
+| `500 Internal Server Error` | Unexpected error                                                          |
 
 ---
 
@@ -468,7 +467,7 @@ Response `200`:
 { "avatarUrl": "/uploads/avatars/a1b2c3.webp" }
 ```
 
-(or `coverUrl` for the cover). Errors: `413`, `415`.
+(or `coverUrl` for the cover). Errors: `400` (no file or not a jpg/png/webp image), `413`.
 
 ### `DELETE /users/me/avatar` / `DELETE /users/me/cover`
 
@@ -691,7 +690,13 @@ Response `201`:
 { "url": "/uploads/recipes/9f8e7d.webp" }
 ```
 
-Errors: `401`, `413`, `415`. When images move to S3 (D-17), only the URL changes (e.g. `https://<bucket>.s3.<region>.amazonaws.com/recipes/9f8e7d.webp`), the format stays the same.
+Errors:
+
+- `400`: no file, a different field name, more than one file, or not a jpg/png/webp image. The backend checks the real file content, not just the extension or the sent content type.
+- `401`: not logged in.
+- `413`: larger than 5 MB.
+
+Locally the URL is relative (`/uploads/recipes/9f8e7d.webp`, served by the backend). In production the images are stored on Cloudinary (D-16) and the URL is absolute (`https://res.cloudinary.com/...`). The response format stays the same.
 
 ---
 

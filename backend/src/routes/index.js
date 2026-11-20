@@ -5,6 +5,7 @@ import usersRoutes from './users.routes.js';
 import recipeRoutes from './recipes.routes.js';
 import likesRoutes from './likes.routes.js';
 import categoryRoutes from './categories.routes.js';
+import uploadRoutes from './uploads.routes.js';
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use('/users', usersRoutes);
 router.use('/recipes', recipeRoutes);
 router.use('/recipes', likesRoutes);
 router.use('/categories', categoryRoutes);
+router.use('/uploads', uploadRoutes);
 
 export default router;

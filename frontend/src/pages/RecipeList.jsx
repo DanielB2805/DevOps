@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
+import { useAuth } from '../context/AuthContext';
 import { getAllRecipes, getRecipes } from '../services/recipes';
+import { likeRecipe, unlikeRecipe } from '../services/likes';
 import './RecipeList.css';
 
 const PAGE_SIZE = 12;
@@ -16,8 +18,16 @@ export default function RecipeList({ showAll = false }) {
   const [result, setResult] = useState(null); // null while loading, then { recipes } or { error }
   const [attempt, setAttempt] = useState(0);
   const [category, setCategory] = useState('All');
+  const { user, status } = useAuth();
+  const userId = user?.id;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pendingLikes = useRef(new Set()); // recipe ids with a like request in flight
 
+  // isLiked only comes back when a token is sent, so wait for the session restore
+  // and load again when someone logs in or out
   useEffect(() => {
+    if (status === 'loading') return undefined;
     let ignore = false; // drop responses that arrive after a newer request
     const load = showAll
       ? getAllRecipes()
@@ -29,12 +39,40 @@ export default function RecipeList({ showAll = false }) {
     return () => {
       ignore = true;
     };
-  }, [attempt, showAll]);
+  }, [attempt, showAll, status, userId]);
 
   const retry = () => {
     setResult(null);
     setAttempt((n) => n + 1);
   };
+
+  const setLiked = (id, isLiked) =>
+    setResult((current) =>
+      current?.recipes
+        ? { recipes: current.recipes.map((r) => (r.id === id ? { ...r, isLiked } : r)) }
+        : current,
+    );
+
+  // Like button (B-15): guests go to sign up first, logged-in users see the change right away
+  async function handleLike(recipe) {
+    if (status !== 'authenticated') {
+      navigate('/create', { state: { from: location } });
+      return;
+    }
+    if (pendingLikes.current.has(recipe.id)) return; // ignore double clicks
+    pendingLikes.current.add(recipe.id);
+
+    const wasLiked = Boolean(recipe.isLiked);
+    setLiked(recipe.id, !wasLiked);
+    try {
+      const { isLiked } = await (wasLiked ? unlikeRecipe(recipe.id) : likeRecipe(recipe.id));
+      setLiked(recipe.id, isLiked);
+    } catch {
+      setLiked(recipe.id, wasLiked); // undo the click
+    } finally {
+      pendingLikes.current.delete(recipe.id);
+    }
+  }
 
   return (
     <>
@@ -173,7 +211,7 @@ export default function RecipeList({ showAll = false }) {
           {result?.recipes?.length > 0 && (
             <div className="recipe-list-grid">
               {result.recipes.map((recipe) => (
-                <RecipeCard key={recipe.id} recipe={recipe} />
+                <RecipeCard key={recipe.id} recipe={recipe} onLike={handleLike} />
               ))}
             </div>
           )}

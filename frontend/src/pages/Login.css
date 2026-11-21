@@ -309,6 +309,27 @@ body,
   background: var(--login-accent-hover);
 }
 
+.login-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.login-error {
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #a12d14;
+  background: #fbe7e0;
+  border: 1px solid #f0c2b4;
+  border-radius: 12px;
+}
+
+.login-dark .login-error {
+  color: #ffc9b8;
+  background: #3a221b;
+  border-color: #6b3626;
+}
+
 .login-link {
   font-size: 13px;
   font-weight: 600;

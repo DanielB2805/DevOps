@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './Create.css';
 import hero from '../assets/Create Images/chickenpizza.jpg';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const INTERESSEN = ['Vegetarian', 'Quick meals', 'Baking', 'Gluten-free', 'High-protein'];
 
@@ -90,6 +90,8 @@ export default function Create() {
   const [bestaetigung, setBestaetigung] = useState('');
   const [auswahl, setAuswahl] = useState([]);
   const [dunkel, setDunkel] = useState(false);
+  // Page the guest wanted to open (B-09). Passed on to the login, which returns there.
+  const from = useLocation().state?.from;
 
   const level = staerke(passwort);
   const stimmtNicht = bestaetigung !== '' && passwort !== bestaetigung;
@@ -277,7 +279,7 @@ export default function Create() {
 
             <p className="create-signin">
               Already a member?{' '}
-              <Link className="create-link" to="/login">
+              <Link className="create-link" to="/login" state={from ? { from } : undefined}>
                 Sign in
               </Link>
             </p>

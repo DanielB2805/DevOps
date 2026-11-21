@@ -7,6 +7,7 @@ import Create from './pages/Create';
 import Privacy from './pages/Privacy';
 import Community from './pages/Community';
 import NotFound from './pages/NotFound';
+import RequireAuth from './components/RequireAuth';
 
 export default function App() {
   return (
@@ -15,7 +16,14 @@ export default function App() {
       <Route path="/" element={<RecipeList key="home" />} />
       <Route path="/recipes" element={<RecipeList key="all" showAll />} />
       <Route path="/recipes/:id" element={<RecipeDetail />} />
-      <Route path="/profile" element={<Profile />} />
+      <Route
+        path="/profile"
+        element={
+          <RequireAuth>
+            <Profile />
+          </RequireAuth>
+        }
+      />
       <Route path="/login" element={<Login />} />
       <Route path="/create" element={<Create />} />
       <Route path="/privacy" element={<Privacy />} />

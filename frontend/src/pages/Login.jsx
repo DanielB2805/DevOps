@@ -171,7 +171,8 @@ export default function Login() {
 
             <p className="login-signup">
               New to mise?{' '}
-              <Link className="login-link" to="/create">
+              {/* Keep the page the guest came from, so signing up also leads back there */}
+              <Link className="login-link" to="/create" state={from ? { from } : undefined}>
                 Create an account
               </Link>
             </p>

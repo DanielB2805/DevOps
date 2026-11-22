@@ -41,3 +41,9 @@ export async function getRecipe(id) {
     throw error;
   }
 }
+
+// POST /recipes -> RecipeDetail (201). Validation errors come back as 400 with error.details.
+export async function createRecipe(body) {
+  const response = await api.post('/recipes', body);
+  return response.data;
+}

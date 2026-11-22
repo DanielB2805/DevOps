@@ -53,10 +53,10 @@ export default function RecipeList({ showAll = false }) {
         : current,
     );
 
-  // Like button (B-15): guests go to sign up first, logged-in users see the change right away
+  // Like button (B-15): guests log in first, logged-in users see the change right away
   async function handleLike(recipe) {
     if (status !== 'authenticated') {
-      navigate('/create', { state: { from: location } });
+      navigate('/login', { state: { from: location } });
       return;
     }
     if (pendingLikes.current.has(recipe.id)) return; // ignore double clicks

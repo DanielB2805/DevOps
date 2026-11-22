@@ -1,14 +1,22 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
 
 const BRAND_NAME = 'Mahlzeit';
 
 export default function Navbar() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { status, logout } = useAuth();
 
-  // Wie im Figma: auf der Profilseite ist "Community" hervorgehoben
-  const discoverActive = pathname === '/';
-  const communityActive = pathname.startsWith('/community') || pathname.startsWith('/profile');
+  const discoverActive = location.pathname === '/';
+
+  // My favorites has no function yet. Guests are sent to sign up and come back here afterwards.
+  function handleFavorites() {
+    if (status === 'guest') {
+      navigate('/create', { state: { from: location } });
+    }
+  }
 
   return (
     <header className="navbar">
@@ -26,38 +34,61 @@ export default function Navbar() {
         <Link to="/" className={`navbar-link ${discoverActive ? 'is-active' : ''}`}>
           Discover
         </Link>
-        <a href="#" className="navbar-link">
-          Collections
-        </a>
-        <Link to="/community" className={`navbar-link ${communityActive ? 'is-active' : ''}`}>
-          Community
-        </Link>
-      </nav>
-
-      <div className="navbar-actions">
-        <button type="button" className="navbar-icon-button" aria-label="Search">
+        <button type="button" className="navbar-link navbar-favorites" onClick={handleFavorites}>
           <svg
-            width="18"
-            height="18"
+            width="14"
+            height="14"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 3h12v18l-6-4-6 4z" />
+          </svg>
+          My favorites
+        </button>
+      </nav>
+
+      <div className="navbar-actions">
+        {/* Always visible, no function yet */}
+        <form className="navbar-search" role="search" onSubmit={(e) => e.preventDefault()}>
+          <svg
+            className="navbar-search-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
           </svg>
-        </button>
+          <input
+            className="navbar-search-input"
+            type="search"
+            placeholder="Search recipes"
+            aria-label="Search recipes"
+          />
+        </form>
 
-        {/* Gast: später nur sichtbar, wenn niemand eingeloggt ist */}
-        <Link to="/login" className="navbar-signin">
-          Sign in
-        </Link>
-        <Link to="/create" className="navbar-signup">
-          Sign up
-        </Link>
+        {/* While the session is restored, show neither, so nothing flickers */}
+        {status === 'guest' && (
+          <>
+            <Link to="/login" state={{ from: location }} className="navbar-signin">
+              Sign in
+            </Link>
+            <Link to="/create" className="navbar-signup">
+              Sign up
+            </Link>
+          </>
+        )}
 
         <Link to="/recipes/new" className="navbar-share">
           <svg
@@ -74,22 +105,28 @@ export default function Navbar() {
           <span className="navbar-share-text">Share a recipe</span>
         </Link>
 
-        {/* Profil-Icon: führt vorerst direkt zur Profilseite */}
-        <Link to="/profile" className="navbar-avatar" aria-label="Your profile">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-          </svg>
-        </Link>
+        {status === 'authenticated' && (
+          <>
+            <Link to="/profile" className="navbar-avatar" aria-label="Your profile">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+              </svg>
+            </Link>
+            <button type="button" className="navbar-signout" onClick={logout}>
+              Sign out
+            </button>
+          </>
+        )}
       </div>
     </header>
   );

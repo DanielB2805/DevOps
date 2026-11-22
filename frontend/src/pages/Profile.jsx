@@ -11,8 +11,6 @@ const profile = {
   followers: '',
   following: '',
   likes: '',
-  collections: '',
-  notes: '',
 };
 
 const TABS = [
@@ -25,24 +23,10 @@ const TABS = [
   },
   {
     id: 'likes',
-    label: 'Likes',
+    label: 'My likes',
     count: profile.likes,
     eyebrow: 'YOUR FAVOURITES',
     title: 'Liked recipes',
-  },
-  {
-    id: 'collections',
-    label: 'Collections',
-    count: profile.collections,
-    eyebrow: 'YOUR SHELVES',
-    title: 'Collections',
-  },
-  {
-    id: 'notes',
-    label: 'Kitchen notes',
-    count: profile.notes,
-    eyebrow: 'YOUR NOTEBOOK',
-    title: 'Kitchen notes',
   },
 ];
 

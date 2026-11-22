@@ -1,18 +1,41 @@
 import { useState } from 'react';
 import './Login.css';
 import hero from '../assets/Login Images/loginimagetest.avif';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { getErrorMessage } from '../services/api';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [passwort, setPassword] = useState('');
   const [zeigePassword, setZeigePassword] = useState(false);
   const [dunkel, setDunkel] = useState(false);
+  const [fehler, setFehler] = useState('');
+  const [sendet, setSendet] = useState(false);
 
-  function handleSubmit(e) {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  // Page the user wanted to open before logging in (B-09), otherwise the home page
+  const from = useLocation().state?.from;
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    // later: the fetch() call to the backend goes here
-    console.log('Login mit:', email, passwort);
+    setFehler('');
+    setSendet(true);
+    try {
+      await login(email, passwort);
+      const ziel = from ? { pathname: from.pathname, search: from.search, hash: from.hash } : '/';
+      navigate(ziel, { replace: true });
+    } catch (error) {
+      // 401 (same message for wrong email and wrong password) and 429 come from the backend.
+      // A 400 only says "Validation failed", so a clearer text is shown instead.
+      setFehler(
+        error.response?.status === 400
+          ? 'Please enter a valid email address and password.'
+          : getErrorMessage(error),
+      );
+      setSendet(false);
+    }
   }
 
   return (
@@ -98,6 +121,8 @@ export default function Login() {
                   id="email"
                   type="email"
                   placeholder="you@example.com"
+                  autoComplete="email"
+                  required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -119,6 +144,8 @@ export default function Login() {
                   id="password"
                   type={zeigePassword ? 'text' : 'password'}
                   placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
                   value={passwort}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -132,8 +159,14 @@ export default function Login() {
               </div>
             </div>
 
-            <button className="login-button" type="submit">
-              Sign in
+            {fehler && (
+              <p className="login-error" role="alert">
+                {fehler}
+              </p>
+            )}
+
+            <button className="login-button" type="submit" disabled={sendet}>
+              {sendet ? 'Signing in…' : 'Sign in'}
             </button>
 
             <p className="login-signup">

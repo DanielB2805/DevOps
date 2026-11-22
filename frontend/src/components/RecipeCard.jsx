@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import heartIcon from '../assets/icons/heart.svg';
-import heartFilledIcon from '../assets/icons/heart-filled.svg';
+import heartFilledIcon from '../assets/icons/heart-filled-black.svg';
 import { capitalize, formatMinutes } from '../utils/recipeFormat';
 import './RecipeCard.css';
 
 // Takes a RecipeCard object from docs/API.md.
 // `dark` follows the page's dark mode toggle, like the other pages do.
-// `onLike` is optional until the like button (B-15) exists; without it the heart is only shown.
+// `onLike` makes the heart a button (B-15); without it the heart is only shown.
 export default function RecipeCard({ recipe, dark = false, onLike }) {
   const { id, title, coverUrl, totalMinutes, difficulty, author, isLiked } = recipe;
   const [imageFailed, setImageFailed] = useState(false);
   const meta = [formatMinutes(totalMinutes), capitalize(difficulty)].filter(Boolean).join(' · ');
-  // Liked recipes show a filled heart (same shape as the Figma icon)
+  // Liked recipes show a filled black heart (same shape as the Figma icon)
   const heart = <img src={isLiked ? heartFilledIcon : heartIcon} width="18" height="18" alt="" />;
 
   return (

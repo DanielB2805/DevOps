@@ -1,61 +1,122 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import RecipeCard from '../components/RecipeCard';
+import { useAuth } from '../context/AuthContext';
+import { getAllLikedRecipes, getUserProfile } from '../services/users';
+import { unlikeRecipe } from '../services/likes';
 import './Profile.css';
 
-/* Alle Werte kommen später aus der Datenbank. Jetzt bleiben sie leer. */
-const profile = {
-  name: '',
-  bio: '',
-  recipes: '',
-  followers: '',
-  following: '',
-  likes: '',
-};
+const SKELETON_COUNT = 3;
 
 const TABS = [
-  {
-    id: 'recipes',
-    label: 'My recipes',
-    count: profile.recipes,
-    eyebrow: 'FROM YOUR KITCHEN',
-    title: 'My recipes',
-  },
-  {
-    id: 'likes',
-    label: 'My likes',
-    count: profile.likes,
-    eyebrow: 'YOUR FAVOURITES',
-    title: 'Liked recipes',
-  },
+  { id: 'recipes', label: 'My recipes', eyebrow: 'FROM YOUR KITCHEN', title: 'My recipes' },
+  { id: 'likes', label: 'My likes', eyebrow: 'YOUR FAVOURITES', title: 'Liked recipes' },
 ];
 
-const STATS = [
-  { label: 'Recipes', value: profile.recipes },
-  { label: 'Followers', value: profile.followers },
-  { label: 'Following', value: profile.following },
-  { label: 'Recipe likes', value: profile.likes },
-];
-
+// Own profile page (/profile, login required). All data comes from the database.
 export default function Profile() {
+  const { user } = useAuth();
+  const userId = user.id; // RequireAuth only renders this page for logged-in users
   const [activeTab, setActiveTab] = useState('recipes');
   const tab = TABS.find((t) => t.id === activeTab);
+
+  // Header, counters and badges: GET /users/:id
+  const [profileResult, setProfileResult] = useState(null); // null while loading, then { profile } or { error }
+  const [profileAttempt, setProfileAttempt] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    getUserProfile(userId).then(
+      (profile) => !ignore && setProfileResult({ profile }),
+      (error) => !ignore && setProfileResult({ error }),
+    );
+    return () => {
+      ignore = true;
+    };
+  }, [userId, profileAttempt]);
+
+  // "My likes" tab: GET /users/me/liked. Loaded right away, so the tab can show its count.
+  const [likedResult, setLikedResult] = useState(null); // null while loading, then { recipes } or { error }
+  const [likedAttempt, setLikedAttempt] = useState(0);
+  const pendingUnlikes = useRef(new Set());
+
+  useEffect(() => {
+    let ignore = false;
+    getAllLikedRecipes().then(
+      (recipes) => !ignore && setLikedResult({ recipes }),
+      (error) => !ignore && setLikedResult({ error }),
+    );
+    return () => {
+      ignore = true;
+    };
+  }, [userId, likedAttempt]);
+
+  const retryProfile = () => {
+    setProfileResult(null);
+    setProfileAttempt((n) => n + 1);
+  };
+
+  const retryLiked = () => {
+    setLikedResult(null);
+    setLikedAttempt((n) => n + 1);
+  };
+
+  // Unliking here removes the card right away and puts it back if the request fails
+  async function handleUnlike(recipe) {
+    if (pendingUnlikes.current.has(recipe.id)) return;
+    pendingUnlikes.current.add(recipe.id);
+
+    const index = likedResult.recipes.findIndex((r) => r.id === recipe.id);
+    setLikedResult((current) => ({ recipes: current.recipes.filter((r) => r.id !== recipe.id) }));
+    try {
+      await unlikeRecipe(recipe.id);
+    } catch {
+      setLikedResult((current) => {
+        if (!current.recipes) return current;
+        const recipes = [...current.recipes];
+        recipes.splice(index, 0, recipe);
+        return { recipes };
+      });
+    } finally {
+      pendingUnlikes.current.delete(recipe.id);
+    }
+  }
+
+  const profile = profileResult?.profile;
+  const counts = profile?.counts;
+  const tabCounts = { recipes: counts?.recipes, likes: likedResult?.recipes?.length };
+  const stats = [
+    { label: 'Recipes', value: counts?.recipes },
+    { label: 'Followers', value: counts?.followers },
+    { label: 'Following', value: counts?.following },
+    { label: 'Recipe likes', value: counts?.likesReceived },
+  ];
 
   return (
     <div className="profile-layout">
       <Navbar />
 
       <main className="profile-page">
+        {profileResult?.error && (
+          <div className="profile-state profile-state-top" role="alert">
+            <h2>Profile could not be loaded</h2>
+            <p>Please check your connection and try again.</p>
+            <button className="profile-state-button" type="button" onClick={retryProfile}>
+              Try again
+            </button>
+          </div>
+        )}
+
         {/* ---------- Titelbild + Name ---------- */}
-        <section className="profile-cover" aria-label="Profile header">
-          {/* Hier kommt später das Titelbild hin */}
+        <section className="profile-cover" aria-label="Profile header" aria-busy={!profileResult}>
+          {profile?.coverUrl && <CoverImage key={profile.coverUrl} url={profile.coverUrl} />}
           <div className="profile-cover-shade" />
 
           <div className="profile-cover-inner">
             <div className="profile-identity">
               <div className="profile-avatar-wrap">
-                {/* Hier kommt später das Profilbild hin */}
-                <div className="profile-avatar" />
+                <Avatar key={profile?.avatarUrl} profile={profile} />
                 <button
                   type="button"
                   className="profile-avatar-camera"
@@ -78,8 +139,10 @@ export default function Profile() {
               </div>
 
               <div className="profile-name-block">
-                <h1 className="profile-name">{profile.name}</h1>
-                <p className="profile-bio">{profile.bio}</p>
+                <h1 className="profile-name">
+                  {profile ? `${profile.firstName} ${profile.lastName}` : ''}
+                </h1>
+                {profile?.bio && <p className="profile-bio">{profile.bio}</p>}
               </div>
             </div>
 
@@ -138,16 +201,23 @@ export default function Profile() {
           {/* ---------- Statistik ---------- */}
           <div className="profile-stats-row">
             <dl className="profile-stats">
-              {STATS.map((s) => (
+              {stats.map((s) => (
                 <div className="profile-stat" key={s.label}>
-                  <dd className="profile-stat-value">{s.value}</dd>
+                  <dd className="profile-stat-value">{s.value ?? ''}</dd>
                   <dt className="profile-stat-label">{s.label}</dt>
                 </div>
               ))}
             </dl>
 
-            {/* Hier kommen später die Abzeichen hin (z. B. "Early member") */}
-            <div className="profile-badges" />
+            {profile?.badges?.length > 0 && (
+              <ul className="profile-badges" aria-label="Badges">
+                {profile.badges.map((badge) => (
+                  <li key={badge.id} className="profile-badge" title={badge.description ?? ''}>
+                    {badge.name}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {/* ---------- Tabs ---------- */}
@@ -162,7 +232,9 @@ export default function Profile() {
                 onClick={() => setActiveTab(t.id)}
               >
                 {t.label}
-                {t.count !== '' && <span className="profile-tab-count">{t.count}</span>}
+                {tabCounts[t.id] != null && (
+                  <span className="profile-tab-count">{tabCounts[t.id]}</span>
+                )}
               </button>
             ))}
           </div>
@@ -181,36 +253,85 @@ export default function Profile() {
               </Link>
             </div>
 
-            {/* Hier kommen später die Rezeptkarten rein (Daten aus der Datenbank) */}
-            <div className="profile-grid" />
-          </section>
+            {activeTab === 'recipes' && (
+              // The backend has no endpoint for a user's own recipes yet
+              <div className="profile-state">
+                <p>Your recipes will show up here soon.</p>
+              </div>
+            )}
 
-          {/* ---------- Hinweis-Box ---------- */}
-          <aside className="profile-activity">
-            <div>
-              <p className="profile-activity-title">Your kitchen is growing</p>
-              <p className="profile-activity-text">
-                Three people cooked your recipes this week. Leave them a note?
-              </p>
-            </div>
-            <button type="button" className="profile-button profile-button-outline">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0" />
-              </svg>
-              View activity
-            </button>
-          </aside>
+            {activeTab === 'likes' && (
+              <LikedRecipes result={likedResult} onRetry={retryLiked} onUnlike={handleUnlike} />
+            )}
+          </section>
         </div>
       </main>
+    </div>
+  );
+}
+
+function LikedRecipes({ result, onRetry, onUnlike }) {
+  if (!result) {
+    return (
+      <div className="profile-grid" aria-busy="true" aria-label="Loading liked recipes">
+        {Array.from({ length: SKELETON_COUNT }, (_, i) => (
+          <div key={i} className="profile-skeleton" />
+        ))}
+      </div>
+    );
+  }
+
+  if (result.error) {
+    return (
+      <div className="profile-state" role="alert">
+        <h3>Liked recipes could not be loaded</h3>
+        <p>Please check your connection and try again.</p>
+        <button className="profile-state-button" type="button" onClick={onRetry}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (result.recipes.length === 0) {
+    return (
+      <div className="profile-state">
+        <h3>No liked recipes yet</h3>
+        <p>Tap the heart on a recipe to save it here.</p>
+        <Link className="profile-state-button" to="/">
+          Discover recipes
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="profile-grid">
+      {result.recipes.map((recipe) => (
+        <RecipeCard key={recipe.id} recipe={recipe} onLike={onUnlike} />
+      ))}
+    </div>
+  );
+}
+
+function CoverImage({ url }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null; // keep the plain cover color
+  return <img className="profile-cover-img" src={url} alt="" onError={() => setFailed(true)} />;
+}
+
+// Profile picture, or the initials when there is none
+function Avatar({ profile }) {
+  const [failed, setFailed] = useState(false);
+  const initials = profile ? `${profile.firstName[0] ?? ''}${profile.lastName[0] ?? ''}` : '';
+
+  return (
+    <div className="profile-avatar">
+      {profile?.avatarUrl && !failed ? (
+        <img src={profile.avatarUrl} alt="" onError={() => setFailed(true)} />
+      ) : (
+        initials
+      )}
     </div>
   );
 }

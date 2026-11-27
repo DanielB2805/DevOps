@@ -31,9 +31,10 @@ function errorHandler(err, req, res, next) {
 
   if (status === 500) console.error(err); // log server-side only
 
-  res.status(status).json({
-    error: { message, details: err.details || [] },
-  });
+  // `details` only for validation errors (docs/API.md, Errors)
+  const error = { message };
+  if (err.details?.length) error.details = err.details;
+  res.status(status).json({ error });
 }
 
 export { AppError, notFound, errorHandler };

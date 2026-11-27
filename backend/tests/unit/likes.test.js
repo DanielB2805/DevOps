@@ -21,7 +21,7 @@ describe('POST /api/recipes/:id/like (A-13)', () => {
 
     const res = await like(fan, recipe.id);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ isLiked: true, likeCount: 1 });
+    expect(res.body).toEqual({ isLiked: true, likes: 1 });
     expect(
       await prisma.like.findUnique({
         where: { userId_recipeId: { userId: fan.id, recipeId: recipe.id } },
@@ -34,7 +34,7 @@ describe('POST /api/recipes/:id/like (A-13)', () => {
     const recipe = await createRecipe(author);
     await like(await createUser(), recipe.id);
     const res = await like(await createUser(), recipe.id);
-    expect(res.body.likeCount).toBe(2);
+    expect(res.body.likes).toBe(2);
   });
 
   it('causes no error when sent twice, and keeps exactly one row in the likes table', async () => {
@@ -44,7 +44,7 @@ describe('POST /api/recipes/:id/like (A-13)', () => {
     expect((await like(fan, recipe.id)).status).toBe(200);
     const again = await like(fan, recipe.id);
     expect(again.status).toBe(200);
-    expect(again.body).toEqual({ isLiked: true, likeCount: 1 });
+    expect(again.body).toEqual({ isLiked: true, likes: 1 });
     expect(await likeRows(recipe.id)).toBe(1);
   });
 
@@ -81,7 +81,7 @@ describe('POST /api/recipes/:id/like (A-13)', () => {
   it('returns 401 without a token and 400 for an invalid id', async () => {
     const recipe = await createRecipe(await createUser());
     expect((await request(app).post(`/api/recipes/${recipe.id}/like`)).status).toBe(401);
-    expect((await like(await createUser(), 'not-a-uuid')).status).toBe(400);
+    expect((await like(await createUser(), 'not-a-uuid')).status).toBe(404);
   });
 });
 
@@ -95,14 +95,14 @@ describe('DELETE /api/recipes/:id/like (A-13)', () => {
 
     const res = await unlike(fan, recipe.id);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ isLiked: false, likeCount: 1 }); // the other user's like stays
+    expect(res.body).toEqual({ isLiked: false, likes: 1 }); // the other user's like stays
     expect(await likeRows(recipe.id)).toBe(1);
   });
 
   it('causes no error when the recipe was not liked, or when sent twice', async () => {
     const fan = await createUser();
     const recipe = await createRecipe(await createUser());
-    expect((await unlike(fan, recipe.id)).body).toEqual({ isLiked: false, likeCount: 0 });
+    expect((await unlike(fan, recipe.id)).body).toEqual({ isLiked: false, likes: 0 });
     await like(fan, recipe.id);
     await unlike(fan, recipe.id);
     expect((await unlike(fan, recipe.id)).status).toBe(200);
@@ -146,10 +146,10 @@ describe('GET /api/users/me/liked (A-14)', () => {
       .get('/api/users/me/liked')
       .set(bearer(await createUser()));
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ items: [], page: 1, limit: 12, total: 0, totalPages: 0 });
+    expect(res.body).toEqual({ items: [], page: 1, limit: 12, total: 0 });
   });
 
-  it('returns recipe cards: author, flat categories, likeCount and isLiked', async () => {
+  it('returns recipe cards: author, flat categories, stats and isLiked', async () => {
     const author = await createUser({ firstName: 'Chef' });
     const fan = await createUser();
     const category = await prisma.category.create({
@@ -171,7 +171,7 @@ describe('GET /api/users/me/liked (A-14)', () => {
       prepMinutes: 10,
       author: { id: author.id, firstName: 'Chef', avatarUrl: null },
       categories: [{ id: category.id, name: 'Italian', slug: 'italian', type: 'cuisine' }],
-      likeCount: 2,
+      stats: { likes: 2, comments: 0 },
       isLiked: true,
     });
     expect(JSON.stringify(res.body)).not.toMatch(/email|password/i);
@@ -204,7 +204,7 @@ describe('GET /api/users/me/liked (A-14)', () => {
     const p3 = (await get('page=3&limit=2')).body;
 
     expect(p1.items.map((r) => r.title)).toEqual(['R1', 'R2']);
-    expect(p1).toMatchObject({ page: 1, limit: 2, total: 5, totalPages: 3 });
+    expect(p1).toMatchObject({ page: 1, limit: 2, total: 5 });
     expect(p3.items.map((r) => r.title)).toEqual(['R5']);
     expect((await get('page=4&limit=2')).body.items).toEqual([]);
   });
@@ -253,7 +253,7 @@ describe('isLiked in recipe responses (A-15)', () => {
       }),
     );
 
-  it('is true for the user who liked it, false for everybody else, false when logged out', async () => {
+  it('is true for the user who liked it, false for everybody else, missing when logged out', async () => {
     const author = await createUser();
     const fan = await createUser();
     const other = await createUser();
@@ -262,8 +262,8 @@ describe('isLiked in recipe responses (A-15)', () => {
 
     expect((await card(recipe.id, fan.id)).isLiked).toBe(true);
     expect((await card(recipe.id, other.id)).isLiked).toBe(false);
-    expect((await card(recipe.id, undefined)).isLiked).toBe(false);
-    expect((await card(recipe.id, fan.id)).likeCount).toBe(1);
+    expect((await card(recipe.id, undefined)).isLiked).toBeUndefined();
+    expect((await card(recipe.id, fan.id)).stats.likes).toBe(1);
   });
 
   it('flips when the like is removed', async () => {

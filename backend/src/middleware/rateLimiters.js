@@ -13,3 +13,4 @@ const base = {
 // Only failed logins count, so the 6th WRONG login gets 429
 export const loginLimiter = rateLimit({ ...base, skipSuccessfulRequests: true });
 export const registerLimiter = rateLimit(base);
+export const forgotPasswordLimiter = rateLimit(base);

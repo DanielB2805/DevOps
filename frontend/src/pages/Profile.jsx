@@ -84,7 +84,7 @@ export default function Profile() {
   }
 
   const profile = profileResult?.profile;
-  const counts = profile?.counts;
+  const counts = profile?.stats;
   const tabCounts = { recipes: counts?.recipes, likes: likedResult?.recipes?.length };
   const stats = [
     { label: 'Recipes', value: counts?.recipes },

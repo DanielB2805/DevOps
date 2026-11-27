@@ -11,10 +11,10 @@ export default function Navbar() {
 
   const discoverActive = location.pathname === '/';
 
-  // My favorites has no function yet. Guests are sent to sign up and come back here afterwards.
+  // My favorites has no function yet. Guests are sent to log in and come back here afterwards.
   function handleFavorites() {
     if (status === 'guest') {
-      navigate('/create', { state: { from: location } });
+      navigate('/login', { state: { from: location } });
     }
   }
 

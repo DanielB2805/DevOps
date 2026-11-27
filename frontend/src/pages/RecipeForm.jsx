@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import IngredientsEditor from '../components/IngredientsEditor';
+import { emptySection, toIngredientSections, validateIngredients } from '../utils/ingredientsForm';
 import { getCategories } from '../services/categories';
 import { createRecipe } from '../services/recipes';
 import { getErrorMessage } from '../services/api';
@@ -16,7 +18,6 @@ const CATEGORY_GROUPS = [
 // Human-readable names for fields the server can complain about but that have no input yet
 const FIELD_NAMES = {
   coverUrl: 'Cover photo',
-  ingredientSections: 'Ingredients',
   steps: 'Steps',
 };
 
@@ -59,11 +60,35 @@ function validate(form, publish) {
   return errors;
 }
 
-// Create recipe page (/recipes/new, logged-in users only): basic fields (C-11).
-// Ingredients (C-12), steps (C-13) and the cover photo (C-15) are added to this form next.
+// Server errors for ingredients look like "ingredientSections.0.ingredients.2.name".
+// The indexes refer to the sent (non-empty) rows, so `positions` maps them back to form rows.
+function splitIngredientErrors(details, positions) {
+  const rowErrors = {};
+  const sectionErrors = {};
+  let cardError;
+  for (const { path, message } of details) {
+    const parts = path.replace(/^body\./, '').split('.');
+    if (parts[0] !== 'ingredientSections') continue;
+    const section = positions[Number(parts[1])];
+    const rowKey = section?.rowKeys[Number(parts[3])];
+    if (parts[2] === 'ingredients' && rowKey && parts[4]) {
+      rowErrors[rowKey] = { ...rowErrors[rowKey], [parts[4]]: message };
+    } else if (section && parts[2] === 'title') {
+      sectionErrors[section.sectionKey] = message;
+    } else {
+      cardError ??= message;
+    }
+  }
+  return { rowErrors, sectionErrors, cardError };
+}
+
+// Create recipe page (/recipes/new, logged-in users only): basic fields (C-11) and ingredients (C-12).
+// Steps (C-13) and the cover photo (C-15) are added to this form next.
 export default function RecipeForm() {
   const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY_FORM);
+  const [sections, setSections] = useState(() => [emptySection()]);
+  const [ingredientErrors, setIngredientErrors] = useState({ rowErrors: {}, sectionErrors: {} });
   const [categories, setCategories] = useState([]);
   const [errors, setErrors] = useState({});
   const [formErrors, setFormErrors] = useState([]); // errors without an input on this page
@@ -98,10 +123,15 @@ export default function RecipeForm() {
 
   const save = async (publish) => {
     const clientErrors = validate(form, publish);
+    const { rowErrors, cardError } = validateIngredients(sections, publish);
     setErrors(clientErrors);
+    setIngredientErrors({ rowErrors, sectionErrors: {}, cardError });
     setFormErrors([]);
-    if (Object.keys(clientErrors).length > 0) return;
+    if (Object.keys(clientErrors).length > 0 || Object.keys(rowErrors).length > 0 || cardError) {
+      return;
+    }
 
+    const { body: ingredientSections, positions } = toIngredientSections(sections);
     setSaving(publish ? 'publish' : 'draft');
     try {
       const recipe = await createRecipe({
@@ -110,6 +140,7 @@ export default function RecipeForm() {
         cookMinutes: toNumber(form.cookMinutes),
         servings: toNumber(form.servings),
         difficulty: form.difficulty || null,
+        ingredientSections,
         publish,
       });
       navigate(`/recipes/${recipe.id}`);
@@ -121,13 +152,30 @@ export default function RecipeForm() {
       for (const { path, message } of details) {
         const field = path.replace(/^body\./, '').split('.')[0];
         if (field in EMPTY_FORM) fieldErrors[field] ??= message;
-        else other.push(`${FIELD_NAMES[field] ?? field}: ${message}`);
+        else if (field !== 'ingredientSections')
+          other.push(`${FIELD_NAMES[field] ?? field}: ${message}`);
       }
       setErrors(fieldErrors);
+      setIngredientErrors(splitIngredientErrors(details, positions));
       setFormErrors(details.length > 0 ? other : [getErrorMessage(error)]);
       setSaving(null);
     }
   };
+
+  // Editing the ingredients clears the card error, editing a row clears that row's error
+  const setSectionsAndClearErrors = (change) => {
+    setSections(change);
+    setIngredientErrors((current) =>
+      current.cardError ? { ...current, cardError: undefined } : current,
+    );
+  };
+
+  const clearRowError = (rowKey) =>
+    setIngredientErrors((current) => {
+      if (!current.rowErrors[rowKey]) return current;
+      const { [rowKey]: _removed, ...rowErrors } = current.rowErrors;
+      return { ...current, rowErrors };
+    });
 
   const onSubmit = (event) => {
     event.preventDefault();
@@ -177,81 +225,92 @@ export default function RecipeForm() {
           )}
 
           <div className="recipe-form-layout">
-            <section className="recipe-form-card" aria-labelledby="basics-title">
-              <h2 id="basics-title">The basics</h2>
+            <div className="recipe-form-main">
+              <section className="recipe-form-card" aria-labelledby="basics-title">
+                <h2 id="basics-title">The basics</h2>
 
-              <Field label="Recipe title" id="title" error={errors.title}>
-                <input
-                  id="title"
-                  type="text"
-                  value={form.title}
-                  onChange={(e) => update('title', e.target.value)}
-                  maxLength={150}
-                  placeholder="e.g. Miso butter mushroom udon"
-                />
-              </Field>
-
-              <Field label="Short description" id="description" error={errors.description}>
-                <textarea
-                  id="description"
-                  rows={4}
-                  value={form.description}
-                  onChange={(e) => update('description', e.target.value)}
-                  placeholder="What makes this dish worth cooking?"
-                />
-              </Field>
-
-              <div className="recipe-form-details">
-                <Field label="Prep time" id="prepMinutes" error={errors.prepMinutes}>
-                  <NumberInput
-                    id="prepMinutes"
-                    value={form.prepMinutes}
-                    onChange={(v) => update('prepMinutes', v)}
-                    min={0}
-                    suffix="min"
+                <Field label="Recipe title" id="title" error={errors.title}>
+                  <input
+                    id="title"
+                    type="text"
+                    value={form.title}
+                    onChange={(e) => update('title', e.target.value)}
+                    maxLength={150}
+                    placeholder="e.g. Miso butter mushroom udon"
                   />
                 </Field>
-                <Field label="Cook time" id="cookMinutes" error={errors.cookMinutes}>
-                  <NumberInput
-                    id="cookMinutes"
-                    value={form.cookMinutes}
-                    onChange={(v) => update('cookMinutes', v)}
-                    min={0}
-                    suffix="min"
-                  />
-                </Field>
-                <Field label="Servings" id="servings" error={errors.servings}>
-                  <NumberInput
-                    id="servings"
-                    value={form.servings}
-                    onChange={(v) => update('servings', v)}
-                    min={1}
-                  />
-                </Field>
-                <Field label="Difficulty" id="difficulty" error={errors.difficulty}>
-                  <select
-                    id="difficulty"
-                    value={form.difficulty}
-                    onChange={(e) => update('difficulty', e.target.value)}
-                  >
-                    <option value="">Choose…</option>
-                    <option value="easy">Easy</option>
-                    <option value="medium">Medium</option>
-                    <option value="hard">Hard</option>
-                  </select>
-                </Field>
-              </div>
 
-              <Field label="Cook’s note (optional)" id="cookNote" error={errors.cookNote}>
-                <textarea
-                  id="cookNote"
-                  rows={3}
-                  value={form.cookNote}
-                  onChange={(e) => update('cookNote', e.target.value)}
-                  placeholder="A tip that makes the difference"
-                />
-              </Field>
-            </section>
+                <Field label="Short description" id="description" error={errors.description}>
+                  <textarea
+                    id="description"
+                    rows={4}
+                    value={form.description}
+                    onChange={(e) => update('description', e.target.value)}
+                    placeholder="What makes this dish worth cooking?"
+                  />
+                </Field>
+
+                <div className="recipe-form-details">
+                  <Field label="Prep time" id="prepMinutes" error={errors.prepMinutes}>
+                    <NumberInput
+                      id="prepMinutes"
+                      value={form.prepMinutes}
+                      onChange={(v) => update('prepMinutes', v)}
+                      min={0}
+                      suffix="min"
+                    />
+                  </Field>
+                  <Field label="Cook time" id="cookMinutes" error={errors.cookMinutes}>
+                    <NumberInput
+                      id="cookMinutes"
+                      value={form.cookMinutes}
+                      onChange={(v) => update('cookMinutes', v)}
+                      min={0}
+                      suffix="min"
+                    />
+                  </Field>
+                  <Field label="Servings" id="servings" error={errors.servings}>
+                    <NumberInput
+                      id="servings"
+                      value={form.servings}
+                      onChange={(v) => update('servings', v)}
+                      min={1}
+                    />
+                  </Field>
+                  <Field label="Difficulty" id="difficulty" error={errors.difficulty}>
+                    <select
+                      id="difficulty"
+                      value={form.difficulty}
+                      onChange={(e) => update('difficulty', e.target.value)}
+                    >
+                      <option value="">Choose…</option>
+                      <option value="easy">Easy</option>
+                      <option value="medium">Medium</option>
+                      <option value="hard">Hard</option>
+                    </select>
+                  </Field>
+                </div>
+
+                <Field label="Cook’s note (optional)" id="cookNote" error={errors.cookNote}>
+                  <textarea
+                    id="cookNote"
+                    rows={3}
+                    value={form.cookNote}
+                    onChange={(e) => update('cookNote', e.target.value)}
+                    placeholder="A tip that makes the difference"
+                  />
+                </Field>
+              </section>
+
+              <IngredientsEditor
+                sections={sections}
+                setSections={setSectionsAndClearErrors}
+                onRowChange={clearRowError}
+                rowErrors={ingredientErrors.rowErrors}
+                sectionErrors={ingredientErrors.sectionErrors}
+                cardError={ingredientErrors.cardError}
+              />
+            </div>
 
             <aside className="recipe-form-sidebar">
               <section

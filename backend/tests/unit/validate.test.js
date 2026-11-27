@@ -26,6 +26,6 @@ describe('validate(schema) (A-03)', () => {
     const err = next.mock.calls[0][0];
     expect(err).toBeInstanceOf(AppError);
     expect(err.status).toBe(400);
-    expect(err.details.map((d) => d.path).sort()).toEqual(['body.age', 'body.name']);
+    expect(err.details.map((d) => d.field).sort()).toEqual(['age', 'name']);
   });
 });

@@ -20,7 +20,7 @@ describe('rate limiting (A-09)', () => {
     const sixth = await wrongLogin();
     expect(sixth.status).toBe(429);
     expect(sixth.body.error.message).toMatch(/too many/i);
-    expect(sixth.body.error.details).toEqual([]);
+    expect(sixth.body.error).not.toHaveProperty('details'); // details only for validation errors
   });
 
   it('also blocks a correct login once the limit is reached', async () => {

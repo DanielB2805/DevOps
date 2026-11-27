@@ -93,7 +93,7 @@ async function assertCategoriesExist(categoryIds) {
   const found = await prisma.category.count({ where: { id: { in: categoryIds } } });
   if (found !== categoryIds.length) {
     throw new AppError('Validation failed', 400, [
-      { path: 'body.categoryIds', message: 'Unknown category' },
+      { field: 'categoryIds', message: 'Unknown category' },
     ]);
   }
 }

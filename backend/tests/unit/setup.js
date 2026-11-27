@@ -14,6 +14,7 @@ if (!dbName.toLowerCase().includes('test')) {
 vi.mock('../../src/middleware/rateLimiters.js', () => ({
   loginLimiter: (req, res, next) => next(),
   registerLimiter: (req, res, next) => next(),
+  forgotPasswordLimiter: (req, res, next) => next(),
 }));
 
 beforeEach(resetDb);

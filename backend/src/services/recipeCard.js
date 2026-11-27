@@ -42,8 +42,8 @@ export function toRecipeCard({ _count, likes, categories, ...recipe }) {
     ...recipe,
     totalMinutes: totalMinutes(recipe),
     categories: categories.map((c) => c.category),
-    likeCount: _count.likes,
     stats: { likes: _count.likes, comments: _count.comments },
-    isLiked: Array.isArray(likes) && likes.length > 0,
+    // isLiked only when a token is sent (docs/API.md, RecipeCard); guests have no `likes` here
+    ...(Array.isArray(likes) && { isLiked: likes.length > 0 }),
   };
 }

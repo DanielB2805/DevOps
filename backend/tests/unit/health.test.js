@@ -17,7 +17,7 @@ describe('error format (A-02)', () => {
     expect(res.status).toBe(404);
     expect(res.headers['content-type']).toMatch(/json/);
     expect(res.body).toEqual({
-      error: { message: expect.stringContaining('/api/does-not-exist'), details: [] },
+      error: { message: expect.stringContaining('/api/does-not-exist') },
     });
   });
 
@@ -27,7 +27,7 @@ describe('error format (A-02)', () => {
       .set('Content-Type', 'application/json')
       .send('{ this is not json');
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: { message: 'Invalid JSON body', details: [] } });
+    expect(res.body).toEqual({ error: { message: 'Invalid JSON body' } });
   });
 });
 
@@ -51,7 +51,7 @@ describe('errorHandler', () => {
     const res = run(new Error('database password is hunter2'));
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({
-      error: { message: 'Internal server error', details: [] },
+      error: { message: 'Internal server error' },
     });
   });
 
@@ -65,10 +65,10 @@ describe('errorHandler', () => {
 
   it('keeps status, message and details of an AppError', () => {
     vi.stubEnv('NODE_ENV', 'production');
-    const res = run(new AppError('Nope', 409, [{ path: 'email', message: 'taken' }]));
+    const res = run(new AppError('Nope', 409, [{ field: 'email', message: 'taken' }]));
     expect(res.status).toHaveBeenCalledWith(409);
     expect(res.json).toHaveBeenCalledWith({
-      error: { message: 'Nope', details: [{ path: 'email', message: 'taken' }] },
+      error: { message: 'Nope', details: [{ field: 'email', message: 'taken' }] },
     });
   });
 });

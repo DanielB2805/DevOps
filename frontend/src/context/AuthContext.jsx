@@ -5,7 +5,7 @@ import api, { setAccessToken, setAuthFailureHandler } from '../services/api';
 // the refresh token is an httpOnly cookie the browser sends to /api/auth/*.
 const AuthContext = createContext(null);
 
-// Restore the session once per page load: refresh -> { accessToken }, then /auth/me -> { user }.
+// Restore the session once per page load: refresh -> { accessToken }, then /auth/me -> CurrentUser.
 // Kept at module level so React Strict Mode (effects run twice) does not refresh twice.
 let restorePromise = null;
 
@@ -17,7 +17,7 @@ function restoreSession() {
         setAccessToken(data.accessToken);
         return api.get('/auth/me');
       })
-      .then(({ data }) => data.user)
+      .then(({ data }) => data)
       .catch(() => {
         // Guests have no cookie (401): stay quiet and continue as a guest
         setAccessToken(null);

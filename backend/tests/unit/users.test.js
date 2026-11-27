@@ -29,7 +29,7 @@ describe('GET /api/users/:id (A-10)', () => {
     const res = await request(app).get(`/api/users/${user.id}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({
+    expect(res.body).toMatchObject({
       id: user.id,
       firstName: 'Anna',
       lastName: 'Cook',
@@ -38,7 +38,7 @@ describe('GET /api/users/:id (A-10)', () => {
       coverUrl: null,
       badges: [],
     });
-    expect(res.body.user.createdAt).toBeTruthy();
+    expect(res.body.createdAt).toBeTruthy();
     expect(JSON.stringify(res.body)).not.toMatch(/email|secret@test|password/i);
   });
 
@@ -60,7 +60,7 @@ describe('GET /api/users/:id (A-10)', () => {
     }
 
     const res = await request(app).get(`/api/users/${anna.id}`);
-    expect(res.body.user.counts).toEqual({
+    expect(res.body.stats).toEqual({
       recipes: 2, // draft and private are not counted
       followers: 1,
       following: 2,
@@ -76,7 +76,7 @@ describe('GET /api/users/:id (A-10)', () => {
     await prisma.userBadge.create({ data: { userId: user.id, badgeId: badge.id } });
 
     const res = await request(app).get(`/api/users/${user.id}`);
-    expect(res.body.user.badges).toEqual([
+    expect(res.body.badges).toEqual([
       {
         id: badge.id,
         name: 'First recipe',
@@ -87,8 +87,8 @@ describe('GET /api/users/:id (A-10)', () => {
     ]);
   });
 
-  it('returns 400 for an invalid id and 404 for an unknown user', async () => {
-    expect((await request(app).get('/api/users/not-a-uuid')).status).toBe(400);
+  it('returns 404 for an invalid id and for an unknown user', async () => {
+    expect((await request(app).get('/api/users/not-a-uuid')).status).toBe(404);
     const res = await request(app).get(`/api/users/${UNKNOWN_UUID}`);
     expect(res.status).toBe(404);
     expect(res.body.error.message).toBe('User not found');
@@ -109,7 +109,7 @@ describe('PUT /api/users/me (A-11)', () => {
       .send({ firstName: '  Annie ', lastName: 'Baker', bio: 'I love pasta' });
 
     expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({
+    expect(res.body).toMatchObject({
       firstName: 'Annie',
       lastName: 'Baker',
       bio: 'I love pasta',
@@ -122,7 +122,7 @@ describe('PUT /api/users/me (A-11)', () => {
   it('allows changing a single field', async () => {
     const user = await createUser({ firstName: 'Keep', bio: 'old' });
     const res = await request(app).put('/api/users/me').set(bearer(user)).send({ bio: 'new' });
-    expect(res.body.user).toMatchObject({ firstName: 'Keep', bio: 'new' });
+    expect(res.body).toMatchObject({ firstName: 'Keep', bio: 'new' });
   });
 
   it('only changes the own profile, and ignores email / id / passwordHash', async () => {
@@ -146,7 +146,7 @@ describe('PUT /api/users/me (A-11)', () => {
   it('clears the bio with an empty string', async () => {
     const user = await createUser({ bio: 'something' });
     const res = await request(app).put('/api/users/me').set(bearer(user)).send({ bio: '' });
-    expect(res.body.user.bio).toBeNull();
+    expect(res.body.bio).toBeNull();
   });
 
   it.each([
@@ -171,11 +171,11 @@ describe('POST /api/users/me/avatar (A-12)', () => {
     user,
     file = png,
     options = { filename: 'me.png', contentType: 'image/png' },
-    field = 'avatar',
+    field = 'image',
   ) => request(app).post('/api/users/me/avatar').set(bearer(user)).attach(field, file, options);
 
   it('returns 401 without a token', async () => {
-    const res = await request(app).post('/api/users/me/avatar').attach('avatar', png, 'me.png');
+    const res = await request(app).post('/api/users/me/avatar').attach('image', png, 'me.png');
     expect(res.status).toBe(401);
   });
 
@@ -184,12 +184,12 @@ describe('POST /api/users/me/avatar (A-12)', () => {
     const res = await upload(user);
 
     expect(res.status).toBe(200);
-    const { avatarUrl } = res.body.user;
+    const { avatarUrl } = res.body;
     expect(avatarUrl).toMatch(/^\/uploads\/avatars\/[0-9a-f-]+\.png$/);
     expect(fs.existsSync(path.join(uploadDir, avatarUrl.replace('/uploads/', '')))).toBe(true);
 
     const profile = await request(app).get(`/api/users/${user.id}`);
-    expect(profile.body.user.avatarUrl).toBe(avatarUrl);
+    expect(profile.body.avatarUrl).toBe(avatarUrl);
 
     const file = await request(app).get(avatarUrl);
     expect(file.status).toBe(200);
@@ -198,8 +198,8 @@ describe('POST /api/users/me/avatar (A-12)', () => {
 
   it('deletes the old file when a new avatar is uploaded', async () => {
     const user = await createUser();
-    const first = (await upload(user)).body.user.avatarUrl;
-    const second = (await upload(user)).body.user.avatarUrl;
+    const first = (await upload(user)).body.avatarUrl;
+    const second = (await upload(user)).body.avatarUrl;
 
     expect(second).not.toBe(first);
     expect(fs.existsSync(path.join(uploadDir, first.replace('/uploads/', '')))).toBe(false);

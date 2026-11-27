@@ -55,16 +55,16 @@ describe('POST /api/auth/register (A-04)', () => {
   });
 
   it.each([
-    ['password shorter than 8 characters', { password: '1234567' }, 'body.password'],
-    ['invalid email', { email: 'not-an-email' }, 'body.email'],
-    ['missing first name', { firstName: '' }, 'body.firstName'],
-    ['missing last name', { lastName: undefined }, 'body.lastName'],
+    ['password shorter than 8 characters', { password: '1234567' }, 'password'],
+    ['invalid email', { email: 'not-an-email' }, 'email'],
+    ['missing first name', { firstName: '' }, 'firstName'],
+    ['missing last name', { lastName: undefined }, 'lastName'],
   ])('returns 400 for %s', async (_name, change, path) => {
     const res = await request(app)
       .post('/api/auth/register')
       .send({ ...valid, ...change });
     expect(res.status).toBe(400);
-    expect(res.body.error.details.map((d) => d.path)).toContain(path);
+    expect(res.body.error.details.map((d) => d.field)).toContain(path);
     expect(await prisma.user.count()).toBe(0);
   });
 });
@@ -138,7 +138,7 @@ describe('requireAuth + GET /api/auth/me (A-06, A-07)', () => {
     const user = await createUser();
     const res = await request(app).get('/api/auth/me').set(bearer(user));
     expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({ id: user.id, email: user.email });
+    expect(res.body).toMatchObject({ id: user.id, email: user.email });
     expect(JSON.stringify(res.body)).not.toMatch(/password/i);
   });
 
@@ -200,7 +200,7 @@ describe('POST /api/auth/refresh and /api/auth/logout (A-08)', () => {
     const me = await request(app)
       .get('/api/auth/me')
       .set('Authorization', `Bearer ${res.body.accessToken}`);
-    expect(me.body.user.id).toBe(user.id);
+    expect(me.body.id).toBe(user.id);
   });
 
   it('returns 401 without a cookie or with a made-up token', async () => {

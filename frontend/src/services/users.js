@@ -1,18 +1,18 @@
 import api from './api';
 
-// GET /users/:id -> { user } with counts { recipes, followers, following, likesReceived }
+// GET /users/:id -> UserProfile with stats { recipes, followers, following, likesReceived }
 // and badges (backend users.service.js). Unknown ids reject with error.status 404.
 export async function getUserProfile(id) {
   try {
     const response = await api.get(`/users/${encodeURIComponent(id)}`);
-    return response.data.user;
+    return response.data;
   } catch (error) {
     error.status = error.response?.status;
     throw error;
   }
 }
 
-// GET /users/me/liked -> { items, total, page, limit, totalPages }, newest like first. Needs a login.
+// GET /users/me/liked -> { items, total, page, limit }, newest like first. Needs a login.
 export async function getLikedRecipes({ page = 1, limit = 12 } = {}) {
   const response = await api.get('/users/me/liked', { params: { page, limit } });
   return response.data;

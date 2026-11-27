@@ -114,11 +114,11 @@ export default function RecipeForm() {
       });
       navigate(`/recipes/${recipe.id}`);
     } catch (error) {
-      // 400 details look like { path: 'body.title', message } and are shown under that field
+      // 400 details look like { field: 'title', message } and are shown under that field
       const details = error.response?.data?.error?.details ?? [];
       const fieldErrors = {};
       const other = [];
-      for (const { path, message } of details) {
+      for (const { field: path = '', message } of details) {
         const field = path.replace(/^body\./, '').split('.')[0];
         if (field in EMPTY_FORM) fieldErrors[field] ??= message;
         else other.push(`${FIELD_NAMES[field] ?? field}: ${message}`);

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
 import { useAuth } from '../context/AuthContext';
-import { getAllLikedRecipes, getUserProfile } from '../services/users';
-import { unlikeRecipe } from '../services/likes';
+import { getAllLikedRecipes, getAllUserRecipes, getUserProfile } from '../services/users';
+import { likeRecipe, unlikeRecipe } from '../services/likes';
 import './Profile.css';
 
 const SKELETON_COUNT = 3;
@@ -36,10 +36,25 @@ export default function Profile() {
     };
   }, [userId, profileAttempt]);
 
-  // "My likes" tab: GET /users/me/liked. Loaded right away, so the tab can show its count.
+  // "My recipes" tab: GET /users/:id/recipes (published, including your private ones)
+  const [ownResult, setOwnResult] = useState(null); // null while loading, then { recipes } or { error }
+  const [ownAttempt, setOwnAttempt] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    getAllUserRecipes(userId).then(
+      (recipes) => !ignore && setOwnResult({ recipes }),
+      (error) => !ignore && setOwnResult({ error }),
+    );
+    return () => {
+      ignore = true;
+    };
+  }, [userId, ownAttempt]);
+
+  // "My likes" tab: GET /users/me/liked. Both tabs load right away, so they can show their counts.
   const [likedResult, setLikedResult] = useState(null); // null while loading, then { recipes } or { error }
   const [likedAttempt, setLikedAttempt] = useState(0);
-  const pendingUnlikes = useRef(new Set());
+  const pendingLikes = useRef(new Set()); // recipe ids with a like request in flight
 
   useEffect(() => {
     let ignore = false;
@@ -57,35 +72,50 @@ export default function Profile() {
     setProfileAttempt((n) => n + 1);
   };
 
+  const retryOwn = () => {
+    setOwnResult(null);
+    setOwnAttempt((n) => n + 1);
+  };
+
   const retryLiked = () => {
     setLikedResult(null);
     setLikedAttempt((n) => n + 1);
   };
 
-  // Unliking here removes the card right away and puts it back if the request fails
-  async function handleUnlike(recipe) {
-    if (pendingUnlikes.current.has(recipe.id)) return;
-    pendingUnlikes.current.add(recipe.id);
+  // Keeps both tabs in sync: the heart in "My recipes" changes, and the recipe
+  // is added to or removed from "My likes" (newly liked recipes go to the top)
+  function applyLike(recipe, isLiked) {
+    setOwnResult((current) =>
+      current?.recipes
+        ? { recipes: current.recipes.map((r) => (r.id === recipe.id ? { ...r, isLiked } : r)) }
+        : current,
+    );
+    setLikedResult((current) => {
+      if (!current?.recipes) return current;
+      const others = current.recipes.filter((r) => r.id !== recipe.id);
+      return { recipes: isLiked ? [{ ...recipe, isLiked: true }, ...others] : others };
+    });
+  }
 
-    const index = likedResult.recipes.findIndex((r) => r.id === recipe.id);
-    setLikedResult((current) => ({ recipes: current.recipes.filter((r) => r.id !== recipe.id) }));
+  // Heart on a card in either tab: shown right away, undone if the request fails
+  async function handleLike(recipe) {
+    if (pendingLikes.current.has(recipe.id)) return; // ignore double clicks
+    pendingLikes.current.add(recipe.id);
+
+    const wasLiked = Boolean(recipe.isLiked);
+    applyLike(recipe, !wasLiked);
     try {
-      await unlikeRecipe(recipe.id);
+      await (wasLiked ? unlikeRecipe(recipe.id) : likeRecipe(recipe.id));
     } catch {
-      setLikedResult((current) => {
-        if (!current.recipes) return current;
-        const recipes = [...current.recipes];
-        recipes.splice(index, 0, recipe);
-        return { recipes };
-      });
+      applyLike(recipe, wasLiked);
     } finally {
-      pendingUnlikes.current.delete(recipe.id);
+      pendingLikes.current.delete(recipe.id);
     }
   }
 
   const profile = profileResult?.profile;
   const counts = profile?.stats;
-  const tabCounts = { recipes: counts?.recipes, likes: likedResult?.recipes?.length };
+  const tabCounts = { recipes: ownResult?.recipes?.length, likes: likedResult?.recipes?.length };
   const stats = [
     { label: 'Recipes', value: counts?.recipes },
     { label: 'Followers', value: counts?.followers },
@@ -254,14 +284,39 @@ export default function Profile() {
             </div>
 
             {activeTab === 'recipes' && (
-              // The backend has no endpoint for a user's own recipes yet
-              <div className="profile-state">
-                <p>Your recipes will show up here soon.</p>
-              </div>
+              <RecipeGrid
+                result={ownResult}
+                onRetry={retryOwn}
+                onLike={handleLike}
+                label="your recipes"
+                empty={
+                  <>
+                    <h3>No recipes yet</h3>
+                    <p>Share your first recipe with the community.</p>
+                    <Link className="profile-state-button" to="/recipes/new">
+                      Create a recipe
+                    </Link>
+                  </>
+                }
+              />
             )}
 
             {activeTab === 'likes' && (
-              <LikedRecipes result={likedResult} onRetry={retryLiked} onUnlike={handleUnlike} />
+              <RecipeGrid
+                result={likedResult}
+                onRetry={retryLiked}
+                onLike={handleLike}
+                label="liked recipes"
+                empty={
+                  <>
+                    <h3>No liked recipes yet</h3>
+                    <p>Tap the heart on a recipe to save it here.</p>
+                    <Link className="profile-state-button" to="/">
+                      Discover recipes
+                    </Link>
+                  </>
+                }
+              />
             )}
           </section>
         </div>
@@ -270,10 +325,11 @@ export default function Profile() {
   );
 }
 
-function LikedRecipes({ result, onRetry, onUnlike }) {
+// Recipe cards of one tab, with loading, error and empty states
+function RecipeGrid({ result, onRetry, onLike, label, empty }) {
   if (!result) {
     return (
-      <div className="profile-grid" aria-busy="true" aria-label="Loading liked recipes">
+      <div className="profile-grid" aria-busy="true" aria-label={`Loading ${label}`}>
         {Array.from({ length: SKELETON_COUNT }, (_, i) => (
           <div key={i} className="profile-skeleton" />
         ))}
@@ -284,7 +340,7 @@ function LikedRecipes({ result, onRetry, onUnlike }) {
   if (result.error) {
     return (
       <div className="profile-state" role="alert">
-        <h3>Liked recipes could not be loaded</h3>
+        <h3>{`${label[0].toUpperCase()}${label.slice(1)} could not be loaded`}</h3>
         <p>Please check your connection and try again.</p>
         <button className="profile-state-button" type="button" onClick={onRetry}>
           Try again
@@ -294,21 +350,13 @@ function LikedRecipes({ result, onRetry, onUnlike }) {
   }
 
   if (result.recipes.length === 0) {
-    return (
-      <div className="profile-state">
-        <h3>No liked recipes yet</h3>
-        <p>Tap the heart on a recipe to save it here.</p>
-        <Link className="profile-state-button" to="/">
-          Discover recipes
-        </Link>
-      </div>
-    );
+    return <div className="profile-state">{empty}</div>;
   }
 
   return (
     <div className="profile-grid">
       {result.recipes.map((recipe) => (
-        <RecipeCard key={recipe.id} recipe={recipe} onLike={onUnlike} />
+        <RecipeCard key={recipe.id} recipe={recipe} onLike={onLike} />
       ))}
     </div>
   );

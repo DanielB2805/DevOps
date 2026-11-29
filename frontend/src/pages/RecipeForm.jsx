@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import IngredientsEditor from '../components/IngredientsEditor';
+import StepsEditor from '../components/StepsEditor';
 import { emptySection, toIngredientSections, validateIngredients } from '../utils/ingredientsForm';
+import { emptyStep, toSteps, validateSteps } from '../utils/stepsForm';
 import { getCategories } from '../services/categories';
 import { createRecipe } from '../services/recipes';
 import { getErrorMessage } from '../services/api';
@@ -18,7 +20,6 @@ const CATEGORY_GROUPS = [
 // Human-readable names for fields the server can complain about but that have no input yet
 const FIELD_NAMES = {
   coverUrl: 'Cover photo',
-  steps: 'Steps',
 };
 
 const EMPTY_FORM = {
@@ -66,8 +67,8 @@ function splitIngredientErrors(details, positions) {
   const rowErrors = {};
   const sectionErrors = {};
   let cardError;
-  for (const { path, message } of details) {
-    const parts = path.replace(/^body\./, '').split('.');
+  for (const { field = '', message } of details) {
+    const parts = field.split('.');
     if (parts[0] !== 'ingredientSections') continue;
     const section = positions[Number(parts[1])];
     const rowKey = section?.rowKeys[Number(parts[3])];
@@ -82,13 +83,29 @@ function splitIngredientErrors(details, positions) {
   return { rowErrors, sectionErrors, cardError };
 }
 
-// Create recipe page (/recipes/new, logged-in users only): basic fields (C-11) and ingredients (C-12).
-// Steps (C-13) and the cover photo (C-15) are added to this form next.
+// Same for steps: "steps.1.description" belongs to the form step with the key keys[1]
+function splitStepErrors(details, keys) {
+  const stepErrors = {};
+  let cardError;
+  for (const { field = '', message } of details) {
+    const [name, index, stepField] = field.split('.');
+    if (name !== 'steps') continue;
+    const key = keys[Number(index)];
+    if (key && stepField) stepErrors[key] = { ...stepErrors[key], [stepField]: message };
+    else cardError ??= message;
+  }
+  return { stepErrors, cardError };
+}
+
+// Create recipe page (/recipes/new, logged-in users only): basic fields (C-11), ingredients (C-12)
+// and steps (C-13). The cover photo (C-15) is added to this form next.
 export default function RecipeForm() {
   const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY_FORM);
   const [sections, setSections] = useState(() => [emptySection()]);
   const [ingredientErrors, setIngredientErrors] = useState({ rowErrors: {}, sectionErrors: {} });
+  const [steps, setSteps] = useState(() => [emptyStep()]);
+  const [methodErrors, setMethodErrors] = useState({ stepErrors: {} });
   const [categories, setCategories] = useState([]);
   const [errors, setErrors] = useState({});
   const [formErrors, setFormErrors] = useState([]); // errors without an input on this page
@@ -124,14 +141,19 @@ export default function RecipeForm() {
   const save = async (publish) => {
     const clientErrors = validate(form, publish);
     const { rowErrors, cardError } = validateIngredients(sections, publish);
+    const stepCheck = validateSteps(steps, publish);
     setErrors(clientErrors);
+    setMethodErrors(stepCheck);
     setIngredientErrors({ rowErrors, sectionErrors: {}, cardError });
     setFormErrors([]);
-    if (Object.keys(clientErrors).length > 0 || Object.keys(rowErrors).length > 0 || cardError) {
-      return;
-    }
+    const hasErrors =
+      [clientErrors, rowErrors, stepCheck.stepErrors].some((e) => Object.keys(e).length > 0) ||
+      cardError ||
+      stepCheck.cardError;
+    if (hasErrors) return;
 
     const { body: ingredientSections, positions } = toIngredientSections(sections);
+    const { body: stepsBody, keys: stepKeys } = toSteps(steps);
     setSaving(publish ? 'publish' : 'draft');
     try {
       const recipe = await createRecipe({
@@ -141,6 +163,7 @@ export default function RecipeForm() {
         servings: toNumber(form.servings),
         difficulty: form.difficulty || null,
         ingredientSections,
+        steps: stepsBody,
         publish,
       });
       navigate(`/recipes/${recipe.id}`);
@@ -152,11 +175,12 @@ export default function RecipeForm() {
       for (const { field: path = '', message } of details) {
         const field = path.replace(/^body\./, '').split('.')[0];
         if (field in EMPTY_FORM) fieldErrors[field] ??= message;
-        else if (field !== 'ingredientSections')
+        else if (field !== 'ingredientSections' && field !== 'steps')
           other.push(`${FIELD_NAMES[field] ?? field}: ${message}`);
       }
       setErrors(fieldErrors);
       setIngredientErrors(splitIngredientErrors(details, positions));
+      setMethodErrors(splitStepErrors(details, stepKeys));
       setFormErrors(details.length > 0 ? other : [getErrorMessage(error)]);
       setSaving(null);
     }
@@ -175,6 +199,21 @@ export default function RecipeForm() {
       if (!current.rowErrors[rowKey]) return current;
       const { [rowKey]: _removed, ...rowErrors } = current.rowErrors;
       return { ...current, rowErrors };
+    });
+
+  // Same for the steps
+  const setStepsAndClearErrors = (change) => {
+    setSteps(change);
+    setMethodErrors((current) =>
+      current.cardError ? { ...current, cardError: undefined } : current,
+    );
+  };
+
+  const clearStepError = (key) =>
+    setMethodErrors((current) => {
+      if (!current.stepErrors[key]) return current;
+      const { [key]: _removed, ...stepErrors } = current.stepErrors;
+      return { ...current, stepErrors };
     });
 
   const onSubmit = (event) => {
@@ -309,6 +348,14 @@ export default function RecipeForm() {
                 rowErrors={ingredientErrors.rowErrors}
                 sectionErrors={ingredientErrors.sectionErrors}
                 cardError={ingredientErrors.cardError}
+              />
+
+              <StepsEditor
+                steps={steps}
+                setSteps={setStepsAndClearErrors}
+                onStepChange={clearStepError}
+                stepErrors={methodErrors.stepErrors}
+                cardError={methodErrors.cardError}
               />
             </div>
 

@@ -127,7 +127,7 @@ export default function IngredientsEditor({
                     autoFocus={focusKey === row.key}
                   />
                   <input
-                    className="recipe-form-ingredient-unit"
+                    className={`recipe-form-ingredient-unit ${errors.unit ? 'has-error' : ''}`}
                     type="text"
                     list="unit-suggestions"
                     value={row.unit}
@@ -146,7 +146,7 @@ export default function IngredientsEditor({
                     aria-label={`Name of ${label}`}
                   />
                   <input
-                    className="recipe-form-ingredient-note"
+                    className={`recipe-form-ingredient-note ${errors.note ? 'has-error' : ''}`}
                     type="text"
                     value={row.note}
                     onChange={(e) => updateRow(section.key, row.key, 'note', e.target.value)}
@@ -163,10 +163,8 @@ export default function IngredientsEditor({
                     <img src={xIcon} width="17" height="17" alt="" />
                   </button>
                 </div>
-                {(errors.name || errors.quantity) && (
-                  <p className="recipe-form-error">
-                    {[errors.quantity, errors.name].filter(Boolean).join(' · ')}
-                  </p>
+                {Object.keys(errors).length > 0 && (
+                  <p className="recipe-form-error">{Object.values(errors).join(' · ')}</p>
                 )}
               </div>
             );

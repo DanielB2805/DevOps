@@ -484,6 +484,99 @@
   align-self: flex-start;
 }
 
+/* ---------- Method (C-13) ---------- */
+
+.recipe-form-method {
+  gap: 16px;
+}
+
+.recipe-form-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-form-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px solid var(--recipe-form-border);
+  border-radius: 14px;
+}
+
+.recipe-form-step-number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  background: #e2ebcf;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.recipe-form-step-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.recipe-form-step-fields input,
+.recipe-form-step-fields textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--recipe-form-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--recipe-form-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.recipe-form-step-fields .recipe-form-step-title {
+  font-weight: 800;
+}
+
+.recipe-form-step-fields textarea {
+  resize: vertical;
+}
+
+.recipe-form-step-fields input:focus,
+.recipe-form-step-fields textarea:focus {
+  border-color: var(--recipe-form-text);
+  outline: none;
+}
+
+.recipe-form-step-fields .has-error {
+  border-color: var(--recipe-form-error);
+}
+
+.recipe-form-step-controls {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.recipe-form-step-controls .recipe-form-icon-button {
+  color: var(--recipe-form-muted);
+  font: inherit;
+  font-size: 16px;
+}
+
+.recipe-form-step-controls .recipe-form-icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 1100px) {
@@ -538,5 +631,10 @@
 
   .recipe-form-card-header {
     flex-wrap: wrap;
+  }
+
+  .recipe-form-step {
+    gap: 8px;
+    padding: 12px;
   }
 }

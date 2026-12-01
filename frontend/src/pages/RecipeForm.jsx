@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import CoverPhoto from '../components/CoverPhoto';
 import IngredientsEditor from '../components/IngredientsEditor';
 import StepsEditor from '../components/StepsEditor';
 import { emptySection, toIngredientSections, validateIngredients } from '../utils/ingredientsForm';
 import { emptyStep, toSteps, validateSteps } from '../utils/stepsForm';
+import { useCoverPhoto } from '../utils/coverPhoto';
 import { getCategories } from '../services/categories';
 import { createRecipe } from '../services/recipes';
 import { getErrorMessage } from '../services/api';
@@ -16,11 +18,6 @@ const CATEGORY_GROUPS = [
   { type: 'diet', label: 'Dietary' },
   { type: 'dish', label: 'Dish' },
 ];
-
-// Human-readable names for fields the server can complain about but that have no input yet
-const FIELD_NAMES = {
-  coverUrl: 'Cover photo',
-};
 
 const EMPTY_FORM = {
   title: '',
@@ -97,8 +94,8 @@ function splitStepErrors(details, keys) {
   return { stepErrors, cardError };
 }
 
-// Create recipe page (/recipes/new, logged-in users only): basic fields (C-11), ingredients (C-12)
-// and steps (C-13). The cover photo (C-15) is added to this form next.
+// Create recipe page (/recipes/new, logged-in users only): basic fields (C-11), ingredients (C-12),
+// steps (C-13) and the cover photo (C-15).
 export default function RecipeForm() {
   const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY_FORM);
@@ -106,6 +103,7 @@ export default function RecipeForm() {
   const [ingredientErrors, setIngredientErrors] = useState({ rowErrors: {}, sectionErrors: {} });
   const [steps, setSteps] = useState(() => [emptyStep()]);
   const [methodErrors, setMethodErrors] = useState({ stepErrors: {} });
+  const cover = useCoverPhoto();
   const [categories, setCategories] = useState([]);
   const [errors, setErrors] = useState({});
   const [formErrors, setFormErrors] = useState([]); // errors without an input on this page
@@ -144,20 +142,34 @@ export default function RecipeForm() {
     const stepCheck = validateSteps(steps, publish);
     setErrors(clientErrors);
     setMethodErrors(stepCheck);
+    const coverError = publish && !cover.photo ? 'Add a cover photo to publish' : null;
+    cover.setError(coverError);
     setIngredientErrors({ rowErrors, sectionErrors: {}, cardError });
     setFormErrors([]);
     const hasErrors =
       [clientErrors, rowErrors, stepCheck.stepErrors].some((e) => Object.keys(e).length > 0) ||
       cardError ||
-      stepCheck.cardError;
+      stepCheck.cardError ||
+      coverError;
     if (hasErrors) return;
 
     const { body: ingredientSections, positions } = toIngredientSections(sections);
     const { body: stepsBody, keys: stepKeys } = toSteps(steps);
     setSaving(publish ? 'publish' : 'draft');
+
+    let coverUrl;
+    try {
+      coverUrl = await cover.upload();
+    } catch (error) {
+      cover.setError(`The photo could not be uploaded: ${getErrorMessage(error)}`);
+      setSaving(null);
+      return;
+    }
+
     try {
       const recipe = await createRecipe({
         ...form,
+        coverUrl,
         prepMinutes: toNumber(form.prepMinutes),
         cookMinutes: toNumber(form.cookMinutes),
         servings: toNumber(form.servings),
@@ -175,8 +187,9 @@ export default function RecipeForm() {
       for (const { field: path = '', message } of details) {
         const field = path.replace(/^body\./, '').split('.')[0];
         if (field in EMPTY_FORM) fieldErrors[field] ??= message;
+        else if (field === 'coverUrl') cover.setError(message);
         else if (field !== 'ingredientSections' && field !== 'steps')
-          other.push(`${FIELD_NAMES[field] ?? field}: ${message}`);
+          other.push(field ? `${field}: ${message}` : message);
       }
       setErrors(fieldErrors);
       setIngredientErrors(splitIngredientErrors(details, positions));
@@ -360,6 +373,15 @@ export default function RecipeForm() {
             </div>
 
             <aside className="recipe-form-sidebar">
+              <CoverPhoto
+                previewUrl={cover.photo?.previewUrl}
+                error={cover.error}
+                disabled={saving !== null}
+                onSelect={cover.select}
+                onRemove={() => cover.remove()}
+                onUnreadable={() => cover.remove('This file could not be read as an image')}
+              />
+
               <section
                 className="recipe-form-card recipe-form-card-small"
                 aria-labelledby="categories-title"

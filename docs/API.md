@@ -656,7 +656,10 @@ Response `201`: `RecipeDetail`. Errors: `400`, `401`.
 
 - `"publish": true` on a draft publishes it.
 - `"publish": false` on a published recipe turns it back into a draft.
-- Leaving out `publish` keeps the current state.
+- Leaving out `publish`, `visibility` or `allowComments` keeps the current value. All other fields are replaced: leaving them out empties them.
+- A recipe that is published after the edit must fulfil the publish rules of `POST /recipes`, even if `publish` was left out.
+- Editing a published recipe keeps its `publishedAt`.
+- `404` for drafts and private recipes of other users (so nobody can tell that they exist), `403` for their public recipes.
 
 Response `200`: `RecipeDetail`. Errors: `400`, `401`, `403`, `404`.
 

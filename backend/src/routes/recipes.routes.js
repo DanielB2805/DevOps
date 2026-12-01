@@ -4,6 +4,7 @@ import validate from '../middleware/validate.js';
 import optionalAuth from '../middleware/optionalAuth.js';
 import requireAuth from '../middleware/requireAuth.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { missingToPublish } from '../services/recipeRules.js';
 import * as ctrl from '../controllers/recipes.controller.js';
 
 const router = Router();
@@ -45,45 +46,51 @@ const stepSchema = z.object({
   description: requiredText('Description is required'),
 });
 
-// Field rules and the extra rules for publishing from docs/API.md (POST /recipes)
-const recipeBodySchema = z
-  .object({
-    title: requiredText('Title is required').max(150),
-    description: optionalText(2000),
-    coverUrl: optionalText(500).refine((url) => !url || /^(\/uploads\/|https?:\/\/)/.test(url), {
-      message: 'Must be an uploaded image URL',
-    }),
-    // Upper limits keep values inside the integer columns (and sensible)
-    prepMinutes: z.number().int().min(0).max(10000).nullish(),
-    cookMinutes: z.number().int().min(0).max(10000).nullish(),
-    servings: z.number().int().min(1).max(1000).nullish(),
-    difficulty: z.enum(['easy', 'medium', 'hard']).nullish(),
-    cookNote: optionalText(2000),
-    visibility: z.enum(['public', 'private']).default('public'),
-    allowComments: z.boolean().default(true),
-    categoryIds: z.array(z.number().int().positive()).default([]),
-    ingredientSections: z.array(sectionSchema).default([]),
-    steps: z.array(stepSchema).default([]),
-    publish: z.boolean().default(false),
-  })
-  .superRefine((recipe, ctx) => {
-    if (!recipe.publish) return; // a draft only needs a title
-    const missing = (path, message) => ctx.addIssue({ code: 'custom', path: [path], message });
+// Field rules from docs/API.md (POST /recipes)
+const recipeBodySchema = z.object({
+  title: requiredText('Title is required').max(150),
+  description: optionalText(2000),
+  coverUrl: optionalText(500).refine((url) => !url || /^(\/uploads\/|https?:\/\/)/.test(url), {
+    message: 'Must be an uploaded image URL',
+  }),
+  // Upper limits keep values inside the integer columns (and sensible)
+  prepMinutes: z.number().int().min(0).max(10000).nullish(),
+  cookMinutes: z.number().int().min(0).max(10000).nullish(),
+  servings: z.number().int().min(1).max(1000).nullish(),
+  difficulty: z.enum(['easy', 'medium', 'hard']).nullish(),
+  cookNote: optionalText(2000),
+  visibility: z.enum(['public', 'private']).default('public'),
+  allowComments: z.boolean().default(true),
+  categoryIds: z.array(z.number().int().positive()).default([]),
+  ingredientSections: z.array(sectionSchema).default([]),
+  steps: z.array(stepSchema).default([]),
+  publish: z.boolean().default(false),
+});
 
-    if (!recipe.coverUrl) missing('coverUrl', 'A cover image is required to publish');
-    if (!recipe.ingredientSections.some((s) => s.ingredients.length > 0)) {
-      missing('ingredientSections', 'Add at least one ingredient to publish');
+// A draft only needs a title, publishing has extra rules
+const createSchema = z.object({
+  body: recipeBodySchema.superRefine((recipe, ctx) => {
+    if (!recipe.publish) return;
+    for (const { field, message } of missingToPublish(recipe)) {
+      ctx.addIssue({ code: 'custom', path: [field], message });
     }
-    if (recipe.steps.length === 0) missing('steps', 'Add at least one step to publish');
-    for (const field of ['prepMinutes', 'cookMinutes', 'servings', 'difficulty']) {
-      if (recipe[field] == null) missing(field, 'Required to publish');
-    }
-  });
+  }),
+});
 
-const createSchema = z.object({ body: recipeBodySchema });
+// PUT has no defaults for these three: leaving them out keeps the saved value, so an edit never
+// makes a private recipe public or unpublishes it by accident. Whether the recipe has to be
+// complete depends on the saved state, so the service checks that.
+const updateSchema = z.object({
+  body: recipeBodySchema.extend({
+    visibility: z.enum(['public', 'private']).optional(),
+    allowComments: z.boolean().optional(),
+    publish: z.boolean().optional(),
+  }),
+});
 
 router.get('/', optionalAuth, validate(listSchema), asyncHandler(ctrl.list));
 router.get('/:id', optionalAuth, asyncHandler(ctrl.getById));
 router.post('/', requireAuth, validate(createSchema), asyncHandler(ctrl.create));
+router.put('/:id', requireAuth, validate(updateSchema), asyncHandler(ctrl.update));
 
 export default router;

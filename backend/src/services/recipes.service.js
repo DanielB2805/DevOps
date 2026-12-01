@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../middleware/error.js';
+import { missingToPublish } from './recipeRules.js';
 import { recipeCardSelect, toRecipeCard, visibleTo } from './recipeCard.js';
 
 // Only published, public recipes show up in lists (docs/API.md, GET /recipes),
@@ -89,13 +90,42 @@ export async function getRecipe(id, userId) {
 }
 
 // Unknown category ids are a client mistake, so they count as a validation error
-async function assertCategoriesExist(categoryIds) {
-  const found = await prisma.category.count({ where: { id: { in: categoryIds } } });
+async function assertCategoriesExist(categoryIds, db = prisma) {
+  const found = await db.category.count({ where: { id: { in: categoryIds } } });
   if (found !== categoryIds.length) {
     throw new AppError('Validation failed', 400, [
       { field: 'categoryIds', message: 'Unknown category' },
     ]);
   }
+}
+
+// The array order is the order; step numbers start at 1 (API.md)
+const toStepRows = (steps) => steps.map((step, i) => ({ position: i + 1, ...step }));
+
+// A section without a title holds ingredients without a section (section_id = NULL).
+// Ingredient positions count per section, like in the seed data.
+async function saveIngredients(tx, recipeId, ingredientSections) {
+  const ingredientRows = [];
+  let unsectionedPosition = 0;
+  for (const [position, section] of ingredientSections.entries()) {
+    const sectionId = section.title
+      ? (
+          await tx.ingredientSection.create({
+            data: { recipeId, title: section.title, position },
+            select: { id: true },
+          })
+        ).id
+      : null;
+    section.ingredients.forEach((ingredient, i) => {
+      ingredientRows.push({
+        ...ingredient,
+        recipeId,
+        sectionId,
+        position: sectionId ? i : unsectionedPosition++,
+      });
+    });
+  }
+  if (ingredientRows.length > 0) await tx.ingredient.createMany({ data: ingredientRows });
 }
 
 // Body is already validated (routes/recipes.routes.js). Everything is saved in one
@@ -112,41 +142,75 @@ export async function createRecipe(authorId, data) {
         authorId,
         publishedAt: publish ? new Date() : null,
         categories: { create: uniqueCategoryIds.map((categoryId) => ({ categoryId })) },
-        // The array order is the order; step numbers start at 1 (API.md)
-        steps: {
-          create: steps.map((step, i) => ({ position: i + 1, ...step })),
-        },
+        steps: { create: toStepRows(steps) },
       },
       select: { id: true },
     });
 
-    // A section without a title holds ingredients without a section (section_id = NULL).
-    // Ingredient positions count per section, like in the seed data.
-    const ingredientRows = [];
-    let unsectionedPosition = 0;
-    for (const [position, section] of ingredientSections.entries()) {
-      const sectionId = section.title
-        ? (
-            await tx.ingredientSection.create({
-              data: { recipeId: recipe.id, title: section.title, position },
-              select: { id: true },
-            })
-          ).id
-        : null;
-      section.ingredients.forEach((ingredient, i) => {
-        ingredientRows.push({
-          ...ingredient,
-          recipeId: recipe.id,
-          sectionId,
-          position: sectionId ? i : unsectionedPosition++,
-        });
-      });
-    }
-    if (ingredientRows.length > 0) await tx.ingredient.createMany({ data: ingredientRows });
+    await saveIngredients(tx, recipe.id, ingredientSections);
 
     return recipe.id;
   });
 
   // The author can always see their own recipe, drafts included
   return getRecipe(id, authorId);
+}
+
+// Only the author may edit. Sections, ingredients, steps and categories are replaced completely.
+export async function updateRecipe(id, userId, data) {
+  if (!z.guid().safeParse(id).success) throw new AppError('Recipe not found', 404);
+  const { categoryIds, ingredientSections, steps, publish, visibility, allowComments } = data;
+
+  await prisma.$transaction(async (tx) => {
+    // Lock the recipe, so two saves at the same time run one after the other
+    await tx.$queryRaw`SELECT 1 FROM recipes WHERE id = ${id}::uuid FOR UPDATE`;
+
+    // Recipes the user can't see look like they don't exist, like in getRecipe
+    const recipe = await tx.recipe.findFirst({
+      where: { id, ...visibleTo(userId) },
+      select: { authorId: true, publishedAt: true },
+    });
+    if (!recipe) throw new AppError('Recipe not found', 404);
+    if (recipe.authorId !== userId) {
+      throw new AppError('You can only edit your own recipes', 403);
+    }
+
+    const published = publish ?? recipe.publishedAt !== null;
+    const missing = published ? missingToPublish(data) : [];
+    if (missing.length > 0) throw new AppError('Validation failed', 400, missing);
+
+    const uniqueCategoryIds = [...new Set(categoryIds)];
+    await assertCategoriesExist(uniqueCategoryIds, tx);
+
+    // Ingredients first: they point to the sections
+    await tx.ingredient.deleteMany({ where: { recipeId: id } });
+    await tx.ingredientSection.deleteMany({ where: { recipeId: id } });
+    await tx.step.deleteMany({ where: { recipeId: id } });
+    await tx.recipeCategory.deleteMany({ where: { recipeId: id } });
+
+    await tx.recipe.update({
+      where: { id },
+      data: {
+        title: data.title,
+        // Left out means empty (Prisma would skip undefined and keep the old value)
+        description: data.description ?? null,
+        coverUrl: data.coverUrl ?? null,
+        prepMinutes: data.prepMinutes ?? null,
+        cookMinutes: data.cookMinutes ?? null,
+        servings: data.servings ?? null,
+        difficulty: data.difficulty ?? null,
+        cookNote: data.cookNote ?? null,
+        // Left out means unchanged
+        visibility,
+        allowComments,
+        // Editing a published recipe doesn't move it to the top of the list again
+        publishedAt: published ? (recipe.publishedAt ?? new Date()) : null,
+        categories: { create: uniqueCategoryIds.map((categoryId) => ({ categoryId })) },
+        steps: { create: toStepRows(steps) },
+      },
+    });
+    await saveIngredients(tx, id, ingredientSections);
+  });
+
+  return getRecipe(id, userId);
 }

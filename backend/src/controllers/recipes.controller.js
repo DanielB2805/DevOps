@@ -14,3 +14,8 @@ export async function create(req, res) {
   const recipe = await recipesService.createRecipe(req.user.id, req.body);
   res.status(201).json(recipe);
 }
+
+export async function update(req, res) {
+  const recipe = await recipesService.updateRecipe(req.params.id, req.user.id, req.body);
+  res.json(recipe);
+}

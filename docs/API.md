@@ -665,7 +665,9 @@ Response `200`: `RecipeDetail`. Errors: `400`, `401`, `403`, `404`.
 
 ### `DELETE /recipes/:id`
 
-🔒 Only the author. Sections, ingredients, steps, likes and comments are deleted with it (cascade). Shopping list items stay, with `recipe: null`.
+🔒 Only the author. Sections, ingredients, steps, likes and comments are deleted with it (cascade). Shopping list items stay, with `recipe: null`. The cover image file is kept.
+
+`404` for drafts and private recipes of other users and for unknown ids, `403` for public recipes of other users (same as `PUT`).
 
 Response `204`. Errors: `401`, `403`, `404`.
 

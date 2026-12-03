@@ -19,3 +19,8 @@ export async function update(req, res) {
   const recipe = await recipesService.updateRecipe(req.params.id, req.user.id, req.body);
   res.json(recipe);
 }
+
+export async function remove(req, res) {
+  await recipesService.deleteRecipe(req.params.id, req.user.id);
+  res.status(204).end();
+}

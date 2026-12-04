@@ -648,6 +648,35 @@
   outline-offset: 2px;
 }
 
+/* ---------- Edit page states (C-18) ---------- */
+
+.recipe-form-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 96px 16px;
+  color: var(--recipe-form-muted);
+  text-align: center;
+}
+
+.recipe-form-state h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--recipe-form-text);
+}
+
+.recipe-form-state-link {
+  font-weight: 700;
+  color: var(--recipe-form-accent);
+  text-decoration: none;
+}
+
+.recipe-form-state-link:hover {
+  text-decoration: underline;
+}
+
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 1100px) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import { useAuth } from '../context/AuthContext';
 import { getRecipe } from '../services/recipes';
 import { capitalize, formatDate, formatIngredient, formatMinutes } from '../utils/recipeFormat';
 import clockIcon from '../assets/icons/clock.svg';
@@ -8,6 +9,7 @@ import flameIcon from '../assets/icons/flame.svg';
 import usersIcon from '../assets/icons/users.svg';
 import heartIcon from '../assets/icons/heart-small.svg';
 import shareIcon from '../assets/icons/share.svg';
+import pencilIcon from '../assets/icons/pencil.svg';
 import checkboxIcon from '../assets/icons/checkbox.svg';
 import checkboxCheckedIcon from '../assets/icons/checkbox-checked.svg';
 import './RecipeDetail.css';
@@ -17,8 +19,13 @@ export default function RecipeDetail() {
   const { id } = useParams();
   const [result, setResult] = useState(null); // { id, recipe } or { id, error }
   const [attempt, setAttempt] = useState(0);
+  const { user, status } = useAuth();
+  const userId = user?.id;
 
+  // Drafts and private recipes are only sent with the author's token, so wait for the session
+  // restore, and load again when someone logs in or out
   useEffect(() => {
+    if (status === 'loading') return undefined;
     let ignore = false; // drop responses for an old id
     getRecipe(id).then(
       (recipe) => !ignore && setResult({ id, recipe }),
@@ -27,7 +34,7 @@ export default function RecipeDetail() {
     return () => {
       ignore = true;
     };
-  }, [id, attempt]);
+  }, [id, attempt, status, userId]);
 
   const retry = () => {
     setResult(null);
@@ -62,7 +69,9 @@ export default function RecipeDetail() {
       </div>
     );
   } else {
-    content = <RecipeContent recipe={result.recipe} />;
+    content = (
+      <RecipeContent recipe={result.recipe} isAuthor={result.recipe.author.id === userId} />
+    );
   }
 
   return (
@@ -73,7 +82,7 @@ export default function RecipeDetail() {
   );
 }
 
-function RecipeContent({ recipe }) {
+function RecipeContent({ recipe, isAuthor }) {
   const { title, description, coverUrl, categories, author, stats } = recipe;
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -122,6 +131,12 @@ function RecipeContent({ recipe }) {
           </div>
 
           <div className="recipe-detail-actions">
+            {isAuthor && (
+              <Link className="recipe-detail-pill" to={`/recipes/${recipe.id}/edit`}>
+                <img src={pencilIcon} width="17" height="17" alt="" />
+                Edit recipe
+              </Link>
+            )}
             {/* Display only; the like button itself is B-15 */}
             <span className="recipe-detail-pill">
               <img src={heartIcon} width="17" height="17" alt="" />

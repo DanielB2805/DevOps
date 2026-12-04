@@ -47,3 +47,9 @@ export async function createRecipe(body) {
   const response = await api.post('/recipes', body);
   return response.data;
 }
+
+// PUT /recipes/:id -> RecipeDetail (200). Only the author; replaces the whole recipe.
+export async function updateRecipe(id, body) {
+  const response = await api.put(`/recipes/${encodeURIComponent(id)}`, body);
+  return response.data;
+}

@@ -92,5 +92,6 @@ router.get('/', optionalAuth, validate(listSchema), asyncHandler(ctrl.list));
 router.get('/:id', optionalAuth, asyncHandler(ctrl.getById));
 router.post('/', requireAuth, validate(createSchema), asyncHandler(ctrl.create));
 router.put('/:id', requireAuth, validate(updateSchema), asyncHandler(ctrl.update));
+router.delete('/:id', requireAuth, asyncHandler(ctrl.remove));
 
 export default router;

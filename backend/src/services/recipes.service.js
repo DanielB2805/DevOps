@@ -156,24 +156,28 @@ export async function createRecipe(authorId, data) {
   return getRecipe(id, authorId);
 }
 
+// For PUT and DELETE, inside their transaction: locks the recipe, so changes at the same time run
+// one after the other. Recipes the user can't see look like they don't exist (404, like getRecipe),
+// public recipes of other users are 403.
+async function lockOwnRecipe(tx, id, userId, action) {
+  if (!z.guid().safeParse(id).success) throw new AppError('Recipe not found', 404);
+  await tx.$queryRaw`SELECT 1 FROM recipes WHERE id = ${id}::uuid FOR UPDATE`;
+  const recipe = await tx.recipe.findFirst({
+    where: { id, ...visibleTo(userId) },
+    select: { authorId: true, publishedAt: true },
+  });
+  if (!recipe) throw new AppError('Recipe not found', 404);
+  if (recipe.authorId !== userId)
+    throw new AppError(`You can only ${action} your own recipes`, 403);
+  return recipe;
+}
+
 // Only the author may edit. Sections, ingredients, steps and categories are replaced completely.
 export async function updateRecipe(id, userId, data) {
-  if (!z.guid().safeParse(id).success) throw new AppError('Recipe not found', 404);
   const { categoryIds, ingredientSections, steps, publish, visibility, allowComments } = data;
 
   await prisma.$transaction(async (tx) => {
-    // Lock the recipe, so two saves at the same time run one after the other
-    await tx.$queryRaw`SELECT 1 FROM recipes WHERE id = ${id}::uuid FOR UPDATE`;
-
-    // Recipes the user can't see look like they don't exist, like in getRecipe
-    const recipe = await tx.recipe.findFirst({
-      where: { id, ...visibleTo(userId) },
-      select: { authorId: true, publishedAt: true },
-    });
-    if (!recipe) throw new AppError('Recipe not found', 404);
-    if (recipe.authorId !== userId) {
-      throw new AppError('You can only edit your own recipes', 403);
-    }
+    const recipe = await lockOwnRecipe(tx, id, userId, 'edit');
 
     const published = publish ?? recipe.publishedAt !== null;
     const missing = published ? missingToPublish(data) : [];
@@ -213,4 +217,14 @@ export async function updateRecipe(id, userId, data) {
   });
 
   return getRecipe(id, userId);
+}
+
+// Only the author may delete. The database deletes sections, ingredients, steps, categories, likes,
+// comments and collection entries with it; shopping list items stay without the recipe (schema.prisma).
+// The cover image is kept: coverUrl comes from the client and could point to someone else's image.
+export async function deleteRecipe(id, userId) {
+  await prisma.$transaction(async (tx) => {
+    await lockOwnRecipe(tx, id, userId, 'delete');
+    await tx.recipe.delete({ where: { id } });
+  });
 }

@@ -65,3 +65,24 @@ export function toIngredientSections(sections) {
   }
   return { body, positions };
 }
+
+// Form state from the ingredientSections of a RecipeDetail (C-18). The form always starts with
+// a section without a title, and every section gets at least one row to type in.
+export function sectionsFromRecipe(ingredientSections) {
+  const sections = ingredientSections.map((section) => ({
+    key: nextKey(),
+    title: section.title ?? '',
+    ingredients:
+      section.ingredients.length > 0
+        ? section.ingredients.map((i) => ({
+            key: nextKey(),
+            quantity: i.quantity == null ? '' : String(i.quantity),
+            unit: i.unit ?? '',
+            name: i.name,
+            note: i.note ?? '',
+          }))
+        : [emptyIngredient()],
+  }));
+  if (sections.length === 0 || sections[0].title) sections.unshift(emptySection());
+  return sections;
+}

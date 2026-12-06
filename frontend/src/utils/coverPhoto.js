@@ -12,8 +12,10 @@ function checkFile(file) {
 }
 
 // State of the cover photo in the recipe form (C-15)
-export function useCoverPhoto() {
-  const [photo, setPhoto] = useState(null); // { file, previewUrl }
+// `savedUrl`: the photo of a saved recipe (C-18). It is shown as it is and never uploaded again.
+export function useCoverPhoto(savedUrl = null) {
+  // { file, previewUrl }; file is null for the saved photo
+  const [photo, setPhoto] = useState(savedUrl ? { file: null, previewUrl: savedUrl } : null);
   const [error, setError] = useState(null);
   const previewUrl = useRef(null);
   const uploaded = useRef(null); // { file, url } of the last finished upload
@@ -46,11 +48,19 @@ export function useCoverPhoto() {
   // already (e.g. saving the recipe failed afterwards) is not uploaded again.
   const upload = async () => {
     if (!photo) return null;
+    if (!photo.file) return photo.previewUrl; // the saved photo
     if (uploaded.current?.file !== photo.file) {
       uploaded.current = { file: photo.file, url: await uploadRecipeImage(photo.file) };
     }
     return uploaded.current.url;
   };
 
-  return { photo, error, setError, select, remove, upload };
+  // A chosen file that is no image is removed. The saved photo is kept even if it does not load
+  // (e.g. a deleted file), because removing it here would delete it from the recipe on saving.
+  const unreadable = () => {
+    if (photo?.file) remove('This file could not be read as an image');
+    else setError('The current photo could not be loaded. You can keep it or replace it.');
+  };
+
+  return { photo, error, setError, select, remove, upload, unreadable };
 }

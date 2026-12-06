@@ -30,3 +30,13 @@ export function toSteps(steps) {
     keys: filled.map((step) => step.key),
   };
 }
+
+// Form state from the steps of a RecipeDetail (C-18), already in the right order
+export const stepsFromRecipe = (steps) =>
+  steps.length > 0
+    ? steps.map((step) => ({
+        ...emptyStep(),
+        title: step.title ?? '',
+        description: step.description,
+      }))
+    : [emptyStep()];

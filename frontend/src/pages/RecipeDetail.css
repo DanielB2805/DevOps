@@ -147,15 +147,19 @@
   font-weight: 700;
 }
 
-button.recipe-detail-pill {
+button.recipe-detail-pill,
+a.recipe-detail-pill {
   cursor: pointer;
+  text-decoration: none;
 }
 
-button.recipe-detail-pill:hover {
+button.recipe-detail-pill:hover,
+a.recipe-detail-pill:hover {
   border-color: var(--recipe-detail-text);
 }
 
-button.recipe-detail-pill:focus-visible {
+button.recipe-detail-pill:focus-visible,
+a.recipe-detail-pill:focus-visible {
   outline: 2px solid var(--recipe-detail-accent);
   outline-offset: 2px;
 }

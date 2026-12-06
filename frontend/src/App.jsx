@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import RecipeList from './pages/RecipeList';
 import RecipeDetail from './pages/RecipeDetail';
 import RecipeForm from './pages/RecipeForm';
+import RecipeEdit from './pages/RecipeEdit';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Create from './pages/Create';
@@ -25,6 +26,14 @@ export default function App() {
         }
       />
       <Route path="/recipes/:id" element={<RecipeDetail />} />
+      <Route
+        path="/recipes/:id/edit"
+        element={
+          <RequireAuth>
+            <RecipeEdit />
+          </RequireAuth>
+        }
+      />
       <Route
         path="/profile"
         element={

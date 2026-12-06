@@ -4,11 +4,16 @@ import Navbar from '../components/Navbar';
 import CoverPhoto from '../components/CoverPhoto';
 import IngredientsEditor from '../components/IngredientsEditor';
 import StepsEditor from '../components/StepsEditor';
-import { emptySection, toIngredientSections, validateIngredients } from '../utils/ingredientsForm';
-import { emptyStep, toSteps, validateSteps } from '../utils/stepsForm';
+import {
+  emptySection,
+  sectionsFromRecipe,
+  toIngredientSections,
+  validateIngredients,
+} from '../utils/ingredientsForm';
+import { emptyStep, stepsFromRecipe, toSteps, validateSteps } from '../utils/stepsForm';
 import { useCoverPhoto } from '../utils/coverPhoto';
 import { getCategories } from '../services/categories';
-import { createRecipe } from '../services/recipes';
+import { createRecipe, updateRecipe } from '../services/recipes';
 import { getErrorMessage } from '../services/api';
 import checkIcon from '../assets/icons/check.svg';
 import './RecipeForm.css';
@@ -33,6 +38,20 @@ const EMPTY_FORM = {
 };
 
 const toNumber = (value) => (value === '' ? null : Number(value));
+
+// Form fields from a saved recipe (RecipeDetail) for the edit page (C-18)
+const formFromRecipe = (recipe) => ({
+  title: recipe.title,
+  description: recipe.description ?? '',
+  prepMinutes: recipe.prepMinutes == null ? '' : String(recipe.prepMinutes),
+  cookMinutes: recipe.cookMinutes == null ? '' : String(recipe.cookMinutes),
+  servings: recipe.servings == null ? '' : String(recipe.servings),
+  difficulty: recipe.difficulty ?? '',
+  cookNote: recipe.cookNote ?? '',
+  visibility: recipe.visibility,
+  allowComments: recipe.allowComments,
+  categoryIds: recipe.categories.map((c) => c.id),
+});
 
 // Same rules as the backend (docs/API.md, POST /recipes), so most mistakes show up before sending
 function validate(form, publish) {
@@ -95,15 +114,18 @@ function splitStepErrors(details, keys) {
 }
 
 // Create recipe page (/recipes/new, logged-in users only): basic fields (C-11), ingredients (C-12),
-// steps (C-13) and the cover photo (C-15).
-export default function RecipeForm() {
+// steps (C-13) and the cover photo (C-15). With `recipe` it edits that saved recipe (C-18).
+export default function RecipeForm({ recipe: saved = null }) {
   const navigate = useNavigate();
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [sections, setSections] = useState(() => [emptySection()]);
+  const isPublished = Boolean(saved?.publishedAt);
+  const [form, setForm] = useState(() => (saved ? formFromRecipe(saved) : EMPTY_FORM));
+  const [sections, setSections] = useState(() =>
+    saved ? sectionsFromRecipe(saved.ingredientSections) : [emptySection()],
+  );
   const [ingredientErrors, setIngredientErrors] = useState({ rowErrors: {}, sectionErrors: {} });
-  const [steps, setSteps] = useState(() => [emptyStep()]);
+  const [steps, setSteps] = useState(() => (saved ? stepsFromRecipe(saved.steps) : [emptyStep()]));
   const [methodErrors, setMethodErrors] = useState({ stepErrors: {} });
-  const cover = useCoverPhoto();
+  const cover = useCoverPhoto(saved?.coverUrl);
   const [categories, setCategories] = useState([]);
   const [errors, setErrors] = useState({});
   const [formErrors, setFormErrors] = useState([]); // errors without an input on this page
@@ -136,13 +158,16 @@ export default function RecipeForm() {
     setErrors((current) => ({ ...current, categoryIds: undefined }));
   };
 
+  // publish: true / false, or undefined when editing a published recipe (it stays published).
+  // A recipe that is published afterwards must be complete (docs/API.md, PUT /recipes/:id).
   const save = async (publish) => {
-    const clientErrors = validate(form, publish);
-    const { rowErrors, cardError } = validateIngredients(sections, publish);
-    const stepCheck = validateSteps(steps, publish);
+    const complete = publish ?? isPublished;
+    const clientErrors = validate(form, complete);
+    const { rowErrors, cardError } = validateIngredients(sections, complete);
+    const stepCheck = validateSteps(steps, complete);
     setErrors(clientErrors);
     setMethodErrors(stepCheck);
-    const coverError = publish && !cover.photo ? 'Add a cover photo to publish' : null;
+    const coverError = complete && !cover.photo ? 'Add a cover photo to publish' : null;
     cover.setError(coverError);
     setIngredientErrors({ rowErrors, sectionErrors: {}, cardError });
     setFormErrors([]);
@@ -155,7 +180,7 @@ export default function RecipeForm() {
 
     const { body: ingredientSections, positions } = toIngredientSections(sections);
     const { body: stepsBody, keys: stepKeys } = toSteps(steps);
-    setSaving(publish ? 'publish' : 'draft');
+    setSaving(publish === false ? 'draft' : 'publish');
 
     let coverUrl;
     try {
@@ -167,7 +192,8 @@ export default function RecipeForm() {
     }
 
     try {
-      const recipe = await createRecipe({
+      // Every field is sent: PUT empties the fields it does not get
+      const body = {
         ...form,
         coverUrl,
         prepMinutes: toNumber(form.prepMinutes),
@@ -177,7 +203,8 @@ export default function RecipeForm() {
         ingredientSections,
         steps: stepsBody,
         publish,
-      });
+      };
+      const recipe = saved ? await updateRecipe(saved.id, body) : await createRecipe(body);
       navigate(`/recipes/${recipe.id}`);
     } catch (error) {
       // 400 details look like { field: 'title', message } and are shown under that field
@@ -229,10 +256,15 @@ export default function RecipeForm() {
       return { ...current, stepErrors };
     });
 
+  // Enter and the main button: publish, or keep a published recipe published
   const onSubmit = (event) => {
     event.preventDefault();
-    save(true);
+    save(isPublished ? undefined : true);
   };
+
+  let hint = 'Drafts are only visible to you.';
+  if (isPublished) hint = 'Changes are visible to everyone right after saving.';
+  else if (saved) hint = 'This recipe is a draft, only you can see it.';
 
   return (
     <>
@@ -242,8 +274,8 @@ export default function RecipeForm() {
           <header className="recipe-form-header">
             <div>
               <p className="recipe-form-eyebrow">Your kitchen notebook</p>
-              <h1 className="recipe-form-title">New recipe</h1>
-              <p className="recipe-form-hint">Drafts are only visible to you.</p>
+              <h1 className="recipe-form-title">{saved ? 'Edit recipe' : 'New recipe'}</h1>
+              <p className="recipe-form-hint">{hint}</p>
             </div>
             <div className="recipe-form-actions">
               <button
@@ -252,7 +284,8 @@ export default function RecipeForm() {
                 onClick={() => save(false)}
                 disabled={saving !== null}
               >
-                {saving === 'draft' ? 'Saving…' : 'Save draft'}
+                {isPublished && (saving === 'draft' ? 'Unpublishing…' : 'Unpublish')}
+                {!isPublished && (saving === 'draft' ? 'Saving…' : 'Save draft')}
               </button>
               <button
                 type="submit"
@@ -260,7 +293,8 @@ export default function RecipeForm() {
                 disabled={saving !== null}
               >
                 <img src={checkIcon} width="17" height="17" alt="" />
-                {saving === 'publish' ? 'Publishing…' : 'Publish'}
+                {isPublished && (saving === 'publish' ? 'Updating…' : 'Update recipe')}
+                {!isPublished && (saving === 'publish' ? 'Publishing…' : 'Publish')}
               </button>
             </div>
           </header>
@@ -379,7 +413,7 @@ export default function RecipeForm() {
                 disabled={saving !== null}
                 onSelect={cover.select}
                 onRemove={() => cover.remove()}
-                onUnreadable={() => cover.remove('This file could not be read as an image')}
+                onUnreadable={cover.unreadable}
               />
 
               <section

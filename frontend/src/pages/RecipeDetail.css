@@ -127,8 +127,10 @@
   color: var(--recipe-detail-muted);
 }
 
+/* Wraps on small screens: the author also has Edit and Delete next to Likes and Share */
 .recipe-detail-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -140,6 +142,7 @@
   padding: 0 18px;
   border: 1px solid var(--recipe-detail-border);
   border-radius: 999px;
+  white-space: nowrap;
   background: var(--recipe-detail-surface);
   color: var(--recipe-detail-text);
   font: inherit;

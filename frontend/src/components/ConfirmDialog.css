@@ -1,0 +1,117 @@
+/* Same colors and shapes as the recipe pages (Figma "mise" design) */
+.confirm-dialog {
+  --confirm-surface: #fffcf7;
+  --confirm-border: #d8d0c3;
+  --confirm-text: #272b23;
+  --confirm-muted: #706f66;
+  --confirm-accent: #d95d39;
+  --confirm-danger: #c0392b;
+
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: var(--confirm-surface);
+  color: var(--confirm-text);
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+  box-shadow: 0 24px 60px rgba(39, 43, 35, 0.25);
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(39, 43, 35, 0.45);
+}
+
+.confirm-dialog-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+}
+
+.confirm-dialog h2 {
+  margin: 0;
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.confirm-dialog-text {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--confirm-muted);
+}
+
+.confirm-dialog-text p {
+  margin: 0;
+}
+
+.confirm-dialog-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--confirm-danger);
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.confirm-dialog-button {
+  height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--confirm-border);
+  border-radius: 999px;
+  background: var(--confirm-surface);
+  color: var(--confirm-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.confirm-dialog-button:hover:not(:disabled) {
+  border-color: var(--confirm-text);
+}
+
+.confirm-dialog-button.is-primary {
+  border-color: var(--confirm-accent);
+  background: var(--confirm-accent);
+  color: #fff;
+}
+
+.confirm-dialog-button.is-danger {
+  border-color: var(--confirm-danger);
+  background: var(--confirm-danger);
+  color: #fff;
+}
+
+.confirm-dialog-button.is-primary:hover:not(:disabled),
+.confirm-dialog-button.is-danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.confirm-dialog-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.confirm-dialog-button:focus-visible {
+  outline: 2px solid var(--confirm-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .confirm-dialog-box {
+    padding: 22px;
+  }
+
+  .confirm-dialog-actions .confirm-dialog-button {
+    flex: 1;
+  }
+}

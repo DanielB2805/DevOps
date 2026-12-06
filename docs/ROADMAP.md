@@ -174,6 +174,8 @@ Navbar (logo, links, login/register buttons or user menu), footer and content co
 Button (primary/secondary/danger, loading state), Input and Textarea (with label and error text), Select, Card, Modal (confirm dialog), Spinner and EmptyState.
 **Done when:** Daniel can use them, and there is one demo page that shows all of them.
 
+**Status:** Modal (confirm dialog) done by Daniel for C-19: `frontend/src/components/ConfirmDialog.jsx` (usage in `frontend/src/pages/RecipeDetail.jsx`). The other base components and the demo page are still open.
+
 ### B-04 Styles
 
 Colors, fonts and spacing as CSS variables or Tailwind config.

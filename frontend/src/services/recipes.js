@@ -53,3 +53,13 @@ export async function updateRecipe(id, body) {
   const response = await api.put(`/recipes/${encodeURIComponent(id)}`, body);
   return response.data;
 }
+
+// DELETE /recipes/:id -> 204. Only the author; errors reject with error.status (403, 404).
+export async function deleteRecipe(id) {
+  try {
+    await api.delete(`/recipes/${encodeURIComponent(id)}`);
+  } catch (error) {
+    error.status = error.response?.status;
+    throw error;
+  }
+}

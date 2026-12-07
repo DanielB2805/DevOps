@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { useAuth } from '../context/AuthContext';
-import { getRecipe } from '../services/recipes';
+import { deleteRecipe, getRecipe } from '../services/recipes';
+import { getErrorMessage } from '../services/api';
 import { capitalize, formatDate, formatIngredient, formatMinutes } from '../utils/recipeFormat';
 import clockIcon from '../assets/icons/clock.svg';
 import flameIcon from '../assets/icons/flame.svg';
@@ -10,6 +12,7 @@ import usersIcon from '../assets/icons/users.svg';
 import heartIcon from '../assets/icons/heart-small.svg';
 import shareIcon from '../assets/icons/share.svg';
 import pencilIcon from '../assets/icons/pencil.svg';
+import trashIcon from '../assets/icons/trash-dark.svg';
 import checkboxIcon from '../assets/icons/checkbox.svg';
 import checkboxCheckedIcon from '../assets/icons/checkbox-checked.svg';
 import './RecipeDetail.css';
@@ -132,10 +135,13 @@ function RecipeContent({ recipe, isAuthor }) {
 
           <div className="recipe-detail-actions">
             {isAuthor && (
-              <Link className="recipe-detail-pill" to={`/recipes/${recipe.id}/edit`}>
-                <img src={pencilIcon} width="17" height="17" alt="" />
-                Edit recipe
-              </Link>
+              <>
+                <Link className="recipe-detail-pill" to={`/recipes/${recipe.id}/edit`}>
+                  <img src={pencilIcon} width="17" height="17" alt="" />
+                  Edit recipe
+                </Link>
+                <DeleteButton recipe={recipe} />
+              </>
             )}
             {/* Display only; the like button itself is B-15 */}
             <span className="recipe-detail-pill">
@@ -190,6 +196,63 @@ function RecipeContent({ recipe, isAuthor }) {
         </div>
       </div>
     </article>
+  );
+}
+
+// Delete with confirmation (C-19): only after "Delete" in the dialog, then back to the home page
+function DeleteButton({ recipe }) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState(null);
+
+  const remove = async () => {
+    setDeleting(true);
+    setError(null);
+    try {
+      await deleteRecipe(recipe.id);
+      navigate('/', { replace: true });
+    } catch (err) {
+      // 404: it is gone already (e.g. deleted in another tab), so the goal is reached
+      if (err.status === 404) {
+        navigate('/', { replace: true });
+        return;
+      }
+      setError(`The recipe could not be deleted: ${getErrorMessage(err)}`);
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className="recipe-detail-pill"
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        <img src={trashIcon} width="17" height="17" alt="" />
+        Delete
+      </button>
+      <ConfirmDialog
+        open={open}
+        title="Delete this recipe?"
+        confirmLabel="Delete recipe"
+        busyLabel="Deleting…"
+        danger
+        busy={deleting}
+        error={error}
+        onConfirm={remove}
+        onCancel={() => setOpen(false)}
+      >
+        <p>
+          “{recipe.title}” will be deleted for good, together with its likes and comments. This
+          can’t be undone.
+        </p>
+      </ConfirmDialog>
+    </>
   );
 }
 

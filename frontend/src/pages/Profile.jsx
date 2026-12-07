@@ -1,62 +1,107 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
 import { useAuth } from '../context/AuthContext';
-import { getAllLikedRecipes, getAllUserRecipes, getUserProfile } from '../services/users';
+import {
+  followUser,
+  getAllLikedRecipes,
+  getAllUserRecipes,
+  getUserProfile,
+  unfollowUser,
+} from '../services/users';
 import { likeRecipe, unlikeRecipe } from '../services/likes';
+import { formatDate } from '../utils/recipeFormat';
 import './Profile.css';
 
 const SKELETON_COUNT = 3;
 
-const TABS = [
-  { id: 'recipes', label: 'My recipes', eyebrow: 'FROM YOUR KITCHEN', title: 'My recipes' },
-  { id: 'likes', label: 'My likes', eyebrow: 'YOUR FAVOURITES', title: 'Liked recipes' },
-];
-
-// Own profile page (/profile, login required). All data comes from the database.
+// /profile: your own profile (login required, see App.jsx).
+// /users/:id: anyone's public profile (B-11), open to guests. Your own id redirects to /profile.
 export default function Profile() {
-  const { user } = useAuth();
-  const userId = user.id; // RequireAuth only renders this page for logged-in users
-  const [activeTab, setActiveTab] = useState('recipes');
-  const tab = TABS.find((t) => t.id === activeTab);
+  const { id: routeId } = useParams();
+  const { user, status } = useAuth();
 
-  // Header, counters and badges: GET /users/:id
+  if (routeId && status === 'authenticated' && routeId === user.id) {
+    return <Navigate to="/profile" replace />;
+  }
+
+  const profileId = routeId ?? user.id; // without :id, RequireAuth guarantees a user
+  return <ProfilePage key={profileId} profileId={profileId} isOwn={!routeId} />;
+}
+
+function ProfilePage({ profileId, isOwn }) {
+  const { user, status } = useAuth();
+  const viewerId = user?.id;
+  // isFollowing, isLiked and private recipes depend on the token, so wait for the session restore
+  const ready = status !== 'loading';
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const tabs = isOwn
+    ? [
+        { id: 'recipes', label: 'My recipes', eyebrow: 'FROM YOUR KITCHEN', title: 'My recipes' },
+        { id: 'likes', label: 'My likes', eyebrow: 'YOUR FAVOURITES', title: 'Liked recipes' },
+      ]
+    : [{ id: 'recipes', label: 'Recipes', eyebrow: 'FROM THEIR KITCHEN', title: 'Recipes' }];
+  const [activeTab, setActiveTab] = useState('recipes');
+  const tab = tabs.find((t) => t.id === activeTab);
+
+  // Header, counters, badges and isFollowing: GET /users/:id.
+  // `profileRefresh` reloads it quietly (no loading state), so the counters stay current.
   const [profileResult, setProfileResult] = useState(null); // null while loading, then { profile } or { error }
   const [profileAttempt, setProfileAttempt] = useState(0);
+  const [profileRefresh, setProfileRefresh] = useState(0);
+  const refreshProfile = () => setProfileRefresh((n) => n + 1);
 
   useEffect(() => {
+    if (!ready) return undefined;
     let ignore = false;
-    getUserProfile(userId).then(
+    getUserProfile(profileId).then(
       (profile) => !ignore && setProfileResult({ profile }),
-      (error) => !ignore && setProfileResult({ error }),
+      // a failed quiet refresh keeps the numbers that are already shown
+      (error) => !ignore && setProfileResult((current) => (current?.profile ? current : { error })),
     );
     return () => {
       ignore = true;
     };
-  }, [userId, profileAttempt]);
+  }, [profileId, profileAttempt, profileRefresh, ready, viewerId]);
 
-  // "My recipes" tab: GET /users/:id/recipes (published, including your private ones)
+  // Likes and follows by other people: reload the counters when you come back to the tab
+  useEffect(() => {
+    const onVisible = () => document.visibilityState === 'visible' && refreshProfile();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, []);
+
+  // Recipes tab: GET /users/:id/recipes (your own private recipes are included)
   const [ownResult, setOwnResult] = useState(null); // null while loading, then { recipes } or { error }
   const [ownAttempt, setOwnAttempt] = useState(0);
 
   useEffect(() => {
+    if (!ready) return undefined;
     let ignore = false;
-    getAllUserRecipes(userId).then(
+    getAllUserRecipes(profileId).then(
       (recipes) => !ignore && setOwnResult({ recipes }),
       (error) => !ignore && setOwnResult({ error }),
     );
     return () => {
       ignore = true;
     };
-  }, [userId, ownAttempt]);
+  }, [profileId, ownAttempt, ready, viewerId]);
 
-  // "My likes" tab: GET /users/me/liked. Both tabs load right away, so they can show their counts.
+  // "My likes" tab, only on your own profile: GET /users/me/liked
   const [likedResult, setLikedResult] = useState(null); // null while loading, then { recipes } or { error }
   const [likedAttempt, setLikedAttempt] = useState(0);
   const pendingLikes = useRef(new Set()); // recipe ids with a like request in flight
+  const pendingFollow = useRef(false);
 
   useEffect(() => {
+    if (!isOwn) return undefined;
     let ignore = false;
     getAllLikedRecipes().then(
       (recipes) => !ignore && setLikedResult({ recipes }),
@@ -65,7 +110,7 @@ export default function Profile() {
     return () => {
       ignore = true;
     };
-  }, [userId, likedAttempt]);
+  }, [isOwn, likedAttempt]);
 
   const retryProfile = () => {
     setProfileResult(null);
@@ -82,7 +127,9 @@ export default function Profile() {
     setLikedAttempt((n) => n + 1);
   };
 
-  // Keeps both tabs in sync: the heart in "My recipes" changes, and the recipe
+  const goToLogin = () => navigate('/login', { state: { from: location } });
+
+  // Keeps both tabs in sync: the heart in the recipes tab changes, and the recipe
   // is added to or removed from "My likes" (newly liked recipes go to the top)
   function applyLike(recipe, isLiked) {
     setOwnResult((current) =>
@@ -97,8 +144,10 @@ export default function Profile() {
     });
   }
 
-  // Heart on a card in either tab: shown right away, undone if the request fails
+  // Heart on a card: shown right away, undone if the request fails.
+  // Afterwards the counters are reloaded ("Recipe likes" changes when the recipe is from this profile).
   async function handleLike(recipe) {
+    if (status !== 'authenticated') return goToLogin();
     if (pendingLikes.current.has(recipe.id)) return; // ignore double clicks
     pendingLikes.current.add(recipe.id);
 
@@ -106,11 +155,57 @@ export default function Profile() {
     applyLike(recipe, !wasLiked);
     try {
       await (wasLiked ? unlikeRecipe(recipe.id) : likeRecipe(recipe.id));
+      refreshProfile();
     } catch {
       applyLike(recipe, wasLiked);
     } finally {
       pendingLikes.current.delete(recipe.id);
     }
+  }
+
+  // Follow button (other people's profiles): the button and the follower count change right away
+  function setFollowing(isFollowing) {
+    setProfileResult((current) => {
+      if (!current?.profile || current.profile.isFollowing === isFollowing) return current;
+      const { stats } = current.profile;
+      const followers = stats.followers + (isFollowing ? 1 : -1);
+      return { profile: { ...current.profile, isFollowing, stats: { ...stats, followers } } };
+    });
+  }
+
+  async function handleFollow() {
+    if (status !== 'authenticated') return goToLogin();
+    if (pendingFollow.current) return;
+    pendingFollow.current = true;
+
+    const wasFollowing = Boolean(profileResult.profile.isFollowing);
+    setFollowing(!wasFollowing);
+    try {
+      await (wasFollowing ? unfollowUser(profileId) : followUser(profileId));
+      refreshProfile();
+    } catch {
+      setFollowing(wasFollowing);
+    } finally {
+      pendingFollow.current = false;
+    }
+  }
+
+  // B-11: a user that doesn't exist
+  if (profileResult?.error?.status === 404) {
+    return (
+      <div className="profile-layout">
+        <Navbar />
+        <main className="profile-page">
+          <div className="profile-state profile-state-top">
+            <h2>User not found</h2>
+            <p>This profile doesn’t exist or is no longer available.</p>
+            <Link className="profile-state-button" to="/">
+              Back to all recipes
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
   }
 
   const profile = profileResult?.profile;
@@ -122,6 +217,7 @@ export default function Profile() {
     { label: 'Following', value: counts?.following },
     { label: 'Recipe likes', value: counts?.likesReceived },
   ];
+  const recipesTitle = !isOwn && profile ? `${profile.firstName}’s recipes` : tab.title;
 
   return (
     <div className="profile-layout">
@@ -147,25 +243,27 @@ export default function Profile() {
             <div className="profile-identity">
               <div className="profile-avatar-wrap">
                 <Avatar key={profile?.avatarUrl} profile={profile} />
-                <button
-                  type="button"
-                  className="profile-avatar-camera"
-                  aria-label="Change profile picture"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                {isOwn && (
+                  <Link
+                    to="/settings/profile"
+                    className="profile-avatar-camera"
+                    aria-label="Change profile picture"
                   >
-                    <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-                    <circle cx="12" cy="13" r="3.5" />
-                  </svg>
-                </button>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                      <circle cx="12" cy="13" r="3.5" />
+                    </svg>
+                  </Link>
+                )}
               </div>
 
               <div className="profile-name-block">
@@ -173,56 +271,60 @@ export default function Profile() {
                   {profile ? `${profile.firstName} ${profile.lastName}` : ''}
                 </h1>
                 {profile?.bio && <p className="profile-bio">{profile.bio}</p>}
+                {profile?.createdAt && (
+                  <p className="profile-joined">Member since {formatDate(profile.createdAt)}</p>
+                )}
               </div>
             </div>
 
             <div className="profile-cover-actions">
-              <button type="button" className="profile-button profile-button-light">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
-                </svg>
-                Upload new photo
-              </button>
-              <Link to="/settings/profile" className="profile-button profile-button-accent">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M4 20l4-1 11-11-3-3L5 16z" />
-                </svg>
-                Edit profile
-              </Link>
-              <button type="button" className="profile-button profile-button-light">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" />
-                </svg>
-                Settings
-              </button>
+              {isOwn ? (
+                <>
+                  <Link to="/settings/profile" className="profile-button profile-button-light">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
+                    </svg>
+                    Upload new photo
+                  </Link>
+                  <Link to="/settings/profile" className="profile-button profile-button-accent">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M4 20l4-1 11-11-3-3L5 16z" />
+                    </svg>
+                    Edit profile
+                  </Link>
+                </>
+              ) : (
+                profile && (
+                  <button
+                    type="button"
+                    className={`profile-button ${
+                      profile.isFollowing ? 'profile-button-light' : 'profile-button-accent'
+                    }`}
+                    onClick={handleFollow}
+                    aria-pressed={Boolean(profile.isFollowing)}
+                  >
+                    {profile.isFollowing ? 'Following' : 'Follow'}
+                  </button>
+                )
+              )}
             </div>
           </div>
         </section>
@@ -252,7 +354,7 @@ export default function Profile() {
 
           {/* ---------- Tabs ---------- */}
           <div className="profile-tabs" role="tablist">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -275,12 +377,14 @@ export default function Profile() {
               <div className="profile-heading">
                 <p className="profile-eyebrow">{tab.eyebrow}</p>
                 <h2 className="profile-section-title" id="profile-section-title">
-                  {tab.title}
+                  {activeTab === 'recipes' ? recipesTitle : tab.title}
                 </h2>
               </div>
-              <Link to="/recipes/new" className="profile-create-link">
-                Create new recipe →
-              </Link>
+              {isOwn && (
+                <Link to="/recipes/new" className="profile-create-link">
+                  Create new recipe →
+                </Link>
+              )}
             </div>
 
             {activeTab === 'recipes' && (
@@ -288,15 +392,26 @@ export default function Profile() {
                 result={ownResult}
                 onRetry={retryOwn}
                 onLike={handleLike}
-                label="your recipes"
+                label={isOwn ? 'your recipes' : 'recipes'}
                 empty={
-                  <>
-                    <h3>No recipes yet</h3>
-                    <p>Share your first recipe with the community.</p>
-                    <Link className="profile-state-button" to="/recipes/new">
-                      Create a recipe
-                    </Link>
-                  </>
+                  isOwn ? (
+                    <>
+                      <h3>No recipes yet</h3>
+                      <p>Share your first recipe with the community.</p>
+                      <Link className="profile-state-button" to="/recipes/new">
+                        Create a recipe
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <h3>No recipes yet</h3>
+                      <p>
+                        {profile
+                          ? `${profile.firstName} hasn’t shared a recipe yet.`
+                          : 'No recipes shared yet.'}
+                      </p>
+                    </>
+                  )
                 }
               />
             )}

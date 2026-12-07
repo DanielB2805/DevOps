@@ -4,6 +4,7 @@ import RecipeDetail from './pages/RecipeDetail';
 import RecipeForm from './pages/RecipeForm';
 import RecipeEdit from './pages/RecipeEdit';
 import Profile from './pages/Profile';
+import ProfileSettings from './pages/ProfileSettings';
 import Login from './pages/Login';
 import Create from './pages/Create';
 import Privacy from './pages/Privacy';
@@ -39,6 +40,16 @@ export default function App() {
         element={
           <RequireAuth>
             <Profile />
+          </RequireAuth>
+        }
+      />
+      {/* Public profile (B-11), open to guests; your own id redirects to /profile */}
+      <Route path="/users/:id" element={<Profile />} />
+      <Route
+        path="/settings/profile"
+        element={
+          <RequireAuth>
+            <ProfileSettings />
           </RequireAuth>
         }
       />

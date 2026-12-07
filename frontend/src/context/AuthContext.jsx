@@ -72,7 +72,15 @@ export function AuthProvider({ children }) {
     }
   }, [clearSession]);
 
-  const value = useMemo(() => ({ user, status, login, logout }), [user, status, login, logout]);
+  // Merges changed fields (e.g. from the settings page) into the user, so the navbar updates at once
+  const updateUser = useCallback((fields) => {
+    setUser((current) => (current ? { ...current, ...fields } : current));
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, status, login, logout, updateUser }),
+    [user, status, login, logout, updateUser],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

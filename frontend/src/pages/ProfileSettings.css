@@ -1,0 +1,330 @@
+.settings-layout,
+.settings-layout * {
+  box-sizing: border-box;
+}
+
+.settings-layout {
+  --settings-bg: #f7f3ea;
+  --settings-surface: #fffcf7;
+  --settings-input-bg: #fffcf5;
+  --settings-border: #e4dccb;
+  --settings-text: #272b23;
+  --settings-muted: #706f66;
+  --settings-accent: #d95d39;
+  --settings-accent-hover: #c74d2b;
+  --settings-cover: #8f7f6a;
+  --settings-error: #a12d14;
+  --settings-success: #4f6b2a;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+  color: var(--settings-text);
+  background: var(--settings-bg);
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 32px 72px;
+}
+
+.settings-layout p,
+.settings-layout h1,
+.settings-layout h2 {
+  margin: 0;
+}
+
+/* ---------- Kopf ---------- */
+.settings-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--settings-accent);
+}
+
+.settings-title {
+  margin-top: 6px;
+  font-family: 'Fraunces', serif;
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.settings-back {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--settings-accent);
+  text-decoration: none;
+}
+
+.settings-back:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Karten ---------- */
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 26px 28px;
+  background: var(--settings-surface);
+  border: 1px solid var(--settings-border);
+  border-radius: 20px;
+}
+
+.settings-card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* ---------- Bilder ---------- */
+.settings-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.settings-image-preview {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  color: var(--settings-muted);
+  background: #e9e1d0;
+}
+
+.settings-image-avatar .settings-image-preview {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+}
+
+.settings-image-cover .settings-image-preview {
+  width: 220px;
+  max-width: 100%;
+  height: 84px;
+  background: var(--settings-cover);
+  border-radius: 14px;
+}
+
+.settings-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.settings-image-body {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-image-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* the real input stays in the page for keyboard and screen readers, the button opens it */
+.settings-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Felder ---------- */
+.settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-label-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-hint {
+  font-size: 12px;
+  color: var(--settings-muted);
+}
+
+.settings-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--settings-text);
+  background: var(--settings-input-bg);
+  border: 1px solid var(--settings-border);
+  border-radius: 14px;
+}
+
+.settings-textarea {
+  height: auto;
+  padding: 12px 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.settings-input:focus {
+  outline: none;
+  border-color: var(--settings-accent);
+}
+
+.settings-input[aria-invalid='true'] {
+  border-color: var(--settings-error);
+}
+
+.settings-error {
+  font-size: 12px;
+  color: var(--settings-error);
+}
+
+.settings-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-chip {
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--settings-text);
+  background: var(--settings-input-bg);
+  border: 1px solid var(--settings-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.settings-chip:hover {
+  border-color: var(--settings-text);
+}
+
+.settings-chip.is-active {
+  color: #fff;
+  background: var(--settings-accent);
+  border-color: var(--settings-accent);
+}
+
+/* ---------- Buttons ---------- */
+.settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.settings-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.settings-button-accent {
+  color: #fff;
+  background: var(--settings-accent);
+}
+
+.settings-button-accent:hover:not(:disabled) {
+  background: var(--settings-accent-hover);
+}
+
+.settings-button-light {
+  color: var(--settings-text);
+  background: var(--settings-input-bg);
+  border-color: var(--settings-border);
+}
+
+.settings-button-light:hover:not(:disabled) {
+  border-color: var(--settings-text);
+}
+
+.settings-button-text {
+  padding: 0 6px;
+  color: var(--settings-muted);
+  background: none;
+}
+
+.settings-button-text:hover:not(:disabled) {
+  color: var(--settings-error);
+}
+
+.settings-button:focus-visible,
+.settings-chip:focus-visible {
+  outline: 2px solid var(--settings-accent);
+  outline-offset: 2px;
+}
+
+.settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.settings-saved {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--settings-success);
+}
+
+/* ---------- Kleinere Fenster ---------- */
+@media (max-width: 600px) {
+  .settings-page {
+    padding: 32px 16px 48px;
+  }
+
+  .settings-card {
+    padding: 22px 18px;
+  }
+
+  .settings-row {
+    grid-template-columns: 1fr;
+  }
+}

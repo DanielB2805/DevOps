@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { useAuth } from '../context/AuthContext';
 import { deleteRecipe, getRecipe } from '../services/recipes';
 import { getErrorMessage } from '../services/api';
+import { likeRecipe, unlikeRecipe } from '../services/likes';
 import { capitalize, formatDate, formatIngredient, formatMinutes } from '../utils/recipeFormat';
 import clockIcon from '../assets/icons/clock.svg';
 import flameIcon from '../assets/icons/flame.svg';
 import usersIcon from '../assets/icons/users.svg';
 import heartIcon from '../assets/icons/heart-small.svg';
+import heartFilledIcon from '../assets/icons/heart-filled-black.svg';
 import shareIcon from '../assets/icons/share.svg';
 import pencilIcon from '../assets/icons/pencil.svg';
 import trashIcon from '../assets/icons/trash-dark.svg';
@@ -86,7 +88,7 @@ export default function RecipeDetail() {
 }
 
 function RecipeContent({ recipe, isAuthor }) {
-  const { title, description, coverUrl, categories, author, stats } = recipe;
+  const { title, description, coverUrl, categories, author } = recipe;
   const [imageFailed, setImageFailed] = useState(false);
 
   // Meal and dish categories form the breadcrumb, diet categories become tags
@@ -127,7 +129,9 @@ function RecipeContent({ recipe, isAuthor }) {
             <Avatar user={author} />
             <div>
               <p className="recipe-detail-author-name">
-                {author.firstName} {author.lastName}
+                <Link className="recipe-detail-author-link" to={`/users/${author.id}`}>
+                  {author.firstName} {author.lastName}
+                </Link>
               </p>
               <p className="recipe-detail-dates">{publishedText(recipe)}</p>
             </div>
@@ -143,11 +147,7 @@ function RecipeContent({ recipe, isAuthor }) {
                 <DeleteButton recipe={recipe} />
               </>
             )}
-            {/* Display only; the like button itself is B-15 */}
-            <span className="recipe-detail-pill">
-              <img src={heartIcon} width="17" height="17" alt="" />
-              {stats.likes} {stats.likes === 1 ? 'like' : 'likes'}
-            </span>
+            <LikeButton key={recipe.id} recipe={recipe} />
             <ShareButton title={title} />
           </div>
         </div>
@@ -262,6 +262,54 @@ function publishedText({ publishedAt, updatedAt }) {
   // Only mention an update when it happened on a later day
   const updatedLater = formatDate(updatedAt) !== formatDate(publishedAt) && updatedAt > publishedAt;
   return updatedLater ? `${published} · Updated ${formatDate(updatedAt)}` : published;
+}
+
+// Like button (B-15): shows the change right away and takes the real count from the server.
+// Guests see the count, and a click sends them to the login and back here afterwards.
+function LikeButton({ recipe }) {
+  const { status } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [liked, setLiked] = useState({
+    isLiked: Boolean(recipe.isLiked),
+    likes: recipe.stats.likes,
+  });
+  const pending = useRef(false);
+
+  const toggle = async () => {
+    if (status !== 'authenticated') {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+    if (pending.current) return; // ignore double clicks
+    pending.current = true;
+
+    const before = liked;
+    setLiked({ isLiked: !before.isLiked, likes: before.likes + (before.isLiked ? -1 : 1) });
+    try {
+      const result = await (before.isLiked ? unlikeRecipe(recipe.id) : likeRecipe(recipe.id));
+      setLiked({ isLiked: result.isLiked, likes: result.likes });
+    } catch {
+      setLiked(before); // undo the click
+    } finally {
+      pending.current = false;
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className={`recipe-detail-pill ${liked.isLiked ? 'is-liked' : ''}`}
+      onClick={toggle}
+      aria-pressed={liked.isLiked}
+      aria-label={`${liked.isLiked ? 'Unlike' : 'Like'} recipe, ${liked.likes} ${
+        liked.likes === 1 ? 'like' : 'likes'
+      }`}
+    >
+      <img src={liked.isLiked ? heartFilledIcon : heartIcon} width="17" height="17" alt="" />
+      {liked.likes} {liked.likes === 1 ? 'like' : 'likes'}
+    </button>
+  );
 }
 
 // Phones and tablets get the device's share sheet; desktops copy the link

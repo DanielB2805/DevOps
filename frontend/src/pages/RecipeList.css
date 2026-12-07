@@ -231,6 +231,95 @@
   text-decoration: underline;
 }
 
+/* ---------- Search and filters (C-21) ---------- */
+
+.recipe-list-chip:focus-visible,
+.recipe-list-tag:focus-visible,
+.recipe-list-menu-option:focus-visible {
+  outline: 2px solid var(--recipe-list-accent);
+  outline-offset: 2px;
+}
+
+/* "Popular" shortcuts are buttons that look like the links in the design */
+.recipe-list-tag {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.recipe-list-tag.is-active {
+  text-decoration: underline;
+}
+
+.recipe-list-menu {
+  position: relative;
+}
+
+.recipe-list-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--recipe-list-border);
+  border-radius: 14px;
+  background: var(--recipe-list-surface);
+  box-shadow: 0 10px 28px rgba(56, 43, 27, 0.14);
+}
+
+.recipe-list-menu-panel.is-right {
+  right: 0;
+  left: auto;
+}
+
+.recipe-list-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: #272b23;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recipe-list-menu-option:hover {
+  background: #f3ede1;
+}
+
+.recipe-list-menu-option[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+.recipe-list-menu-option[aria-pressed='true']::after {
+  content: '✓';
+  color: var(--recipe-list-accent);
+}
+
+.recipe-list-head-links {
+  display: flex;
+  gap: 18px;
+}
+
+button.recipe-list-see-all {
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (max-width: 900px) {
   .recipe-list-page {
     padding-left: 32px;

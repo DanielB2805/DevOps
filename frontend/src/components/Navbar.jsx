@@ -1,5 +1,7 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { LIST_PATHS, withFilters } from '../utils/recipeFilters';
 import './Navbar.css';
 
 const BRAND_NAME = 'Mahlzeit';
@@ -53,30 +55,7 @@ export default function Navbar() {
       </nav>
 
       <div className="navbar-actions">
-        {/* Always visible, no function yet */}
-        <form className="navbar-search" role="search" onSubmit={(e) => e.preventDefault()}>
-          <svg
-            className="navbar-search-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <input
-            className="navbar-search-input"
-            type="search"
-            placeholder="Search recipes"
-            aria-label="Search recipes"
-          />
-        </form>
+        <NavbarSearch />
 
         {/* While the session is restored, show neither, so nothing flickers */}
         {status === 'guest' && (
@@ -129,5 +108,77 @@ export default function Navbar() {
         )}
       </div>
     </header>
+  );
+}
+
+const SEARCH_DELAY_MS = 350;
+
+// Recipe search (C-21). On the recipe lists it filters while typing, after a short pause;
+// on other pages Enter opens the home page with the results. The text lives in the URL (?search=).
+function NavbarSearch() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const onList = LIST_PATHS.includes(location.pathname);
+  const urlSearch = onList ? (searchParams.get('search') ?? '') : '';
+  const [value, setValue] = useState(urlSearch);
+  const [seenUrlSearch, setSeenUrlSearch] = useState(urlSearch);
+  const [pushed, setPushed] = useState(null); // the text this field last put into the URL
+
+  // The URL changed from outside (Clear filters, back button, another page): show its text.
+  // Not when it only reflects what is being typed, so no typed letters get lost.
+  if (urlSearch !== seenUrlSearch) {
+    setSeenUrlSearch(urlSearch);
+    if (urlSearch !== pushed) setValue(urlSearch);
+    setPushed(null); // used up: a later change of the URL to the same text is from outside again
+  }
+
+  const apply = (text, replace) => {
+    setPushed(text);
+    setSearchParams((current) => withFilters(current, { search: text }), { replace });
+  };
+
+  // Search while typing, after a pause. replace: the typed letters don't fill the history.
+  useEffect(() => {
+    const text = value.trim();
+    if (!onList || text === urlSearch) return undefined;
+    const timer = setTimeout(() => apply(text, true), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  });
+
+  const submit = (event) => {
+    event.preventDefault();
+    const text = value.trim();
+    if (onList) apply(text, false);
+    else navigate(text ? `/?search=${encodeURIComponent(text)}` : '/');
+  };
+
+  return (
+    <form className="navbar-search" role="search" onSubmit={submit}>
+      <svg
+        className="navbar-search-icon"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input
+        className="navbar-search-input"
+        type="search"
+        placeholder="Search recipes"
+        aria-label="Search recipes"
+        maxLength={100}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+    </form>
   );
 }

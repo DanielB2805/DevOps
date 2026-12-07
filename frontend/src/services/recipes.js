@@ -4,24 +4,25 @@ import mockRecipes from '../mocks/mockRecipes.json';
 // Set VITE_USE_MOCKS=true in frontend/.env to work without the backend.
 const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
 
-// GET /recipes -> { items, total, page, limit } (docs/API.md)
-export async function getRecipes({ page = 1, limit = 12 } = {}) {
+// GET /recipes -> { items, total, page, limit } (docs/API.md).
+// `filters`: search, category, difficulty, maxTime, author, sort (C-20). Mocks ignore them.
+export async function getRecipes({ page = 1, limit = 12, ...filters } = {}) {
   if (USE_MOCKS) {
     const items = mockRecipes.slice((page - 1) * limit, page * limit);
     return { items, total: mockRecipes.length, page, limit };
   }
-  const response = await api.get('/recipes', { params: { page, limit } });
+  const response = await api.get('/recipes', { params: { page, limit, ...filters } });
   return response.data;
 }
 
 // All published recipes, loaded page by page (the API allows at most 50 per page).
 // Fine for now; with many recipes the "all recipes" page should paginate instead (C-22).
-export async function getAllRecipes() {
+export async function getAllRecipes(filters = {}) {
   const limit = 50;
-  const first = await getRecipes({ page: 1, limit });
+  const first = await getRecipes({ page: 1, limit, ...filters });
   const pageCount = Math.ceil(first.total / limit);
   const rest = await Promise.all(
-    Array.from({ length: pageCount - 1 }, (_, i) => getRecipes({ page: i + 2, limit })),
+    Array.from({ length: pageCount - 1 }, (_, i) => getRecipes({ page: i + 2, limit, ...filters })),
   );
   return [first, ...rest].flatMap((result) => result.items);
 }

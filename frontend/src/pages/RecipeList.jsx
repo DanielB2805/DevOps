@@ -1,55 +1,165 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
+import FilterMenu from '../components/FilterMenu';
 import { useAuth } from '../context/AuthContext';
 import { getAllRecipes, getRecipes } from '../services/recipes';
+import { getCategories } from '../services/categories';
 import { likeRecipe, unlikeRecipe } from '../services/likes';
+import { capitalize } from '../utils/recipeFormat';
+import {
+  COOK_TIMES,
+  DIFFICULTIES,
+  hasFilters,
+  readFilters,
+  toApiParams,
+  withFilters,
+} from '../utils/recipeFilters';
 import './RecipeList.css';
 
 const PAGE_SIZE = 12;
 const SKELETON_COUNT = 6;
-const CATEGORIES = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Dessert'];
-const POPULAR = ['Vegetarian', 'Under 30 min', 'Beginner-friendly'];
+// Chips on the left: only meals, one at a time. Diets are in the Dietary menu; dishes (e.g.
+// Noodles) get no chip, so meal and dish can't be combined there.
+const BROWSE_TYPES = ['meal'];
+
+const leafIcon = (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14" />
+    <path d="M5 19c2-4 5-7 9-9" />
+  </svg>
+);
+const clockIcon = (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+const slidersIcon = (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+    <circle cx="16" cy="7" r="2" />
+    <circle cx="8" cy="17" r="2" />
+  </svg>
+);
 
 // Home page (/): the newest recipes, open to everyone without a login (C-08).
 // With `showAll` (/recipes) it lists every published recipe instead.
+// Search and filters (C-21) come from the URL, so they survive a reload and can be shared.
 export default function RecipeList({ showAll = false }) {
-  const [result, setResult] = useState(null); // null while loading, then { recipes } or { error }
+  const [loaded, setLoaded] = useState(null); // { key, recipes, total } or { key, error }
   const [attempt, setAttempt] = useState(0);
-  const [category, setCategory] = useState('All');
+  const [categories, setCategories] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, status } = useAuth();
   const userId = user?.id;
   const navigate = useNavigate();
   const location = useLocation();
   const pendingLikes = useRef(new Set()); // recipe ids with a like request in flight
 
-  // isLiked only comes back when a token is sent, so wait for the session restore
-  // and load again when someone logs in or out
+  const filters = readFilters(searchParams);
+  const filtered = hasFilters(filters);
+  const apiKey = JSON.stringify(toApiParams(filters)); // changes only when the filters change
+  // Results of other filters are never shown: until the new ones arrive, the page is loading
+  const result = loaded?.key === apiKey ? loaded : null;
+
   useEffect(() => {
-    if (status === 'loading') return undefined;
-    let ignore = false; // drop responses that arrive after a newer request
-    const load = showAll
-      ? getAllRecipes()
-      : getRecipes({ page: 1, limit: PAGE_SIZE }).then(({ items }) => items);
-    load.then(
-      (recipes) => !ignore && setResult({ recipes }),
-      (error) => !ignore && setResult({ error }),
+    let ignore = false;
+    getCategories().then(
+      (items) => !ignore && setCategories(items),
+      () => {}, // without categories the chips are just missing; the list still works
     );
     return () => {
       ignore = true;
     };
-  }, [attempt, showAll, status, userId]);
+  }, []);
+
+  // isLiked only comes back when a token is sent, so wait for the session restore
+  // and load again when someone logs in or out, or the filters change
+  useEffect(() => {
+    if (status === 'loading') return undefined;
+    let ignore = false; // drop responses that arrive after a newer request
+    const params = JSON.parse(apiKey);
+    const load = showAll
+      ? getAllRecipes(params).then((recipes) => ({ recipes, total: recipes.length }))
+      : getRecipes({ page: 1, limit: PAGE_SIZE, ...params }).then(({ items, total }) => ({
+          recipes: items,
+          total,
+        }));
+    load.then(
+      (data) => !ignore && setLoaded({ key: apiKey, ...data }),
+      (error) => !ignore && setLoaded({ key: apiKey, error }),
+    );
+    return () => {
+      ignore = true;
+    };
+  }, [attempt, showAll, status, userId, apiKey]);
 
   const retry = () => {
-    setResult(null);
+    setLoaded(null);
     setAttempt((n) => n + 1);
   };
 
+  // Filter clicks are new history entries, so the back button undoes them
+  const changeFilters = (changes) => setSearchParams(withFilters(searchParams, changes));
+  const clearFilters = () =>
+    setSearchParams(
+      withFilters(searchParams, { search: '', category: '', difficulty: '', maxTime: '' }),
+    );
+
+  const typeOf = (slug) => categories.find((c) => c.slug === slug)?.type;
+  const isSelected = (slug) => filters.category.includes(slug);
+  // Only diets add up. Choosing a meal (or All) keeps just the diets, so it replaces the other
+  // meal and also drops categories without a chip (e.g. a dish from an old link): no filter
+  // stays active that can't be seen.
+  const dietsOnly = filters.category.filter((slug) => typeOf(slug) === 'diet');
+  const toggleCategory = (category) => {
+    const others =
+      category.type === 'diet'
+        ? filters.category.filter((slug) => slug !== category.slug)
+        : dietsOnly;
+    changeFilters({ category: isSelected(category.slug) ? others : [...others, category.slug] });
+  };
+  const browse = categories.filter((c) => BROWSE_TYPES.includes(c.type));
+  const diets = categories.filter((c) => c.type === 'diet');
+  const selectedDiets = diets.filter((c) => isSelected(c.slug));
+  const allActive = !filters.category.some((slug) => typeOf(slug) !== 'diet');
+
   const setLiked = (id, isLiked) =>
-    setResult((current) =>
+    setLoaded((current) =>
       current?.recipes
-        ? { recipes: current.recipes.map((r) => (r.id === id ? { ...r, isLiked } : r)) }
+        ? { ...current, recipes: current.recipes.map((r) => (r.id === id ? { ...r, isLiked } : r)) }
         : current,
     );
 
@@ -74,90 +184,148 @@ export default function RecipeList({ showAll = false }) {
     }
   }
 
+  let eyebrow = showAll ? 'Browse everything' : 'Loved right now';
+  let title = showAll ? 'All recipes' : 'Trending in home kitchens';
+  if (filtered) {
+    if (!result) eyebrow = 'Searching…';
+    else if (result.error) eyebrow = 'Search';
+    else eyebrow = `${result.total} ${result.total === 1 ? 'recipe' : 'recipes'} found`;
+    title = filters.search ? `Results for “${filters.search}”` : 'Filtered recipes';
+  }
+
+  const popular = [
+    categories.some((c) => c.slug === 'vegetarian') && {
+      label: 'Vegetarian',
+      active: isSelected('vegetarian'),
+      apply: () => toggleCategory(categories.find((c) => c.slug === 'vegetarian')),
+    },
+    {
+      label: 'Under 30 min',
+      active: filters.maxTime === '30',
+      apply: () => changeFilters({ maxTime: filters.maxTime === '30' ? '' : 30 }),
+    },
+    {
+      label: 'Beginner-friendly',
+      active: filters.difficulty === 'easy',
+      apply: () => changeFilters({ difficulty: filters.difficulty === 'easy' ? '' : 'easy' }),
+    },
+  ].filter(Boolean);
+
   return (
     <>
       <Navbar />
 
       <main className="recipe-list-page">
-        {/* Filterleiste */}
         <div className="recipe-list-filters">
           <div className="recipe-list-browse">
             <span className="recipe-list-browse-label">BROWSE</span>
             <div className="recipe-list-chips">
-              {CATEGORIES.map((name) => (
+              <button
+                type="button"
+                className={`recipe-list-chip ${allActive ? 'is-active' : ''}`}
+                aria-pressed={allActive}
+                onClick={() => changeFilters({ category: dietsOnly })}
+              >
+                All
+              </button>
+              {browse.map((category) => (
                 <button
-                  key={name}
+                  key={category.id}
                   type="button"
-                  className={`recipe-list-chip ${category === name ? 'is-active' : ''}`}
-                  onClick={() => setCategory(name)}
+                  className={`recipe-list-chip ${isSelected(category.slug) ? 'is-active' : ''}`}
+                  aria-pressed={isSelected(category.slug)}
+                  onClick={() => toggleCategory(category)}
                 >
-                  {name}
+                  {category.name}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="recipe-list-dropdowns">
-            <button type="button" className="recipe-list-chip">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14" />
-                <path d="M5 19c2-4 5-7 9-9" />
-              </svg>
-              Dietary
-            </button>
-            <button type="button" className="recipe-list-chip">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 2" />
-              </svg>
-              Cook time
-            </button>
-            <button type="button" className="recipe-list-chip">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-                <circle cx="16" cy="7" r="2" />
-                <circle cx="8" cy="17" r="2" />
-              </svg>
-              Difficulty
-            </button>
+            <FilterMenu
+              icon={leafIcon}
+              label={selectedDiets.length ? `Dietary · ${selectedDiets.length}` : 'Dietary'}
+              active={selectedDiets.length > 0}
+            >
+              {() =>
+                diets.map((diet) => (
+                  <button
+                    key={diet.id}
+                    type="button"
+                    className="recipe-list-menu-option"
+                    aria-pressed={isSelected(diet.slug)}
+                    onClick={() => toggleCategory(diet)}
+                  >
+                    {diet.name}
+                  </button>
+                ))
+              }
+            </FilterMenu>
+            <FilterMenu
+              icon={clockIcon}
+              label={filters.maxTime ? `≤ ${filters.maxTime} min` : 'Cook time'}
+              active={Boolean(filters.maxTime)}
+            >
+              {(close) =>
+                [['', 'Any time'], ...COOK_TIMES.map((m) => [String(m), `Up to ${m} min`])].map(
+                  ([value, text]) => (
+                    <button
+                      key={text}
+                      type="button"
+                      className="recipe-list-menu-option"
+                      aria-pressed={filters.maxTime === value}
+                      onClick={() => {
+                        changeFilters({ maxTime: value });
+                        close();
+                      }}
+                    >
+                      {text}
+                    </button>
+                  ),
+                )
+              }
+            </FilterMenu>
+            <FilterMenu
+              icon={slidersIcon}
+              label={filters.difficulty ? capitalize(filters.difficulty) : 'Difficulty'}
+              active={Boolean(filters.difficulty)}
+            >
+              {(close) =>
+                [['', 'Any difficulty'], ...DIFFICULTIES.map((d) => [d, capitalize(d)])].map(
+                  ([value, text]) => (
+                    <button
+                      key={text}
+                      type="button"
+                      className="recipe-list-menu-option"
+                      aria-pressed={filters.difficulty === value}
+                      onClick={() => {
+                        changeFilters({ difficulty: value });
+                        close();
+                      }}
+                    >
+                      {text}
+                    </button>
+                  ),
+                )
+              }
+            </FilterMenu>
           </div>
         </div>
 
         <p className="recipe-list-popular">
           <span className="recipe-list-popular-label">Popular:</span>
-          {POPULAR.map((tag, i) => (
-            <span key={tag}>
-              <a href="#" className="recipe-list-tag">
-                {tag}
-              </a>
-              {i < POPULAR.length - 1 && ' · '}
+          {popular.map((tag, i) => (
+            <span key={tag.label}>
+              <button
+                type="button"
+                className={`recipe-list-tag ${tag.active ? 'is-active' : ''}`}
+                aria-pressed={tag.active}
+                onClick={tag.apply}
+              >
+                {tag.label}
+              </button>
+              {i < popular.length - 1 && ' · '}
             </span>
           ))}
         </p>
@@ -165,22 +333,30 @@ export default function RecipeList({ showAll = false }) {
         <section className="recipe-list-section" aria-labelledby="recipe-list-title">
           <div className="recipe-list-section-head">
             <header className="recipe-list-heading">
-              <p className="recipe-list-eyebrow">
-                {showAll ? 'Browse everything' : 'Loved right now'}
+              <p className="recipe-list-eyebrow" aria-live="polite">
+                {eyebrow}
               </p>
               <h1 className="recipe-list-title" id="recipe-list-title">
-                {showAll ? 'All recipes' : 'Trending in home kitchens'}
+                {title}
               </h1>
             </header>
-            {showAll ? (
-              <Link to="/" className="recipe-list-see-all">
-                ← Back to trending
-              </Link>
-            ) : (
-              <Link to="/recipes" className="recipe-list-see-all">
-                See all recipes →
-              </Link>
-            )}
+            <div className="recipe-list-head-links">
+              {filtered && (
+                <button type="button" className="recipe-list-see-all" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              )}
+              {/* The filters go along, so "see all" shows all results of the same search */}
+              {showAll ? (
+                <Link to={`/${location.search}`} className="recipe-list-see-all">
+                  ← Back to trending
+                </Link>
+              ) : (
+                <Link to={`/recipes${location.search}`} className="recipe-list-see-all">
+                  See all recipes →
+                </Link>
+              )}
+            </div>
           </div>
 
           {!result && (
@@ -191,7 +367,21 @@ export default function RecipeList({ showAll = false }) {
             </div>
           )}
 
-          {result?.error && (
+          {/* e.g. an old link with a category that no longer exists */}
+          {result?.error?.response?.status === 400 && (
+            <div className="recipe-list-state" role="alert">
+              <h2>These filters don’t work</h2>
+              <p>
+                {result.error.response.data?.error?.details?.[0]?.message ??
+                  'Some filters in this link are not valid.'}
+              </p>
+              <button className="recipe-list-button" type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </div>
+          )}
+
+          {result?.error && result.error.response?.status !== 400 && (
             <div className="recipe-list-state" role="alert">
               <h2>Recipes could not be loaded</h2>
               <p>Please check your connection and try again.</p>
@@ -201,12 +391,21 @@ export default function RecipeList({ showAll = false }) {
             </div>
           )}
 
-          {result?.recipes?.length === 0 && (
-            <div className="recipe-list-state">
-              <h2>No recipes yet</h2>
-              <p>Be the first to share one.</p>
-            </div>
-          )}
+          {result?.recipes?.length === 0 &&
+            (filtered ? (
+              <div className="recipe-list-state">
+                <h2>No recipes found</h2>
+                <p>Try a different search or fewer filters.</p>
+                <button className="recipe-list-button" type="button" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              </div>
+            ) : (
+              <div className="recipe-list-state">
+                <h2>No recipes yet</h2>
+                <p>Be the first to share one.</p>
+              </div>
+            ))}
 
           {result?.recipes?.length > 0 && (
             <div className="recipe-list-grid">

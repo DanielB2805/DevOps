@@ -9,11 +9,33 @@ import * as ctrl from '../controllers/recipes.controller.js';
 
 const router = Router();
 
-// Pagination defaults and limits from docs/API.md
+// An empty query value (?difficulty=) counts as "not set", like a missing one
+const optionalParam = (schema) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+// Pagination defaults and limits, filters and sorting from docs/API.md (GET /recipes, C-20)
 const listSchema = z.object({
   query: z.object({
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(12),
+    search: optionalParam(z.string().trim().max(100)).transform((value) => value || undefined),
+    // "dinner,vegan" -> ['dinner', 'vegan'] (lower case, without empty entries and duplicates)
+    category: optionalParam(z.string().max(500))
+      .transform((value) => [
+        ...new Set(
+          (value ?? '')
+            .split(',')
+            .map((slug) => slug.trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      ])
+      .pipe(z.array(z.string().max(50)).max(10, 'At most 10 categories')),
+    difficulty: optionalParam(z.enum(['easy', 'medium', 'hard'])),
+    maxTime: optionalParam(z.coerce.number().int().min(0).max(10000)),
+    author: optionalParam(z.guid('Must be a user id')),
+    sort: optionalParam(z.enum(['newest', 'trending', 'popular'])).transform(
+      (value) => value ?? 'newest',
+    ),
   }),
 });
 

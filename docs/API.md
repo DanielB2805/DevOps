@@ -580,6 +580,13 @@ Response `200`:
 
 All filters can be combined. Example: `GET /recipes?search=udon&category=dinner&maxTime=30&sort=trending&page=2`.
 
+- An empty value (`?difficulty=`) counts as not set. `search` is trimmed; `%` and `_` are searched as normal characters.
+- `category`: at most 10 slugs, case-insensitive. An unknown slug returns `400` (`{ field: "category", message: "Unknown category: snacks" }`).
+- `maxTime`: compares the same total as `totalMinutes`. Recipes without prep and cook time are left out.
+- `author`: must be a user ID (otherwise `400`); an unknown ID returns an empty list.
+- `trending` and `popular`: recipes with the same number of likes are ordered like `newest`.
+- Invalid values (e.g. `?sort=best`, `?maxTime=abc`) return `400`.
+
 ### `GET /recipes/:id`
 
 👤 Response `200`: `RecipeDetail`.

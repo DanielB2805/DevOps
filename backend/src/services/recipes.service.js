@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '../config/prisma.js';
+import { Prisma } from '../generated/prisma/client.ts';
 import { AppError } from '../middleware/error.js';
 import { missingToPublish } from './recipeRules.js';
 import { recipeCardSelect, toRecipeCard, visibleTo } from './recipeCard.js';
@@ -32,18 +33,90 @@ function toSections(sections, ingredients) {
   return result;
 }
 
-export async function listRecipes({ page, limit }, userId) {
-  const [recipes, total] = await Promise.all([
-    prisma.recipe.findMany({
-      where: PUBLIC_WHERE,
-      select: recipeCardSelect(userId),
-      orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }], // id keeps pages stable on equal dates
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    prisma.recipe.count({ where: PUBLIC_WHERE }),
+// Unknown category slugs are a client mistake (e.g. an old link), so they are a validation error
+async function assertCategorySlugsExist(slugs) {
+  const found = await prisma.category.findMany({
+    where: { slug: { in: slugs } },
+    select: { slug: true },
+  });
+  const unknown = slugs.filter((slug) => !found.some((c) => c.slug === slug));
+  if (unknown.length > 0) {
+    throw new AppError('Validation failed', 400, [
+      { field: 'category', message: `Unknown category: ${unknown.join(', ')}` },
+    ]);
+  }
+}
+
+// % and _ are wildcards in ILIKE; a search for "50%" should find exactly that text
+const escapeLike = (text) => text.replace(/[\\%_]/g, '\\$&');
+
+// SQL conditions for the filters of GET /recipes (C-20). Every value is a query parameter.
+function listConditions({ search, category, difficulty, maxTime, author }) {
+  // Only published, public recipes show up in lists, also for logged-in users
+  const conditions = [Prisma.sql`r.published_at IS NOT NULL`, Prisma.sql`r.visibility = 'public'`];
+  if (search) conditions.push(Prisma.sql`r.title ILIKE ${`%${escapeLike(search)}%`}`);
+  if (difficulty) conditions.push(Prisma.sql`r.difficulty = ${difficulty}`);
+  if (author) conditions.push(Prisma.sql`r.author_id = ${author}::uuid`);
+  if (maxTime !== undefined) {
+    // Same total as totalMinutes in the response; recipes without any time are left out
+    conditions.push(Prisma.sql`(r.prep_minutes IS NOT NULL OR r.cook_minutes IS NOT NULL)
+      AND COALESCE(r.prep_minutes, 0) + COALESCE(r.cook_minutes, 0) <= ${maxTime}`);
+  }
+  if (category.length > 0) {
+    // The recipe must have all of them: count how many of the wanted slugs it has
+    conditions.push(Prisma.sql`(
+      SELECT count(*) FROM recipe_categories rc JOIN categories c ON c.id = rc.category_id
+      WHERE rc.recipe_id = r.id AND c.slug = ANY(${category})
+    ) = ${category.length}`);
+  }
+  return Prisma.join(conditions, ' AND ');
+}
+
+// newest: by publishedAt. popular: most likes. trending: most likes in the last 7 days.
+// Ties are ordered like newest, and the id keeps pages stable on equal values.
+function listOrder(sort) {
+  if (sort === 'newest') {
+    return {
+      join: Prisma.empty,
+      groupBy: Prisma.empty,
+      orderBy: Prisma.sql`r.published_at DESC, r.id ASC`,
+    };
+  }
+  const since =
+    sort === 'trending' ? Prisma.sql`AND l.created_at > now() - interval '7 days'` : Prisma.empty;
+  return {
+    join: Prisma.sql`LEFT JOIN likes l ON l.recipe_id = r.id ${since}`,
+    groupBy: Prisma.sql`GROUP BY r.id`,
+    orderBy: Prisma.sql`count(l.recipe_id) DESC, r.published_at DESC, r.id ASC`,
+  };
+}
+
+export async function listRecipes({ page, limit, sort, ...filters }, userId) {
+  if (filters.category.length > 0) await assertCategorySlugsExist(filters.category);
+
+  const where = listConditions(filters);
+  const order = listOrder(sort);
+  const [rows, [{ total }]] = await Promise.all([
+    prisma.$queryRaw`
+      SELECT r.id FROM recipes r ${order.join}
+      WHERE ${where} ${order.groupBy}
+      ORDER BY ${order.orderBy}
+      LIMIT ${limit} OFFSET ${(page - 1) * limit}`,
+    prisma.$queryRaw`SELECT count(*)::int AS total FROM recipes r WHERE ${where}`,
   ]);
-  return { items: recipes.map(toRecipeCard), total, page, limit };
+
+  // The cards themselves come from Prisma, in the same shape as everywhere else
+  const ids = rows.map((row) => row.id);
+  const recipes = await prisma.recipe.findMany({
+    where: { id: { in: ids } },
+    select: recipeCardSelect(userId),
+  });
+  const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  const items = ids
+    .map((id) => byId.get(id))
+    .filter(Boolean) // deleted between the two queries
+    .map(toRecipeCard);
+  return { items, total, page, limit };
 }
 
 export async function getRecipe(id, userId) {

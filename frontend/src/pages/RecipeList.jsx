@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
 import FilterMenu from '../components/FilterMenu';
 import { useAuth } from '../context/AuthContext';
-import { getAllRecipes, getRecipes } from '../services/recipes';
+import { getRecipes } from '../services/recipes';
 import { getCategories } from '../services/categories';
 import { likeRecipe, unlikeRecipe } from '../services/likes';
 import { capitalize } from '../utils/recipeFormat';
@@ -75,10 +75,13 @@ const slidersIcon = (
 );
 
 // Home page (/): the newest recipes, open to everyone without a login (C-08).
-// With `showAll` (/recipes) it lists every published recipe instead.
+// With `showAll` (/recipes) it lists every published recipe, PAGE_SIZE at a time: "Load more"
+// adds the next page under the grid (C-22).
 // Search and filters (C-21) come from the URL, so they survive a reload and can be shared.
 export default function RecipeList({ showAll = false }) {
-  const [loaded, setLoaded] = useState(null); // { key, recipes, total } or { key, error }
+  // { key, recipes, total, page } or { key, error }; page = the last page loaded so far
+  const [loaded, setLoaded] = useState(null);
+  const [more, setMore] = useState(null); // { key, error } while or after loading the next page
   const [attempt, setAttempt] = useState(0);
   const [categories, setCategories] = useState([]);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -110,15 +113,13 @@ export default function RecipeList({ showAll = false }) {
   useEffect(() => {
     if (status === 'loading') return undefined;
     let ignore = false; // drop responses that arrive after a newer request
-    const params = JSON.parse(apiKey);
-    const load = showAll
-      ? getAllRecipes(params).then((recipes) => ({ recipes, total: recipes.length }))
-      : getRecipes({ page: 1, limit: PAGE_SIZE, ...params }).then(({ items, total }) => ({
-          recipes: items,
-          total,
-        }));
-    load.then(
-      (data) => !ignore && setLoaded({ key: apiKey, ...data }),
+    // Always starts again at page 1, so new filters never mix with pages of the old ones
+    getRecipes({ page: 1, limit: PAGE_SIZE, ...JSON.parse(apiKey) }).then(
+      ({ items, total }) => {
+        if (ignore) return;
+        setLoaded({ key: apiKey, recipes: items, total, page: 1 });
+        setMore(null);
+      },
       (error) => !ignore && setLoaded({ key: apiKey, error }),
     );
     return () => {
@@ -130,6 +131,32 @@ export default function RecipeList({ showAll = false }) {
     setLoaded(null);
     setAttempt((n) => n + 1);
   };
+
+  const hasMore = showAll && result?.recipes && result.page * PAGE_SIZE < result.total;
+  const moreNow = more?.key === apiKey ? more : null;
+  const loadingMore = Boolean(moreNow && !moreNow.error);
+
+  // Next page under the grid (C-22). Dropped when the filters change in the meantime, or when
+  // the list was loaded again from page 1 (e.g. after logging in), so no page is skipped.
+  async function loadMore() {
+    if (!hasMore || loadingMore) return;
+    const key = apiKey;
+    const page = result.page + 1;
+    setMore({ key, error: null });
+    try {
+      const { items, total } = await getRecipes({ page, limit: PAGE_SIZE, ...JSON.parse(key) });
+      setLoaded((current) => {
+        if (current?.key !== key || current.page !== page - 1) return current;
+        // With sort by likes a recipe can move to the next page between two requests
+        const known = new Set(current.recipes.map((r) => r.id));
+        const recipes = [...current.recipes, ...items.filter((r) => !known.has(r.id))];
+        return { ...current, recipes, total, page };
+      });
+      setMore((current) => (current?.key === key ? null : current));
+    } catch (error) {
+      setMore((current) => (current?.key === key ? { key, error } : current));
+    }
+  }
 
   // Filter clicks are new history entries, so the back button undoes them
   const changeFilters = (changes) => setSearchParams(withFilters(searchParams, changes));
@@ -412,6 +439,31 @@ export default function RecipeList({ showAll = false }) {
               {result.recipes.map((recipe) => (
                 <RecipeCard key={recipe.id} recipe={recipe} onLike={handleLike} />
               ))}
+            </div>
+          )}
+
+          {showAll && result?.recipes?.length > 0 && (
+            <div className="recipe-list-more">
+              <p className="recipe-list-more-count" aria-live="polite">
+                Showing {result.recipes.length} of {result.total}{' '}
+                {result.total === 1 ? 'recipe' : 'recipes'}
+              </p>
+              {moreNow?.error && (
+                <p className="recipe-list-more-error" role="alert">
+                  More recipes could not be loaded. Please try again.
+                </p>
+              )}
+              {hasMore && (
+                <button
+                  className="recipe-list-more-button"
+                  type="button"
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                  aria-busy={loadingMore}
+                >
+                  {loadingMore ? 'Loading…' : moreNow?.error ? 'Try again' : 'Load more'}
+                </button>
+              )}
             </div>
           )}
         </section>

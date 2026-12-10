@@ -100,6 +100,29 @@ export default function Navbar() {
   );
 }
 
+// Profile picture of the logged-in user, or the person icon when there is none
+function NavbarAvatar({ url }) {
+  const [failed, setFailed] = useState(false);
+  if (url && !failed) {
+    return <img className="navbar-avatar-img" src={url} alt="" onError={() => setFailed(true)} />;
+  }
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+    </svg>
+  );
+}
+
 const SEARCH_DELAY_MS = 350;
 
 // Recipe search (C-21). On the recipe lists it filters while typing, after a short pause;

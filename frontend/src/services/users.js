@@ -45,3 +45,38 @@ export function getAllLikedRecipes() {
 export function getAllUserRecipes(id) {
   return getAllPages((params) => getUserRecipes(id, params));
 }
+
+// POST / DELETE /users/:id/follow -> 204. Following twice or unfollowing twice is no error.
+export async function followUser(id) {
+  await api.post(`/users/${encodeURIComponent(id)}/follow`);
+}
+
+export async function unfollowUser(id) {
+  await api.delete(`/users/${encodeURIComponent(id)}/follow`);
+}
+
+// PUT /users/me { firstName?, lastName?, bio? } -> CurrentUser
+export async function updateMe(fields) {
+  const response = await api.put('/users/me', fields);
+  return response.data;
+}
+
+// PUT /users/me/diet-preferences { categoryIds } -> { dietPreferences: Category[] }
+export async function setDietPreferences(categoryIds) {
+  const response = await api.put('/users/me/diet-preferences', { categoryIds });
+  return response.data.dietPreferences;
+}
+
+// POST /users/me/avatar | /users/me/cover (multipart, field "image")
+// -> { avatarUrl } or { coverUrl }. kind = 'avatar' | 'cover'
+export async function uploadProfileImage(kind, file) {
+  const body = new FormData();
+  body.append('image', file);
+  const response = await api.post(`/users/me/${kind}`, body);
+  return response.data;
+}
+
+// DELETE /users/me/avatar | /users/me/cover -> 204
+export async function deleteProfileImage(kind) {
+  await api.delete(`/users/me/${kind}`);
+}

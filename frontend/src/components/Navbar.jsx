@@ -9,7 +9,7 @@ const BRAND_NAME = 'Mahlzeit';
 export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { status, logout } = useAuth();
+  const { user, status, logout } = useAuth();
 
   const discoverActive = location.pathname === '/';
 
@@ -87,19 +87,8 @@ export default function Navbar() {
         {status === 'authenticated' && (
           <>
             <Link to="/profile" className="navbar-avatar" aria-label="Your profile">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-              </svg>
+              {/* key: a new upload gets a fresh image (and a fresh error state) */}
+              <NavbarAvatar key={user?.avatarUrl} url={user?.avatarUrl} />
             </Link>
             <button type="button" className="navbar-signout" onClick={logout}>
               Sign out

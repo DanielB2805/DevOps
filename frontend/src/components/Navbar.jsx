@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LIST_PATHS, withFilters } from '../utils/recipeFilters';
@@ -158,39 +158,109 @@ function NavbarSearch() {
     return () => clearTimeout(timer);
   });
 
+  // Phones (Navbar.css, max-width 600px): only a search button; it opens the field over the
+  // whole navbar. On wider screens the button and the close button are hidden, so `open` has
+  // no effect there.
+  const [open, setOpen] = useState(false);
+  const form = useRef(null);
+  const input = useRef(null);
+  const toggle = useRef(null);
+
+  const close = (returnFocus) => {
+    setOpen(false);
+    if (returnFocus) toggle.current.focus();
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    input.current.focus();
+    const onPointerDown = (event) => {
+      if (!form.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open]);
+
   const submit = (event) => {
     event.preventDefault();
     const text = value.trim();
     if (onList) apply(text, false);
     else navigate(text ? `/?search=${encodeURIComponent(text)}` : '/');
+    // On phones: close the field, so the keyboard goes away and the results can be seen
+    setOpen(false);
+    input.current.blur();
   };
 
   return (
-    <form className="navbar-search" role="search" onSubmit={submit}>
-      <svg
-        className="navbar-search-icon"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
+    <>
+      <button
+        ref={toggle}
+        type="button"
+        className={`navbar-search-toggle ${urlSearch ? 'is-active' : ''}`}
+        aria-label={urlSearch ? `Search recipes (current: ${urlSearch})` : 'Search recipes'}
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
       >
-        <circle cx="11" cy="11" r="7" />
-        <path d="M20 20l-3.5-3.5" />
-      </svg>
-      <input
-        className="navbar-search-input"
-        type="search"
-        placeholder="Search recipes"
-        aria-label="Search recipes"
-        maxLength={100}
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-      />
-    </form>
+        {searchIcon}
+      </button>
+      <form
+        ref={form}
+        className={`navbar-search ${open ? 'is-open' : ''}`}
+        role="search"
+        onSubmit={submit}
+      >
+        {searchIcon}
+        <input
+          ref={input}
+          className="navbar-search-input"
+          type="search"
+          placeholder="Search recipes"
+          aria-label="Search recipes"
+          maxLength={100}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && open) close(true);
+          }}
+        />
+        <button
+          type="button"
+          className="navbar-search-close"
+          aria-label="Close search"
+          onClick={() => close(true)}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </form>
+    </>
   );
 }
+
+const searchIcon = (
+  <svg
+    className="navbar-search-icon"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-3.5-3.5" />
+  </svg>
+);

@@ -526,4 +526,13 @@ a.recipe-detail-pill:focus-visible {
   .recipe-detail-ingredients {
     padding: 20px;
   }
+
+  /* Bigger tap area for ticking off ingredients, same spacing as before (6 + 2 × 6 = 18px) */
+  .recipe-detail-ingredient-section ul {
+    gap: 6px;
+  }
+
+  .recipe-detail-ingredient {
+    padding: 6px 0;
+  }
 }

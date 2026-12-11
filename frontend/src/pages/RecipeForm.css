@@ -737,4 +737,17 @@
     gap: 8px;
     padding: 12px;
   }
+
+  /* At least 16px: with smaller text, iOS Safari zooms in when a field is tapped (C-24) */
+  .recipe-form-page input:not([type='checkbox']):not([type='file']),
+  .recipe-form-page textarea,
+  .recipe-form-page select {
+    font-size: 16px;
+  }
+
+  /* Bigger tap area without moving anything */
+  .recipe-form-inline-select {
+    padding: 8px 0;
+    margin: -8px 0;
+  }
 }

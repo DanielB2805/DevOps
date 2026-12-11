@@ -1,17 +1,18 @@
 [
   {
     "id": "0b8e7d6c-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
-    "title": "Spicy Garlic Udon",
-    "description": "Chewy noodles in a quick chili-garlic sauce.",
+    "title": "Käsespätzle",
+    "description": "Swabian egg noodles layered with mountain cheese and crispy fried onions.",
     "coverUrl": "/uploads/recipes/9f8e7d.webp",
-    "prepMinutes": 10,
-    "cookMinutes": 15,
-    "totalMinutes": 25,
-    "servings": 2,
-    "difficulty": "easy",
+    "prepMinutes": 20,
+    "cookMinutes": 25,
+    "totalMinutes": 45,
+    "servings": 4,
+    "difficulty": "medium",
     "visibility": "public",
     "categories": [
       { "id": 3, "name": "Dinner", "slug": "dinner", "type": "meal" },
+      { "id": 5, "name": "Vegetarian", "slug": "vegetarian", "type": "diet" },
       { "id": 9, "name": "Noodles", "slug": "noodles", "type": "dish" }
     ],
     "author": {
@@ -24,7 +25,7 @@
     "isLiked": true,
     "publishedAt": "2026-10-15T18:00:00Z",
     "updatedAt": "2026-10-15T18:00:00Z",
-    "cookNote": "Add the chili oil at the very end so it stays bright.",
+    "cookNote": "The dough is right when it slowly tears off the spoon in thick strands.",
     "allowComments": true,
     "ingredientSections": [
       {
@@ -32,52 +33,47 @@
         "title": null,
         "position": 0,
         "ingredients": [
+          { "id": 1, "position": 0, "quantity": 400, "unit": "g", "name": "flour", "note": null },
+          { "id": 2, "position": 1, "quantity": 4, "unit": null, "name": "eggs", "note": null },
           {
-            "id": 1,
-            "position": 0,
-            "quantity": 400,
-            "unit": "g",
-            "name": "thick udon noodles",
+            "id": 3,
+            "position": 2,
+            "quantity": 150,
+            "unit": "ml",
+            "name": "sparkling water",
             "note": null
-          }
+          },
+          { "id": 4, "position": 3, "quantity": 1, "unit": "tsp", "name": "salt", "note": null }
         ]
       },
       {
         "id": 2,
-        "title": "For the sauce",
+        "title": "For the topping",
         "position": 1,
         "ingredients": [
           {
-            "id": 2,
+            "id": 5,
             "position": 0,
-            "quantity": 2,
-            "unit": "tbsp",
-            "name": "soy sauce",
-            "note": null
+            "quantity": 200,
+            "unit": "g",
+            "name": "mountain cheese",
+            "note": "grated"
           },
           {
-            "id": 3,
+            "id": 6,
             "position": 1,
             "quantity": 3,
             "unit": null,
-            "name": "garlic cloves",
-            "note": "finely sliced"
+            "name": "onions",
+            "note": "in thin rings"
           },
+          { "id": 7, "position": 2, "quantity": 2, "unit": "tbsp", "name": "butter", "note": null },
           {
-            "id": 4,
-            "position": 2,
-            "quantity": 1,
-            "unit": "tbsp",
-            "name": "chili oil",
-            "note": null
-          },
-          { "id": 5, "position": 3, "quantity": 1, "unit": "tsp", "name": "sugar", "note": null },
-          {
-            "id": 6,
-            "position": 4,
+            "id": 8,
+            "position": 3,
             "quantity": null,
             "unit": null,
-            "name": "spring onions",
+            "name": "chives",
             "note": "to serve"
           }
         ]
@@ -87,39 +83,42 @@
       {
         "id": 1,
         "position": 1,
-        "title": "Cook the noodles",
-        "description": "Boil the udon for 3 minutes, then drain and rinse briefly with cold water."
+        "title": "Make the dough",
+        "description": "Beat flour, eggs, sparkling water and salt with a wooden spoon until the dough forms bubbles."
       },
       {
         "id": 2,
         "position": 2,
-        "title": "Build the sauce",
-        "description": "Fry the garlic in a little oil until golden, then add soy sauce and sugar."
+        "title": "Cook the spätzle",
+        "description": "Press the dough through a spätzle maker into boiling salted water. Lift them out as soon as they float."
       },
       {
         "id": 3,
         "position": 3,
-        "title": "Toss and serve",
-        "description": "Toss the noodles in the sauce, drizzle with chili oil and top with spring onions."
+        "title": "Fry the onions",
+        "description": "Fry the onion rings in butter over medium heat until dark golden and crispy."
+      },
+      {
+        "id": 4,
+        "position": 4,
+        "title": "Layer and serve",
+        "description": "Layer spätzle and cheese in a warm dish, top with the onions and chives."
       }
     ],
     "createdAt": "2026-10-14T10:00:00Z"
   },
   {
     "id": "3a9c1e7f-2b4d-4f6a-8c0e-5d7b9a1c3e5f",
-    "title": "Spaghetti Carbonara",
-    "description": "The Roman classic with eggs, pecorino and crispy guanciale. No cream.",
+    "title": "Schnitzel mit Kartoffelsalat",
+    "description": "Thin pork schnitzel in a golden, wavy crust with Swabian potato salad. No mayonnaise.",
     "coverUrl": "/uploads/recipes/c4rb0n.webp",
-    "prepMinutes": 10,
-    "cookMinutes": 15,
-    "totalMinutes": 25,
-    "servings": 2,
+    "prepMinutes": 30,
+    "cookMinutes": 30,
+    "totalMinutes": 60,
+    "servings": 4,
     "difficulty": "medium",
     "visibility": "public",
-    "categories": [
-      { "id": 3, "name": "Dinner", "slug": "dinner", "type": "meal" },
-      { "id": 8, "name": "Pasta", "slug": "pasta", "type": "dish" }
-    ],
+    "categories": [{ "id": 3, "name": "Dinner", "slug": "dinner", "type": "meal" }],
     "author": {
       "id": "2d4e6f80-1a3c-4e5b-8d7f-9a0b1c2d3e4f",
       "firstName": "Jonas",
@@ -130,94 +129,121 @@
     "isLiked": false,
     "publishedAt": "2026-10-12T17:30:00Z",
     "updatedAt": "2026-10-13T08:15:00Z",
-    "cookNote": "Take the pan off the heat before adding the eggs, otherwise you get scrambled eggs.",
+    "cookNote": "Keep the pan moving while frying, so the crust puffs up and comes away from the meat.",
     "allowComments": true,
     "ingredientSections": [
       {
-        "id": null,
-        "title": null,
+        "id": 3,
+        "title": "For the potato salad",
         "position": 0,
         "ingredients": [
           {
-            "id": 7,
+            "id": 9,
             "position": 0,
-            "quantity": 200,
-            "unit": "g",
-            "name": "spaghetti",
+            "quantity": 1,
+            "unit": "kg",
+            "name": "waxy potatoes",
             "note": null
           },
           {
-            "id": 8,
-            "position": 1,
-            "quantity": 100,
-            "unit": "g",
-            "name": "guanciale",
-            "note": "cut into strips"
-          },
-          {
-            "id": 9,
-            "position": 2,
-            "quantity": 3,
-            "unit": null,
-            "name": "eggs",
-            "note": "yolks only for 2 of them"
-          },
-          {
             "id": 10,
-            "position": 3,
-            "quantity": 50,
-            "unit": "g",
-            "name": "pecorino romano",
-            "note": "finely grated"
+            "position": 1,
+            "quantity": 1,
+            "unit": null,
+            "name": "onion",
+            "note": "finely diced"
           },
           {
             "id": 11,
+            "position": 2,
+            "quantity": 250,
+            "unit": "ml",
+            "name": "hot beef stock",
+            "note": null
+          },
+          {
+            "id": 12,
+            "position": 3,
+            "quantity": 4,
+            "unit": "tbsp",
+            "name": "white wine vinegar",
+            "note": null
+          },
+          {
+            "id": 13,
+            "position": 4,
+            "quantity": 1,
+            "unit": "tsp",
+            "name": "mustard",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "For the schnitzel",
+        "position": 1,
+        "ingredients": [
+          {
+            "id": 14,
+            "position": 0,
+            "quantity": 4,
+            "unit": null,
+            "name": "pork escalopes",
+            "note": "pounded thin"
+          },
+          { "id": 15, "position": 1, "quantity": 2, "unit": null, "name": "eggs", "note": null },
+          { "id": 16, "position": 2, "quantity": 80, "unit": "g", "name": "flour", "note": null },
+          {
+            "id": 17,
+            "position": 3,
+            "quantity": 150,
+            "unit": "g",
+            "name": "breadcrumbs",
+            "note": null
+          },
+          {
+            "id": 18,
             "position": 4,
             "quantity": null,
             "unit": null,
-            "name": "black pepper",
-            "note": "freshly ground"
+            "name": "lemon wedges",
+            "note": "to serve"
           }
         ]
       }
     ],
     "steps": [
       {
-        "id": 4,
-        "position": 1,
-        "title": "Cook the pasta",
-        "description": "Boil the spaghetti in salted water until al dente. Keep a cup of the pasta water."
-      },
-      {
         "id": 5,
-        "position": 2,
-        "title": "Crisp the guanciale",
-        "description": "Fry the guanciale in a dry pan over medium heat until crispy."
+        "position": 1,
+        "title": "Make the potato salad",
+        "description": "Boil the potatoes in their skins, peel and slice them while warm. Pour over stock, vinegar, mustard and onion and let it soak for 30 minutes."
       },
       {
         "id": 6,
-        "position": 3,
-        "title": "Mix the egg cream",
-        "description": "Whisk eggs, yolks, pecorino and plenty of pepper in a bowl."
+        "position": 2,
+        "title": "Bread the schnitzel",
+        "description": "Season the escalopes, then coat them in flour, beaten egg and breadcrumbs. Don't press the crumbs on."
       },
       {
         "id": 7,
-        "position": 4,
-        "title": "Combine",
-        "description": "Off the heat, toss the pasta with the guanciale, then stir in the egg mix and a splash of pasta water until creamy."
+        "position": 3,
+        "title": "Fry",
+        "description": "Fry in plenty of hot oil for 2 minutes per side until golden, then drain on paper towels and serve with lemon."
       }
     ],
     "createdAt": "2026-10-12T16:00:00Z"
   },
   {
     "id": "5e2f8a1b-6c3d-4e9f-a0b7-c1d2e3f4a5b6",
-    "title": "Overnight Oats with Berries",
-    "description": "Prepare it in the evening, grab it in the morning.",
+    "title": "Arme Ritter",
+    "description": "German French toast from yesterday's bread, with cinnamon sugar and apple sauce.",
     "coverUrl": "/uploads/recipes/0475b3.webp",
     "prepMinutes": 5,
-    "cookMinutes": 0,
-    "totalMinutes": 5,
-    "servings": 1,
+    "cookMinutes": 10,
+    "totalMinutes": 15,
+    "servings": 2,
     "difficulty": "easy",
     "visibility": "public",
     "categories": [
@@ -243,53 +269,39 @@
         "position": 0,
         "ingredients": [
           {
-            "id": 12,
+            "id": 19,
             "position": 0,
-            "quantity": 50,
-            "unit": "g",
-            "name": "rolled oats",
+            "quantity": 4,
+            "unit": "slices",
+            "name": "stale white bread",
             "note": null
           },
-          {
-            "id": 13,
-            "position": 1,
-            "quantity": 150,
-            "unit": "ml",
-            "name": "milk",
-            "note": "or oat milk"
-          },
-          {
-            "id": 14,
-            "position": 2,
-            "quantity": 2,
-            "unit": "tbsp",
-            "name": "greek yogurt",
-            "note": null
-          },
-          {
-            "id": 15,
-            "position": 3,
-            "quantity": 1,
-            "unit": "tsp",
-            "name": "chia seeds",
-            "note": null
-          }
+          { "id": 20, "position": 1, "quantity": 200, "unit": "ml", "name": "milk", "note": null },
+          { "id": 21, "position": 2, "quantity": 2, "unit": null, "name": "eggs", "note": null },
+          { "id": 22, "position": 3, "quantity": 1, "unit": "tbsp", "name": "butter", "note": null }
         ]
       },
       {
-        "id": 3,
+        "id": 5,
         "title": "Topping",
         "position": 1,
         "ingredients": [
           {
-            "id": 16,
+            "id": 23,
             "position": 0,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "cinnamon sugar",
+            "note": null
+          },
+          {
+            "id": 24,
+            "position": 1,
             "quantity": 1,
             "unit": "handful",
-            "name": "mixed berries",
-            "note": "fresh or frozen"
-          },
-          { "id": 17, "position": 1, "quantity": 1, "unit": "tsp", "name": "honey", "note": null }
+            "name": "apple sauce",
+            "note": "or stewed plums"
+          }
         ]
       }
     ],
@@ -298,31 +310,31 @@
         "id": 8,
         "position": 1,
         "title": null,
-        "description": "Mix oats, milk, yogurt and chia seeds in a jar."
+        "description": "Whisk milk and eggs in a deep plate."
       },
       {
         "id": 9,
         "position": 2,
         "title": null,
-        "description": "Close the jar and leave it in the fridge overnight."
+        "description": "Soak each slice of bread briefly on both sides."
       },
       {
         "id": 10,
         "position": 3,
         "title": null,
-        "description": "In the morning, top with berries and honey."
+        "description": "Fry in butter until golden, sprinkle with cinnamon sugar and serve with apple sauce."
       }
     ],
     "createdAt": "2026-10-15T21:00:00Z"
   },
   {
     "id": "7b1d3f5a-9c2e-4a6b-8d0f-e1a2b3c4d5e6",
-    "title": "Roasted Tomato Soup",
-    "description": "Oven-roasted tomatoes and garlic, blended smooth. Fully vegan.",
+    "title": "Kartoffelsuppe",
+    "description": "Creamy potato soup with carrots, leek and marjoram. Fully vegan.",
     "coverUrl": "/uploads/recipes/t0m4t0.webp",
     "prepMinutes": 15,
-    "cookMinutes": 45,
-    "totalMinutes": 60,
+    "cookMinutes": 30,
+    "totalMinutes": 45,
     "servings": 4,
     "difficulty": "easy",
     "visibility": "public",
@@ -342,7 +354,7 @@
     "isLiked": false,
     "publishedAt": "2026-10-10T11:00:00Z",
     "updatedAt": "2026-10-10T11:00:00Z",
-    "cookNote": "A spoon of coconut milk on top makes it extra creamy.",
+    "cookNote": "Only blend half of the soup, so some pieces of potato stay.",
     "allowComments": true,
     "ingredientSections": [
       {
@@ -351,51 +363,59 @@
         "position": 0,
         "ingredients": [
           {
-            "id": 18,
+            "id": 25,
             "position": 0,
             "quantity": 1,
             "unit": "kg",
-            "name": "ripe tomatoes",
-            "note": "halved"
+            "name": "floury potatoes",
+            "note": "diced"
           },
           {
-            "id": 19,
+            "id": 26,
             "position": 1,
+            "quantity": 2,
+            "unit": null,
+            "name": "carrots",
+            "note": "diced"
+          },
+          {
+            "id": 27,
+            "position": 2,
             "quantity": 1,
             "unit": null,
-            "name": "onion",
-            "note": "quartered"
+            "name": "leek",
+            "note": "in rings"
           },
           {
-            "id": 20,
-            "position": 2,
-            "quantity": 4,
-            "unit": null,
-            "name": "garlic cloves",
-            "note": null
-          },
-          {
-            "id": 21,
+            "id": 28,
             "position": 3,
-            "quantity": 3,
+            "quantity": 2,
             "unit": "tbsp",
-            "name": "olive oil",
+            "name": "vegetable oil",
             "note": null
           },
           {
-            "id": 22,
+            "id": 29,
             "position": 4,
-            "quantity": 500,
-            "unit": "ml",
+            "quantity": 1.2,
+            "unit": "l",
             "name": "vegetable stock",
             "note": null
           },
           {
-            "id": 23,
+            "id": 30,
             "position": 5,
+            "quantity": 1,
+            "unit": "tsp",
+            "name": "dried marjoram",
+            "note": null
+          },
+          {
+            "id": 31,
+            "position": 6,
             "quantity": null,
             "unit": null,
-            "name": "fresh basil",
+            "name": "parsley",
             "note": "to serve"
           }
         ]
@@ -405,32 +425,32 @@
       {
         "id": 11,
         "position": 1,
-        "title": "Roast",
-        "description": "Spread tomatoes, onion and garlic on a tray, drizzle with olive oil and roast at 200 °C for 35 minutes."
+        "title": "Sweat the vegetables",
+        "description": "Cook leek and carrots in the oil for 5 minutes without letting them brown."
       },
       {
         "id": 12,
         "position": 2,
         "title": "Simmer",
-        "description": "Put everything in a pot with the stock and simmer for 10 minutes."
+        "description": "Add potatoes, stock and marjoram and simmer for 25 minutes until the potatoes are soft."
       },
       {
         "id": 13,
         "position": 3,
         "title": "Blend",
-        "description": "Blend until smooth, season with salt and pepper and serve with basil."
+        "description": "Blend half of the soup, stir it back in, season with salt and pepper and serve with parsley."
       }
     ],
     "createdAt": "2026-10-09T15:20:00Z"
   },
   {
     "id": "9d4f6b8c-1e3a-4c5d-b7e9-f0a1b2c3d4e5",
-    "title": "Grandma's Slow-Braised Beef Goulash with Paprika, Caraway and Homemade Bread Dumplings",
-    "description": "A long Sunday project: tender beef in a deep red paprika sauce, served with fluffy bread dumplings. Tastes even better on the second day.",
+    "title": "Omas Rinderrouladen mit Rotkohl und hausgemachten Kartoffelklößen nach altem Sonntagsrezept aus dem Sauerland",
+    "description": "A long Sunday project: beef rolls filled with mustard, bacon and pickles, braised in a dark gravy, with red cabbage and potato dumplings. Tastes even better on the second day.",
     "coverUrl": null,
-    "prepMinutes": 40,
-    "cookMinutes": 180,
-    "totalMinutes": 220,
+    "prepMinutes": 60,
+    "cookMinutes": 150,
+    "totalMinutes": 210,
     "servings": 6,
     "difficulty": "hard",
     "visibility": "public",
@@ -445,94 +465,142 @@
     "isLiked": false,
     "publishedAt": "2026-10-08T19:00:00Z",
     "updatedAt": "2026-10-11T09:30:00Z",
-    "cookNote": "Use the same amount of onions as meat, they make the sauce thick.",
+    "cookNote": "Brown the rolls really dark on all sides, that is where the colour of the gravy comes from.",
     "allowComments": false,
     "ingredientSections": [
       {
-        "id": 4,
-        "title": "For the goulash",
+        "id": 6,
+        "title": "For the rouladen",
         "position": 0,
         "ingredients": [
           {
-            "id": 24,
+            "id": 32,
             "position": 0,
             "quantity": 1.2,
             "unit": "kg",
-            "name": "beef shoulder",
-            "note": "in 4 cm cubes"
+            "name": "beef topside",
+            "note": "in 6 thin slices"
           },
           {
-            "id": 25,
+            "id": 33,
             "position": 1,
-            "quantity": 1.2,
-            "unit": "kg",
-            "name": "onions",
-            "note": "finely chopped"
-          },
-          {
-            "id": 26,
-            "position": 2,
             "quantity": 3,
             "unit": "tbsp",
-            "name": "sweet paprika powder",
+            "name": "hot mustard",
             "note": null
           },
           {
-            "id": 27,
-            "position": 3,
-            "quantity": 1,
-            "unit": "tsp",
-            "name": "caraway seeds",
-            "note": "crushed"
+            "id": 34,
+            "position": 2,
+            "quantity": 12,
+            "unit": "slices",
+            "name": "smoked bacon",
+            "note": null
           },
           {
-            "id": 28,
+            "id": 35,
+            "position": 3,
+            "quantity": 3,
+            "unit": null,
+            "name": "pickled gherkins",
+            "note": "in strips"
+          },
+          {
+            "id": 36,
             "position": 4,
             "quantity": 2,
-            "unit": "tbsp",
-            "name": "tomato paste",
+            "unit": null,
+            "name": "onions",
+            "note": "1 in strips, 1 diced"
+          },
+          {
+            "id": 37,
+            "position": 5,
+            "quantity": 500,
+            "unit": "ml",
+            "name": "beef stock",
             "note": null
           },
           {
-            "id": 29,
-            "position": 5,
-            "quantity": 750,
+            "id": 38,
+            "position": 6,
+            "quantity": 250,
             "unit": "ml",
-            "name": "beef stock",
+            "name": "dry red wine",
             "note": null
           }
         ]
       },
       {
-        "id": 5,
-        "title": "For the bread dumplings",
+        "id": 7,
+        "title": "For the potato dumplings",
         "position": 1,
         "ingredients": [
           {
-            "id": 30,
+            "id": 39,
             "position": 0,
-            "quantity": 300,
-            "unit": "g",
-            "name": "stale white bread",
-            "note": "diced"
+            "quantity": 1,
+            "unit": "kg",
+            "name": "floury potatoes",
+            "note": "boiled the day before"
           },
           {
-            "id": 31,
+            "id": 40,
             "position": 1,
-            "quantity": 250,
-            "unit": "ml",
-            "name": "warm milk",
+            "quantity": 100,
+            "unit": "g",
+            "name": "potato starch",
             "note": null
           },
-          { "id": 32, "position": 2, "quantity": 2, "unit": null, "name": "eggs", "note": null },
+          { "id": 41, "position": 2, "quantity": 1, "unit": null, "name": "egg", "note": null },
           {
-            "id": 33,
+            "id": 42,
             "position": 3,
             "quantity": null,
             "unit": null,
-            "name": "parsley",
-            "note": "chopped"
+            "name": "nutmeg",
+            "note": "freshly grated"
           }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "For the red cabbage",
+        "position": 2,
+        "ingredients": [
+          {
+            "id": 43,
+            "position": 0,
+            "quantity": 1,
+            "unit": null,
+            "name": "red cabbage",
+            "note": "finely shredded"
+          },
+          {
+            "id": 44,
+            "position": 1,
+            "quantity": 2,
+            "unit": null,
+            "name": "tart apples",
+            "note": "diced"
+          },
+          {
+            "id": 45,
+            "position": 2,
+            "quantity": 3,
+            "unit": "tbsp",
+            "name": "red wine vinegar",
+            "note": null
+          },
+          {
+            "id": 46,
+            "position": 3,
+            "quantity": 2,
+            "unit": null,
+            "name": "bay leaves",
+            "note": null
+          },
+          { "id": 47, "position": 4, "quantity": 4, "unit": null, "name": "cloves", "note": null }
         ]
       }
     ],
@@ -540,39 +608,39 @@
       {
         "id": 14,
         "position": 1,
-        "title": "Brown the onions",
-        "description": "Cook the onions slowly in oil for about 20 minutes until golden brown."
+        "title": "Fill and roll",
+        "description": "Spread the beef slices with mustard, lay bacon, gherkin and onion strips on top, roll them up tightly and close with toothpicks."
       },
       {
         "id": 15,
         "position": 2,
-        "title": "Add the spices",
-        "description": "Stir in paprika, caraway and tomato paste for one minute. Don't let the paprika burn."
+        "title": "Brown and braise",
+        "description": "Brown the rolls on all sides, add the diced onion, deglaze with red wine and stock, cover and braise on low heat for 2 hours."
       },
       {
         "id": 16,
         "position": 3,
-        "title": "Braise",
-        "description": "Add the beef and stock, cover and braise on low heat for about 3 hours until the meat is very tender."
+        "title": "Cook the red cabbage",
+        "description": "Simmer cabbage, apples, vinegar, bay leaves and cloves with a splash of water for 1 hour."
       },
       {
         "id": 17,
         "position": 4,
         "title": "Make the dumplings",
-        "description": "Soak the bread in the milk, mix in eggs and parsley, form dumplings and simmer them in salted water for 20 minutes."
+        "description": "Press the potatoes, knead with starch, egg, salt and nutmeg, form dumplings and let them steep in barely simmering salted water for 20 minutes."
       }
     ],
     "createdAt": "2026-10-07T13:00:00Z"
   },
   {
     "id": "c2e4a6b8-3d5f-4a7b-9c1e-a2b3c4d5e6f7",
-    "title": "Greek Salad",
-    "description": "Crunchy vegetables, olives and a whole block of feta.",
+    "title": "Gurkensalat",
+    "description": "Thinly sliced cucumber in a creamy dill dressing. The classic side for every summer barbecue.",
     "coverUrl": "/uploads/recipes/gr33k5.webp",
     "prepMinutes": 15,
     "cookMinutes": 0,
     "totalMinutes": 15,
-    "servings": 2,
+    "servings": 4,
     "difficulty": "easy",
     "visibility": "public",
     "categories": [
@@ -600,83 +668,53 @@
         "position": 0,
         "ingredients": [
           {
-            "id": 34,
+            "id": 48,
             "position": 0,
-            "quantity": 3,
+            "quantity": 2,
             "unit": null,
-            "name": "tomatoes",
-            "note": "in wedges"
+            "name": "cucumbers",
+            "note": "very thinly sliced"
           },
           {
-            "id": 35,
+            "id": 49,
             "position": 1,
             "quantity": 1,
             "unit": null,
-            "name": "cucumber",
-            "note": "in thick slices"
+            "name": "small onion",
+            "note": "finely diced"
           },
-          {
-            "id": 36,
-            "position": 2,
-            "quantity": 1,
-            "unit": null,
-            "name": "red onion",
-            "note": "in thin rings"
-          },
-          {
-            "id": 37,
-            "position": 3,
-            "quantity": 1,
-            "unit": null,
-            "name": "green bell pepper",
-            "note": null
-          },
-          {
-            "id": 38,
-            "position": 4,
-            "quantity": 80,
-            "unit": "g",
-            "name": "kalamata olives",
-            "note": null
-          },
-          {
-            "id": 39,
-            "position": 5,
-            "quantity": 200,
-            "unit": "g",
-            "name": "feta",
-            "note": "as one block"
-          }
+          { "id": 50, "position": 2, "quantity": 1, "unit": "tsp", "name": "salt", "note": null }
         ]
       },
       {
-        "id": 6,
+        "id": 9,
         "title": "For the dressing",
         "position": 1,
         "ingredients": [
           {
-            "id": 40,
+            "id": 51,
             "position": 0,
-            "quantity": 4,
-            "unit": "tbsp",
-            "name": "olive oil",
+            "quantity": 150,
+            "unit": "g",
+            "name": "sour cream",
             "note": null
           },
           {
-            "id": 41,
+            "id": 52,
             "position": 1,
             "quantity": 1,
             "unit": "tbsp",
-            "name": "red wine vinegar",
+            "name": "white wine vinegar",
             "note": null
           },
+          { "id": 53, "position": 2, "quantity": 1, "unit": "tsp", "name": "sugar", "note": null },
           {
-            "id": 42,
-            "position": 2,
+            "id": 54,
+            "position": 3,
             "quantity": 1,
-            "unit": "tsp",
-            "name": "dried oregano",
-            "note": null
+            "unit": "bunch",
+            "name": "dill",
+            "note": "chopped"
           }
         ]
       }
@@ -685,27 +723,27 @@
       {
         "id": 18,
         "position": 1,
-        "title": "Cut the vegetables",
-        "description": "Cut all vegetables into big pieces and put them in a bowl with the olives."
+        "title": "Salt the cucumber",
+        "description": "Mix the cucumber slices with the salt and leave them for 10 minutes, then squeeze out the water."
       },
       {
         "id": 19,
         "position": 2,
         "title": "Dress and serve",
-        "description": "Whisk the dressing, pour it over the salad and put the feta block on top."
+        "description": "Stir the dressing, mix it with cucumber and onion and serve cold."
       }
     ],
     "createdAt": "2026-10-14T11:30:00Z"
   },
   {
     "id": "e6a8c0d2-5f7b-4d9e-a1c3-b4c5d6e7f8a9",
-    "title": "Chocolate Lava Cake",
-    "description": "Small chocolate cakes with a liquid center. Timing is everything.",
+    "title": "Schwarzwälder Kirschtorte",
+    "description": "Chocolate sponge, kirsch-soaked cherries and lots of whipped cream. A cake for special days.",
     "coverUrl": "/uploads/recipes/l4v4ck.webp",
-    "prepMinutes": 20,
-    "cookMinutes": 12,
-    "totalMinutes": 32,
-    "servings": 4,
+    "prepMinutes": 60,
+    "cookMinutes": 30,
+    "totalMinutes": 90,
+    "servings": 12,
     "difficulty": "hard",
     "visibility": "public",
     "categories": [
@@ -722,41 +760,64 @@
     "isLiked": true,
     "publishedAt": "2026-10-17T15:00:00Z",
     "updatedAt": "2026-10-17T15:00:00Z",
-    "cookNote": "Test one cake first: every oven is different, and 1 minute too long makes the center firm.",
+    "cookNote": "Bake the sponge the day before: cold, it is much easier to cut into three layers.",
     "allowComments": true,
     "ingredientSections": [
       {
-        "id": null,
-        "title": null,
+        "id": 10,
+        "title": "For the sponge",
         "position": 0,
         "ingredients": [
+          { "id": 55, "position": 0, "quantity": 6, "unit": null, "name": "eggs", "note": null },
+          { "id": 56, "position": 1, "quantity": 180, "unit": "g", "name": "sugar", "note": null },
+          { "id": 57, "position": 2, "quantity": 120, "unit": "g", "name": "flour", "note": null },
           {
-            "id": 43,
-            "position": 0,
-            "quantity": 120,
-            "unit": "g",
-            "name": "dark chocolate",
-            "note": "70 %"
-          },
-          {
-            "id": 44,
-            "position": 1,
-            "quantity": 100,
-            "unit": "g",
-            "name": "butter",
-            "note": "plus extra for the molds"
-          },
-          { "id": 45, "position": 2, "quantity": 2, "unit": null, "name": "eggs", "note": null },
-          {
-            "id": 46,
+            "id": 58,
             "position": 3,
-            "quantity": 2,
-            "unit": null,
-            "name": "egg yolks",
+            "quantity": 40,
+            "unit": "g",
+            "name": "cocoa powder",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "For the filling",
+        "position": 1,
+        "ingredients": [
+          {
+            "id": 59,
+            "position": 0,
+            "quantity": 1,
+            "unit": "jar",
+            "name": "sour cherries",
+            "note": "drained, keep the juice"
+          },
+          {
+            "id": 60,
+            "position": 1,
+            "quantity": 4,
+            "unit": "tbsp",
+            "name": "kirsch",
             "note": null
           },
-          { "id": 47, "position": 4, "quantity": 60, "unit": "g", "name": "sugar", "note": null },
-          { "id": 48, "position": 5, "quantity": 2, "unit": "tbsp", "name": "flour", "note": null }
+          {
+            "id": 61,
+            "position": 2,
+            "quantity": 800,
+            "unit": "ml",
+            "name": "whipping cream",
+            "note": "cold"
+          },
+          {
+            "id": 62,
+            "position": 3,
+            "quantity": 100,
+            "unit": "g",
+            "name": "dark chocolate",
+            "note": "grated, to decorate"
+          }
         ]
       }
     ],
@@ -764,27 +825,27 @@
       {
         "id": 20,
         "position": 1,
-        "title": "Melt",
-        "description": "Melt chocolate and butter together over a water bath."
+        "title": "Bake the sponge",
+        "description": "Beat eggs and sugar for 10 minutes until very fluffy, fold in flour and cocoa and bake at 180 °C for 30 minutes."
       },
       {
         "id": 21,
         "position": 2,
-        "title": "Whisk",
-        "description": "Beat eggs, yolks and sugar until pale, then fold in the chocolate and flour."
+        "title": "Fill",
+        "description": "Cut the sponge into three layers, soak them with kirsch and spread cherries and whipped cream between them."
       },
       {
         "id": 22,
         "position": 3,
-        "title": "Bake",
-        "description": "Fill buttered molds and bake at 220 °C for 10–12 minutes. Turn out and serve right away."
+        "title": "Decorate",
+        "description": "Cover the cake with cream, sprinkle with grated chocolate and put a few cherries on top. Chill for 2 hours."
       }
     ],
     "createdAt": "2026-10-17T13:40:00Z"
   },
   {
     "id": "a0b2c4d6-7e9f-4b1c-8d3e-f5a6b7c8d9e0",
-    "title": "Vegan Pad Thai",
+    "title": "Vegane Maultaschen",
     "description": null,
     "coverUrl": null,
     "prepMinutes": null,
@@ -795,7 +856,7 @@
     "visibility": "public",
     "categories": [
       { "id": 6, "name": "Vegan", "slug": "vegan", "type": "diet" },
-      { "id": 9, "name": "Noodles", "slug": "noodles", "type": "dish" }
+      { "id": 8, "name": "Pasta", "slug": "pasta", "type": "dish" }
     ],
     "author": {
       "id": "8c7b6a59-4d3e-4f2a-b1c0-d9e8f7a6b5c4",
@@ -816,19 +877,19 @@
         "position": 0,
         "ingredients": [
           {
-            "id": 49,
+            "id": 63,
             "position": 0,
-            "quantity": 200,
+            "quantity": 300,
             "unit": "g",
-            "name": "rice noodles",
-            "note": null
+            "name": "pasta dough",
+            "note": "without egg"
           },
           {
-            "id": 50,
+            "id": 64,
             "position": 1,
             "quantity": 200,
             "unit": "g",
-            "name": "firm tofu",
+            "name": "spinach",
             "note": null
           }
         ]

@@ -336,6 +336,13 @@ button.recipe-list-see-all {
   .recipe-list-see-all {
     padding-bottom: 0;
   }
+
+  /* Small text links: a bigger tap area without moving anything (C-24) */
+  .recipe-list-tag,
+  .recipe-list-see-all {
+    padding: 8px 2px;
+    margin: -8px -2px;
+  }
 }
 
 /* ---------- Load more (C-22) ---------- */

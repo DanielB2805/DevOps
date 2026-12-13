@@ -1,9 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './Create.css';
 import hero from '../assets/Create Images/chickenpizza.jpg';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { getErrorMessage } from '../services/api';
+import { getCategories } from '../services/categories';
 
-const INTERESSEN = ['Vegetarian', 'Quick meals', 'Baking', 'Gluten-free', 'High-protein'];
+const NAME_MAX = 100;
+const PASSWORD_MIN = 8;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Backend field names (POST /auth/register) -> our input ids, for errors under the right field
+const FIELD_IDS = {
+  firstName: 'vorname',
+  lastName: 'nachname',
+  email: 'email',
+  password: 'passwort',
+  dietPreferenceIds: 'diets',
+};
 
 function staerke(pw) {
   if (!pw) return 0;
@@ -17,7 +31,7 @@ function staerke(pw) {
 const STAERKE_TEXT = ['', 'Weak', 'Good', 'Strong'];
 
 /* Passwortfeld mit Schloss links und Augensymbol rechts */
-function PasswortFeld({ id, label, placeholder, value, onChange, hinweis, children }) {
+function PasswortFeld({ id, label, placeholder, value, onChange, hinweis, fehler, children }) {
   const [zeigen, setZeigen] = useState(false);
 
   return (
@@ -52,6 +66,8 @@ function PasswortFeld({ id, label, placeholder, value, onChange, hinweis, childr
           placeholder={placeholder}
           value={value}
           onChange={onChange}
+          autoComplete="new-password"
+          aria-invalid={Boolean(fehler)}
         />
 
         <button
@@ -78,8 +94,14 @@ function PasswortFeld({ id, label, placeholder, value, onChange, hinweis, childr
       </div>
 
       {children}
+      <FeldFehler text={fehler} />
     </div>
   );
+}
+
+// Error text under a field (client-side check or the backend's validation message)
+function FeldFehler({ text }) {
+  return text ? <p className="create-error">{text}</p> : null;
 }
 
 export default function Create() {
@@ -88,31 +110,102 @@ export default function Create() {
   const [email, setEmail] = useState('');
   const [passwort, setPasswort] = useState('');
   const [bestaetigung, setBestaetigung] = useState('');
-  const [auswahl, setAuswahl] = useState([]);
+  const [auswahl, setAuswahl] = useState([]); // ids of the chosen diet categories
   const [dunkel, setDunkel] = useState(false);
+  const [diaeten, setDiaeten] = useState(null); // diet categories from the database
+  const [fehler, setFehler] = useState({}); // input id -> message
+  const [formFehler, setFormFehler] = useState('');
+  const [sendet, setSendet] = useState(false);
   // Page the guest wanted to open (B-09). Passed on to the login, which returns there.
   const from = useLocation().state?.from;
+  const navigate = useNavigate();
+  const { register } = useAuth();
 
   const level = staerke(passwort);
   const stimmtNicht = bestaetigung !== '' && passwort !== bestaetigung;
 
-  function toggleInteresse(name) {
-    setAuswahl((alt) => (alt.includes(name) ? alt.filter((n) => n !== name) : [...alt, name]));
+  // The chips are the diet categories from the database (sent as dietPreferenceIds)
+  useEffect(() => {
+    let ignore = false;
+    getCategories().then(
+      (items) => !ignore && setDiaeten(items.filter((c) => c.type === 'diet')),
+      () => !ignore && setDiaeten([]), // without categories the chips are just missing
+    );
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  function toggleInteresse(id) {
+    setAuswahl((alt) => (alt.includes(id) ? alt.filter((n) => n !== id) : [...alt, id]));
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    if (passwort !== bestaetigung) return;
-    // later: the fetch() call to the backend goes here
-    console.log({ vorname, nachname, email, passwort, auswahl });
+  // Same rules as the backend (POST /auth/register), so most mistakes show up without a request
+  function pruefen() {
+    const next = {};
+    if (!vorname.trim()) next.vorname = 'Please enter your first name.';
+    else if (vorname.trim().length > NAME_MAX) next.vorname = `At most ${NAME_MAX} characters.`;
+    if (!nachname.trim()) next.nachname = 'Please enter your last name.';
+    else if (nachname.trim().length > NAME_MAX) next.nachname = `At most ${NAME_MAX} characters.`;
+    if (!email.trim()) next.email = 'Please enter your email address.';
+    else if (!EMAIL_PATTERN.test(email.trim())) next.email = 'Please enter a valid email address.';
+    if (passwort.length < PASSWORD_MIN) {
+      next.passwort = `Use at least ${PASSWORD_MIN} characters.`;
+    }
+    if (!bestaetigung) next.bestaetigung = 'Please repeat your password.';
+    else if (passwort !== bestaetigung) next.bestaetigung = 'Passwords don’t match.';
+    return next;
   }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setFormFehler('');
+    const clientFehler = pruefen();
+    setFehler(clientFehler);
+    if (Object.keys(clientFehler).length > 0) return;
+
+    setSendet(true);
+    try {
+      await register({
+        firstName: vorname.trim(),
+        lastName: nachname.trim(),
+        email: email.trim(),
+        password: passwort,
+        dietPreferenceIds: auswahl,
+      });
+      // Logged in directly: back to the page the guest wanted to open, otherwise home
+      const ziel = from ? { pathname: from.pathname, search: from.search, hash: from.hash } : '/';
+      navigate(ziel, { replace: true });
+    } catch (error) {
+      const status = error.response?.status;
+      const details = error.response?.data?.error?.details ?? [];
+      if (status === 409) {
+        setFehler({ email: 'This email is already registered.' });
+      } else if (status === 400 && details.some((d) => FIELD_IDS[d.field])) {
+        setFehler(
+          Object.fromEntries(
+            details.filter((d) => FIELD_IDS[d.field]).map((d) => [FIELD_IDS[d.field], d.message]),
+          ),
+        );
+      } else {
+        setFormFehler(getErrorMessage(error)); // e.g. 429 "Too many attempts"
+      }
+      setSendet(false);
+    }
+  }
+
+  // Typing in a field removes its error
+  const aendern = (setter, id) => (e) => {
+    setter(e.target.value);
+    if (fehler[id]) setFehler((alt) => ({ ...alt, [id]: undefined }));
+  };
 
   return (
     <div className={`create-page ${dunkel ? 'create-dark' : ''}`}>
       {/* Linke Seite: Formular */}
       <div className="create-panel">
         <header className="create-header">
-          <div className="create-brand">
+          <Link to="/" className="create-brand">
             <span className="create-logo">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
                 <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" />
@@ -120,7 +213,7 @@ export default function Create() {
               </svg>
             </span>
             <span className="create-brand-name">Mahlzeit</span>
-          </div>
+          </Link>
 
           <button
             type="button"
@@ -152,7 +245,7 @@ export default function Create() {
         </header>
 
         <main className="create-main">
-          <form className="create-form" onSubmit={handleSubmit}>
+          <form className="create-form" onSubmit={handleSubmit} noValidate>
             <p className="create-eyebrow">PULL UP A CHAIR</p>
             <h1 className="create-title">Cook, share, belong.</h1>
             <p className="create-subtitle">
@@ -173,8 +266,12 @@ export default function Create() {
                   type="text"
                   placeholder="Nora"
                   value={vorname}
-                  onChange={(e) => setVorname(e.target.value)}
+                  onChange={aendern(setVorname, 'vorname')}
+                  autoComplete="given-name"
+                  maxLength={NAME_MAX}
+                  aria-invalid={Boolean(fehler.vorname)}
                 />
+                <FeldFehler text={fehler.vorname} />
               </div>
               <div className="create-field">
                 <div className="create-label-row">
@@ -189,8 +286,12 @@ export default function Create() {
                   type="text"
                   placeholder="Kline"
                   value={nachname}
-                  onChange={(e) => setNachname(e.target.value)}
+                  onChange={aendern(setNachname, 'nachname')}
+                  autoComplete="family-name"
+                  maxLength={NAME_MAX}
+                  aria-invalid={Boolean(fehler.nachname)}
                 />
+                <FeldFehler text={fehler.nachname} />
               </div>
             </div>
 
@@ -221,9 +322,25 @@ export default function Create() {
                   type="email"
                   placeholder="you@example.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={aendern(setEmail, 'email')}
+                  autoComplete="email"
+                  aria-invalid={Boolean(fehler.email)}
                 />
               </div>
+              {fehler.email && (
+                <p className="create-error">
+                  {fehler.email}
+                  {/* 409: the email exists, so offer the login instead */}
+                  {fehler.email.includes('already registered') && (
+                    <>
+                      {' '}
+                      <Link className="create-link" to="/login" state={from ? { from } : undefined}>
+                        Sign in instead
+                      </Link>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
             <PasswortFeld
@@ -231,7 +348,8 @@ export default function Create() {
               label="Create password"
               placeholder="Enter your password"
               value={passwort}
-              onChange={(e) => setPasswort(e.target.value)}
+              onChange={aendern(setPasswort, 'passwort')}
+              fehler={fehler.passwort}
             >
               <div className="create-strength">
                 <div className="create-strength-bars">
@@ -251,30 +369,42 @@ export default function Create() {
               label="Confirm password"
               placeholder="Repeat your password"
               value={bestaetigung}
-              onChange={(e) => setBestaetigung(e.target.value)}
-              hinweis={stimmtNicht ? 'Passwords don’t match' : ''}
+              onChange={aendern(setBestaetigung, 'bestaetigung')}
+              hinweis={stimmtNicht && !fehler.bestaetigung ? 'Passwords don’t match' : ''}
+              fehler={fehler.bestaetigung}
             />
 
-            <div className="create-field">
-              <p className="create-label create-label-plain">
-                What do you like to cook? <span className="create-optional">Optional</span>
-              </p>
-              <div className="create-chips">
-                {INTERESSEN.map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    className={`create-chip ${auswahl.includes(name) ? 'is-active' : ''}`}
-                    onClick={() => toggleInteresse(name)}
-                  >
-                    {name}
-                  </button>
-                ))}
+            {/* Only shown when the database has diet categories */}
+            {diaeten?.length > 0 && (
+              <div className="create-field">
+                <p className="create-label create-label-plain">
+                  What do you like to cook? <span className="create-optional">Optional</span>
+                </p>
+                <div className="create-chips">
+                  {diaeten.map((diaet) => (
+                    <button
+                      key={diaet.id}
+                      type="button"
+                      className={`create-chip ${auswahl.includes(diaet.id) ? 'is-active' : ''}`}
+                      onClick={() => toggleInteresse(diaet.id)}
+                      aria-pressed={auswahl.includes(diaet.id)}
+                    >
+                      {diaet.name}
+                    </button>
+                  ))}
+                </div>
+                <FeldFehler text={fehler.diets} />
               </div>
-            </div>
+            )}
 
-            <button className="create-button" type="submit">
-              Create my account
+            {formFehler && (
+              <p className="create-error create-error-form" role="alert">
+                {formFehler}
+              </p>
+            )}
+
+            <button className="create-button" type="submit" disabled={sendet}>
+              {sendet ? 'Creating your account…' : 'Create my account'}
             </button>
 
             <p className="create-signin">

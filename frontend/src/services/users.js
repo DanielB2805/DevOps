@@ -42,6 +42,20 @@ export function getAllLikedRecipes() {
   return getAllPages(getLikedRecipes);
 }
 
+// GET /users/:id/followers | /users/:id/following -> paginated UserSummary list
+// ({ id, firstName, lastName, avatarUrl, isFollowing? }). direction = 'followers' | 'following'
+export function getAllFollows(id, direction) {
+  return getAllPages(async (params) => {
+    const response = await api.get(`/users/${encodeURIComponent(id)}/${direction}`, { params });
+    return response.data;
+  });
+}
+
+// Your own drafts (status=draft works only for your own id, others get 403)
+export function getAllUserDrafts(id) {
+  return getAllPages((params) => getUserRecipes(id, { ...params, status: 'draft' }));
+}
+
 export function getAllUserRecipes(id) {
   return getAllPages((params) => getUserRecipes(id, params));
 }

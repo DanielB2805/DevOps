@@ -49,7 +49,7 @@ export default function Login() {
       {/* Rechte Seite */}
       <div className="login-panel">
         <header className="login-header">
-          <div className="login-brand">
+          <Link to="/" className="login-brand">
             <span className="login-logo">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
                 <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" />
@@ -57,7 +57,7 @@ export default function Login() {
               </svg>
             </span>
             <span className="login-brand-name">Mahlzeit</span>
-          </div>
+          </Link>
 
           <button
             type="button"

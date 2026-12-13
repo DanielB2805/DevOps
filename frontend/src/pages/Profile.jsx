@@ -11,6 +11,7 @@ import { getErrorMessage } from '../services/api';
 import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
 import ConfirmDialog from '../components/ConfirmDialog';
+import UserListDialog from '../components/UserListDialog';
 import { deleteRecipe } from '../services/recipes';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -127,6 +128,9 @@ function ProfilePage({ profileId, isOwn }) {
       ignore = true;
     };
   }, [isOwn, profileId, draftsAttempt]);
+
+  // Followers / following list in a dialog: 'followers' | 'following' | null (closed)
+  const [followList, setFollowList] = useState(null);
 
   // Delete (B-14): the recipe waiting for confirmation, plus the dialog's state
   const [toDelete, setToDelete] = useState(null);
@@ -294,8 +298,8 @@ function ProfilePage({ profileId, isOwn }) {
   // liked yourself (private, so only on your own profile)
   const stats = [
     { label: 'Recipes', value: counts?.recipes },
-    { label: 'Followers', value: counts?.followers },
-    { label: 'Following', value: counts?.following },
+    { label: 'Followers', value: counts?.followers, list: 'followers' },
+    { label: 'Following', value: counts?.following, list: 'following' },
     { label: 'Likes received', value: counts?.likesReceived },
     ...(isOwn ? [{ label: 'Liked', value: likedResult?.recipes?.length }] : []),
   ];
@@ -403,7 +407,21 @@ function ProfilePage({ profileId, isOwn }) {
             <dl className="profile-stats">
               {stats.map((s) => (
                 <div className="profile-stat" key={s.label}>
-                  <dd className="profile-stat-value">{s.value ?? ''}</dd>
+                  <dd className="profile-stat-value">
+                    {/* Followers and following open the list of people */}
+                    {s.list && s.value != null ? (
+                      <button
+                        type="button"
+                        className="profile-stat-button"
+                        onClick={() => setFollowList(s.list)}
+                        aria-label={`Show ${s.label.toLowerCase()} (${s.value})`}
+                      >
+                        {s.value}
+                      </button>
+                    ) : (
+                      (s.value ?? '')
+                    )}
+                  </dd>
                   <dt className="profile-stat-label">{s.label}</dt>
                 </div>
               ))}
@@ -531,6 +549,16 @@ function ProfilePage({ profileId, isOwn }) {
             )}
           </section>
         </div>
+
+        <UserListDialog
+          userId={profileId}
+          direction={followList}
+          title={followList === 'following' ? 'Following' : 'Followers'}
+          onClose={() => {
+            setFollowList(null);
+            refreshProfile(); // you may have followed someone in the meantime
+          }}
+        />
 
         <ConfirmDialog
           open={Boolean(toDelete)}

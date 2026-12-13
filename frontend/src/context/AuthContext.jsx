@@ -61,6 +61,16 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  // POST /auth/register -> 201 { accessToken, user }: registering logs the user in directly.
+  // Errors (400 validation, 409 email taken, 429) are passed on to the sign-up page.
+  const register = useCallback(async (fields) => {
+    const { data } = await api.post('/auth/register', fields);
+    setAccessToken(data.accessToken);
+    setUser(data.user);
+    setStatus('authenticated');
+    return data.user;
+  }, []);
+
   // POST /auth/logout revokes the refresh cookie. The local state is cleared even if it fails.
   const logout = useCallback(async () => {
     try {
@@ -78,8 +88,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, status, login, logout, updateUser }),
-    [user, status, login, logout, updateUser],
+    () => ({ user, status, login, register, logout, updateUser }),
+    [user, status, login, register, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

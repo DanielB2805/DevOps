@@ -403,6 +403,29 @@ body,
   background: var(--create-accent-hover);
 }
 
+.create-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* Error under a field, or for the whole form (e.g. too many attempts) */
+.create-error {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--create-error);
+}
+
+.create-error-form {
+  padding: 10px 14px;
+  border: 1px solid var(--create-error);
+  border-radius: 12px;
+}
+
+.create-input[aria-invalid='true'] {
+  border-color: var(--create-error);
+}
+
 .create-link {
   font-size: 13px;
   font-weight: 600;

@@ -42,6 +42,11 @@ export function getAllLikedRecipes() {
   return getAllPages(getLikedRecipes);
 }
 
+// Your own drafts (status=draft works only for your own id, others get 403)
+export function getAllUserDrafts(id) {
+  return getAllPages((params) => getUserRecipes(id, { ...params, status: 'draft' }));
+}
+
 export function getAllUserRecipes(id) {
   return getAllPages((params) => getUserRecipes(id, params));
 }

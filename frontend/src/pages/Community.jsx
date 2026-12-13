@@ -8,7 +8,7 @@ export default function Community() {
   return (
     <div className={`community-page ${dunkel ? 'community-dark' : ''}`}>
       <header className="community-header">
-        <Link to="/login" className="community-brand">
+        <Link to="/" className="community-brand">
           <span className="community-logo">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
               <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" />

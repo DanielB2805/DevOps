@@ -112,7 +112,7 @@ export default function Create() {
       {/* Linke Seite: Formular */}
       <div className="create-panel">
         <header className="create-header">
-          <div className="create-brand">
+          <Link to="/" className="create-brand">
             <span className="create-logo">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
                 <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" />
@@ -120,7 +120,7 @@ export default function Create() {
               </svg>
             </span>
             <span className="create-brand-name">Mahlzeit</span>
-          </div>
+          </Link>
 
           <button
             type="button"

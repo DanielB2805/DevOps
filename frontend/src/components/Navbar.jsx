@@ -8,17 +8,13 @@ const BRAND_NAME = 'Mahlzeit';
 
 export default function Navbar() {
   const location = useLocation();
-  const navigate = useNavigate();
   const { user, status, logout } = useAuth();
 
   const discoverActive = location.pathname === '/';
-
-  // My favorites has no function yet. Guests are sent to log in and come back here afterwards.
-  function handleFavorites() {
-    if (status === 'guest') {
-      navigate('/login', { state: { from: location } });
-    }
-  }
+  // My favorites = the "My likes" tab of your profile (B-13). Guests are sent to the login by
+  // RequireAuth and land on the tab afterwards.
+  const favoritesActive =
+    location.pathname === '/profile' && new URLSearchParams(location.search).get('tab') === 'liked';
 
   return (
     <header className="navbar">
@@ -36,7 +32,10 @@ export default function Navbar() {
         <Link to="/" className={`navbar-link ${discoverActive ? 'is-active' : ''}`}>
           Discover
         </Link>
-        <button type="button" className="navbar-link navbar-favorites" onClick={handleFavorites}>
+        <Link
+          to="/profile?tab=liked"
+          className={`navbar-link navbar-favorites ${favoritesActive ? 'is-active' : ''}`}
+        >
           <svg
             width="14"
             height="14"
@@ -51,7 +50,7 @@ export default function Navbar() {
             <path d="M6 3h12v18l-6-4-6 4z" />
           </svg>
           My favorites
-        </button>
+        </Link>
       </nav>
 
       <div className="navbar-actions">

@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <div className={`privacy-page ${dunkel ? 'privacy-dark' : ''}`}>
       <header className="privacy-header">
-        <Link to="/login" className="privacy-brand">
+        <Link to="/" className="privacy-brand">
           <span className="privacy-logo">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
               <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" />

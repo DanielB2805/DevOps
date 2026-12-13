@@ -55,7 +55,9 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 410px));
   gap: 22px;
-  align-items: start;
+  /* every card as tall as the tallest one, also across rows */
+  grid-auto-rows: 1fr;
+  align-items: stretch;
 }
 
 .recipe-list-skeleton {

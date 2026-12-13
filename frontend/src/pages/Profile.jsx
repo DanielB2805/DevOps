@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+import { getErrorMessage } from '../services/api';
 import Navbar from '../components/Navbar';
 import RecipeCard from '../components/RecipeCard';
 import { useAuth } from '../context/AuthContext';
@@ -9,12 +17,15 @@ import {
   getAllUserRecipes,
   getUserProfile,
   unfollowUser,
+  uploadProfileImage,
 } from '../services/users';
 import { likeRecipe, unlikeRecipe } from '../services/likes';
 import { formatDate } from '../utils/recipeFormat';
 import './Profile.css';
 
 const SKELETON_COUNT = 3;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const COVER_MAX_MB = 5; // backend limit for the cover (users.routes.js)
 
 // /profile: your own profile (login required, see App.jsx).
 // /users/:id: anyone's public profile (B-11), open to guests. Your own id redirects to /profile.
@@ -41,11 +52,15 @@ function ProfilePage({ profileId, isOwn }) {
   const tabs = isOwn
     ? [
         { id: 'recipes', label: 'My recipes', eyebrow: 'FROM YOUR KITCHEN', title: 'My recipes' },
-        { id: 'likes', label: 'My likes', eyebrow: 'YOUR FAVOURITES', title: 'Liked recipes' },
+        { id: 'liked', label: 'My likes', eyebrow: 'YOUR FAVOURITES', title: 'Liked recipes' },
       ]
     : [{ id: 'recipes', label: 'Recipes', eyebrow: 'FROM THEIR KITCHEN', title: 'Recipes' }];
-  const [activeTab, setActiveTab] = useState('recipes');
-  const tab = tabs.find((t) => t.id === activeTab);
+  // The open tab lives in the URL (B-13: /profile?tab=liked), so "My favorites" can link to it
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = tabs.find((t) => t.id === searchParams.get('tab')) ?? tabs[0];
+  const activeTab = tab.id;
+  const setActiveTab = (id) =>
+    setSearchParams(id === 'recipes' ? {} : { tab: id }, { replace: true });
 
   // Header, counters, badges and isFollowing: GET /users/:id.
   // `profileRefresh` reloads it quietly (no loading state), so the counters stay current.
@@ -145,7 +160,7 @@ function ProfilePage({ profileId, isOwn }) {
   }
 
   // Heart on a card: shown right away, undone if the request fails.
-  // Afterwards the counters are reloaded ("Recipe likes" changes when the recipe is from this profile).
+  // Afterwards the counters are reloaded ("Likes received" changes when the recipe is from this profile).
   async function handleLike(recipe) {
     if (status !== 'authenticated') return goToLogin();
     if (pendingLikes.current.has(recipe.id)) return; // ignore double clicks
@@ -210,12 +225,15 @@ function ProfilePage({ profileId, isOwn }) {
 
   const profile = profileResult?.profile;
   const counts = profile?.stats;
-  const tabCounts = { recipes: ownResult?.recipes?.length, likes: likedResult?.recipes?.length };
+  const tabCounts = { recipes: ownResult?.recipes?.length, liked: likedResult?.recipes?.length };
+  // "Likes received" = likes other people gave this user's recipes; "Liked" = recipes you
+  // liked yourself (private, so only on your own profile)
   const stats = [
     { label: 'Recipes', value: counts?.recipes },
     { label: 'Followers', value: counts?.followers },
     { label: 'Following', value: counts?.following },
-    { label: 'Recipe likes', value: counts?.likesReceived },
+    { label: 'Likes received', value: counts?.likesReceived },
+    ...(isOwn ? [{ label: 'Liked', value: likedResult?.recipes?.length }] : []),
   ];
   const recipesTitle = !isOwn && profile ? `${profile.firstName}’s recipes` : tab.title;
 
@@ -280,21 +298,7 @@ function ProfilePage({ profileId, isOwn }) {
             <div className="profile-cover-actions">
               {isOwn ? (
                 <>
-                  <Link to="/settings/profile" className="profile-button profile-button-light">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
-                    </svg>
-                    Upload new photo
-                  </Link>
+                  <CoverUploadButton onUploaded={refreshProfile} />
                   <Link to="/settings/profile" className="profile-button profile-button-accent">
                     <svg
                       width="14"
@@ -416,7 +420,7 @@ function ProfilePage({ profileId, isOwn }) {
               />
             )}
 
-            {activeTab === 'likes' && (
+            {activeTab === 'liked' && (
               <RecipeGrid
                 result={likedResult}
                 onRetry={retryLiked}
@@ -473,6 +477,78 @@ function RecipeGrid({ result, onRetry, onLike, label, empty }) {
       {result.recipes.map((recipe) => (
         <RecipeCard key={recipe.id} recipe={recipe} onLike={onLike} />
       ))}
+    </div>
+  );
+}
+
+// "Change cover": picks an image and uploads it straight away (POST /users/me/cover).
+// Everything else about the profile is changed on the settings page ("Edit profile").
+function CoverUploadButton({ onUploaded }) {
+  const { updateUser } = useAuth();
+  const input = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleFile(event) {
+    const file = event.target.files[0];
+    event.target.value = ''; // picking the same file again still triggers a change
+    if (!file) return;
+    // Same checks as the backend, so a wrong file fails without waiting for the upload
+    if (!IMAGE_TYPES.includes(file.type))
+      return setError('Please choose a JPG, PNG or WebP image.');
+    if (file.size > COVER_MAX_MB * 1024 * 1024) {
+      return setError(`The image is too large. The maximum is ${COVER_MAX_MB} MB.`);
+    }
+
+    setError('');
+    setBusy(true);
+    try {
+      updateUser(await uploadProfileImage('cover', file)); // { coverUrl }
+      onUploaded();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="profile-cover-upload">
+      <input
+        ref={input}
+        className="profile-file-input"
+        type="file"
+        accept={IMAGE_TYPES.join(',')}
+        onChange={handleFile}
+        tabIndex={-1}
+        aria-hidden="true"
+      />
+      <button
+        type="button"
+        className="profile-button profile-button-light"
+        onClick={() => input.current.click()}
+        disabled={busy}
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
+        </svg>
+        {busy ? 'Uploading…' : 'Change cover'}
+      </button>
+      {error && (
+        <p className="profile-cover-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

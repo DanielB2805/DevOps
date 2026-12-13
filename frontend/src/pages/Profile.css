@@ -138,6 +138,39 @@
   opacity: 0.8;
 }
 
+/* "Change cover": the file input stays hidden, the button opens it */
+.profile-cover-upload {
+  position: relative;
+}
+
+.profile-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.profile-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.profile-cover-error {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 260px;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: #a12d14;
+  background: #fbe7e0;
+  border-radius: 8px;
+}
+
 .profile-cover-actions {
   display: flex;
   flex-wrap: wrap;
@@ -354,7 +387,9 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 22px;
-  align-items: start;
+  /* every card as tall as the tallest one, also across rows */
+  grid-auto-rows: 1fr;
+  align-items: stretch;
 }
 
 /* ---------- Laden, Fehler, leer ---------- */

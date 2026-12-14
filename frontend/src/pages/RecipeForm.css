@@ -9,7 +9,6 @@
   --recipe-form-muted: #706f66;
   --recipe-form-accent: #d95d39;
   --recipe-form-accent-hover: #c74d2b;
-  --recipe-form-switch-on: #a8c67a;
   --recipe-form-error: #c0392b;
   --recipe-form-shadow: 0 10px 28px rgba(56, 43, 27, 0.09);
 
@@ -109,8 +108,7 @@
 }
 
 .recipe-form-button:focus-visible,
-.recipe-form-chip:focus-visible,
-.recipe-form-switch:focus-visible {
+.recipe-form-chip:focus-visible {
   outline: 2px solid var(--recipe-form-accent);
   outline-offset: 2px;
 }
@@ -370,34 +368,6 @@
   cursor: pointer;
 }
 
-.recipe-form-switch {
-  display: flex;
-  width: 42px;
-  height: 24px;
-  padding: 3px;
-  border: none;
-  border-radius: 12px;
-  background: var(--recipe-form-border);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.recipe-form-switch span {
-  width: 18px;
-  height: 18px;
-  border-radius: 9px;
-  background: #fff;
-  transition: transform 0.15s;
-}
-
-.recipe-form-switch.is-on {
-  background: var(--recipe-form-switch-on);
-}
-
-.recipe-form-switch.is-on span {
-  transform: translateX(18px);
-}
-
 /* ---------- Ingredients (C-12) ---------- */
 
 .recipe-form-main {
@@ -496,7 +466,8 @@
   align-items: center;
 }
 
-.recipe-form-ingredient-fields input {
+.recipe-form-ingredient-fields input,
+.recipe-form-ingredient-fields select {
   width: 100%;
   min-width: 0;
   height: 44px;
@@ -510,13 +481,24 @@
 }
 
 .recipe-form-ingredient-fields input:focus,
+.recipe-form-ingredient-fields select:focus,
 .recipe-form-section-title input:focus {
   border-color: var(--recipe-form-text);
   outline: none;
 }
 
-.recipe-form-ingredient-fields input.has-error {
+.recipe-form-ingredient-fields input.has-error,
+.recipe-form-ingredient-fields select.has-error {
   border-color: var(--recipe-form-error);
+}
+
+/* No unit chosen: "Unit" looks like the placeholders of the other fields */
+.recipe-form-ingredient-unit.is-empty {
+  color: var(--recipe-form-muted);
+}
+
+.recipe-form-ingredient-unit option {
+  color: var(--recipe-form-text);
 }
 
 .recipe-form-ingredient-quantity {

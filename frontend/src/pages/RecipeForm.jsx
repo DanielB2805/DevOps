@@ -33,7 +33,6 @@ const EMPTY_FORM = {
   difficulty: '',
   cookNote: '',
   visibility: 'public',
-  allowComments: true,
   categoryIds: [],
 };
 
@@ -49,7 +48,6 @@ const formFromRecipe = (recipe) => ({
   difficulty: recipe.difficulty ?? '',
   cookNote: recipe.cookNote ?? '',
   visibility: recipe.visibility,
-  allowComments: recipe.allowComments,
   categoryIds: recipe.categories.map((c) => c.id),
 });
 
@@ -505,19 +503,6 @@ export default function RecipeForm({ recipe: saved = null }) {
                     <option value="public">Public</option>
                     <option value="private">Private</option>
                   </select>
-                </div>
-                <div className="recipe-form-setting">
-                  <span id="comments-label">Allow comments</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={form.allowComments}
-                    aria-labelledby="comments-label"
-                    className={`recipe-form-switch ${form.allowComments ? 'is-on' : ''}`}
-                    onClick={() => update('allowComments', !form.allowComments)}
-                  >
-                    <span />
-                  </button>
                 </div>
               </section>
             </aside>

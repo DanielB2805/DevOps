@@ -79,7 +79,7 @@ Then fill the database with test data: `cd backend && npm run seed` (see [Test u
    npm run seed
    ```
 
-   The seed prints `Seeded 3 users, 8 categories, 18 recipes and 12 likes.` The logins are listed under [Test users](#test-users).
+   The seed prints `Seeded 3 users, 11 categories and 8 recipes.` The logins are listed under [Test users](#test-users).
 
 5. Open Prisma Studio to verify the data:
 
@@ -99,7 +99,7 @@ Further Prisma scripts in `backend`:
 
 ### Test users
 
-`npm run seed` empties the database and fills it again with sample data: 3 users, 8 categories, 18 recipes (17 published, 1 draft) with ingredients and steps, and a few likes. All test users have the same password.
+`npm run seed` empties the database and fills it again with the recipes from `frontend/src/mocks/mockRecipes.json`: 3 users, 11 categories and 8 recipes (7 published, 1 draft) with ingredients, steps and photos. All test users have the same password.
 
 | Name        | Email               | Password       |
 | ----------- | ------------------- | -------------- |

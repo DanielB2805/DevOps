@@ -51,6 +51,12 @@ Then fill the database with test data: `cd backend && npm run seed` (see [Test u
    cp .env.example .env
    ```
 
+   `JWT_ACCESS_SECRET` needs at least 32 random characters, otherwise the backend refuses to start. Generate one with:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+   ```
+
 2. Copy the same file to `backend/`. The backend and Prisma read their settings (`DATABASE_URL`, `JWT_ACCESS_SECRET`, `CLIENT_ORIGIN`) from `backend/.env`, so it needs the same values as the root `.env`:
 
    ```bash

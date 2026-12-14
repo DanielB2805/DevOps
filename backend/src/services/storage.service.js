@@ -37,6 +37,23 @@ export async function saveImage(buffer, folder) {
   return `/uploads/${folder}/${filename}`;
 }
 
+// Is `url` an image that saveImage() could have returned? Used for coverUrl, so a recipe can't
+// show an image from someone else's server (which could log the IP of every visitor).
+// Local: "/uploads/<folder>/<name>.<ext>". Cloudinary: only our own account (CLOUDINARY_URL is
+// "cloudinary://<key>:<secret>@<cloud name>").
+const LOCAL_IMAGE = /^\/uploads\/[a-z-]+\/[\w-]+\.(jpg|png|webp)$/;
+
+export function isOwnImageUrl(url, cloudinaryUrl = process.env.CLOUDINARY_URL) {
+  if (LOCAL_IMAGE.test(url)) return true;
+  if (!cloudinaryUrl || !URL.canParse(url)) return false;
+  const cloudName = new URL(cloudinaryUrl).hostname;
+  // Parsed like the browser does it, so "../" or "%2e%2e/" can't lead to another account
+  const { origin, pathname } = new URL(url);
+  return (
+    origin === 'https://res.cloudinary.com' && pathname.startsWith(`/${cloudName}/image/upload/`)
+  );
+}
+
 export async function deleteImage(publicPath) {
   if (useCloudinary && publicPath?.startsWith('https://res.cloudinary.com/')) {
     // ".../upload/v123/avatars/abc.png" → public ID "avatars/abc"

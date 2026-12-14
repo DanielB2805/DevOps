@@ -14,7 +14,10 @@ const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
 
 const hashToken = (token) => createHash('sha256').update(token).digest('hex');
 const signAccess = (userId) =>
-  jwt.sign({ sub: userId }, process.env.JWT_ACCESS_SECRET, { expiresIn: ACCESS_TTL });
+  jwt.sign({ sub: userId }, process.env.JWT_ACCESS_SECRET, {
+    algorithm: 'HS256', // requireAuth only accepts this one
+    expiresIn: ACCESS_TTL,
+  });
 
 // Access token + refresh token. Only the hash of the refresh token goes into the DB.
 async function createSession(userId) {

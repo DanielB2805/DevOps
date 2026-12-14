@@ -288,6 +288,37 @@ describe('POST /api/recipes (C-10): invalid values', () => {
       { steps: [{ title: 't'.repeat(151), description: 'Boil.' }] },
       'steps.0.title',
     ],
+    // Size limits (security check): one request must not create thousands of rows
+    [
+      'a step description over 2000 characters',
+      { steps: [{ description: 'd'.repeat(2001) }] },
+      'steps.0.description',
+    ],
+    ['more than 100 steps', { steps: Array(101).fill({ description: 'Stir.' }) }, 'steps'],
+    [
+      'more than 20 sections',
+      { ingredientSections: Array(21).fill({ title: 'Part', ingredients: [] }) },
+      'ingredientSections',
+    ],
+    [
+      'more than 100 ingredients in a section',
+      { ingredientSections: [{ ingredients: Array(101).fill({ name: 'salt' }) }] },
+      'ingredientSections.0.ingredients',
+    ],
+    [
+      'more than 20 categories',
+      { categoryIds: Array.from({ length: 21 }, (_, i) => i + 1) },
+      'categoryIds',
+    ],
+    // coverUrl: only images uploaded through our API, never someone else's server
+    ['a cover from another site', { coverUrl: 'https://evil.example/pixel.png' }, 'coverUrl'],
+    ['a cover over plain http', { coverUrl: 'http://evil.example/pixel.png' }, 'coverUrl'],
+    ['a cover path that leaves /uploads', { coverUrl: '/uploads/../src/app.js' }, 'coverUrl'],
+    [
+      'a cover in /uploads that is no image',
+      { coverUrl: '/uploads/recipes/page.html' },
+      'coverUrl',
+    ],
   ])('returns 400 for %s and saves nothing', async (_, body, field) => {
     const res = await post({ title: 'Valid title', ...body });
     expect(res.status).toBe(400);

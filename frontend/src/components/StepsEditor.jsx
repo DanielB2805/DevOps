@@ -75,6 +75,7 @@ export default function StepsEditor({ steps, setSteps, onStepChange, stepErrors,
                   value={step.description}
                   onChange={(e) => updateStep(step.key, 'description', e.target.value)}
                   placeholder="What happens in this step?"
+                  maxLength={2000}
                   aria-label={`Description of ${label}`}
                 />
                 {(errors.title || errors.description) && (

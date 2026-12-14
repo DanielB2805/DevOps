@@ -4,6 +4,7 @@ import validate from '../middleware/validate.js';
 import requireAuth from '../middleware/requireAuth.js';
 import optionalAuth from '../middleware/optionalAuth.js';
 import { uploadImage } from '../middleware/upload.js';
+import { uploadLimiter } from '../middleware/rateLimiters.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { pageQuery } from '../utils/pagination.js';
 import * as ctrl from '../controllers/users.controller.js';
@@ -52,12 +53,14 @@ router.put(
 router.post(
   '/me/avatar',
   requireAuth,
+  uploadLimiter,
   uploadImage('image', 2),
   asyncHandler(ctrl.uploadImage('avatar')),
 );
 router.post(
   '/me/cover',
   requireAuth,
+  uploadLimiter,
   uploadImage('image', 5),
   asyncHandler(ctrl.uploadImage('cover')),
 );

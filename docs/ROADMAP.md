@@ -153,6 +153,8 @@ All endpoints, including Daniel's, documented at `/api/docs`.
 Add helmet, restrict CORS to the frontend URL only, and keep no secrets in the code.
 **Done when:** requests from other origins are blocked.
 
+> Security check (feat--security-check): helmet on the backend and security headers in `frontend/nginx.conf`; the server refuses to start without `DATABASE_URL`, `CLIENT_ORIGIN` or a JWT secret of 32+ characters (`backend/src/config/env.js`); JWTs only accept HS256; a general API rate limit plus per-user limits for uploads and new recipes; maximum list sizes for recipes; `coverUrl` only accepts our own uploaded images; `npm audit` runs in CI. SQL injection: all queries go through Prisma or `Prisma.sql` templates, which send values as parameters. Never pass user input to `$queryRawUnsafe` / `$executeRawUnsafe`.
+
 ---
 
 ## Chris – Frontend: layout / auth / profile / dashboard
@@ -561,10 +563,12 @@ Deploy the backend from `backend/Dockerfile` (D-07), which applies migrations on
 **Done when:** `https://<backend>.onrender.com/api/health` returns `{"status":"ok"}`.
 
 > **Consult Soeren:** `app.set('trust proxy', ...)` in `backend/src/app.js` must be turned on behind Render's proxy, otherwise all visitors share one IP and the login rate limit (A-09) blocks everyone. The exact value is confirmed during the test deployment.
+>
+> It is set by the `TRUST_PROXY` environment variable: the number of proxies in front of the backend (default `1` when `NODE_ENV=production`). Requests that come through Vercel's `/api` rewrite (D-18) probably pass two proxies (Vercel, then Render), so `TRUST_PROXY=2` is likely. To confirm: temporarily add `app.get('/api/ip', (req, res) => res.send(req.ip))`, open it in the browser and compare with your real IP (e.g. on https://api.ipify.org). Increase `TRUST_PROXY` until they match, then remove the route. Too low: everyone shares one rate limit. Too high: attackers can fake their IP with an `X-Forwarded-For` header.
 
 ### D-18 Vercel frontend
 
-Deploy the `frontend/` folder. A `vercel.json` forwards `/api/*` to the Render backend (so the login cookie works without code changes) and sends every other path to `index.html` (SPA fallback).
+Deploy the `frontend/` folder. A `vercel.json` forwards `/api/*` to the Render backend (so the login cookie works without code changes) and sends every other path to `index.html` (SPA fallback). It also needs the same security headers as `frontend/nginx.conf` (A-18), in its `headers` section; nginx is only used for the Docker image.
 **Done when:** every page works after a reload, and login stays active after a reload.
 
 ### D-19 Test and final deployment

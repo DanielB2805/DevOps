@@ -7,7 +7,8 @@ export default function requireAuth(req, res, next) {
     return next(new AppError('Authentication required', 401));
   }
   try {
-    const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+    // Only accept the algorithm we sign with (auth.service.js), never one the token picks itself
+    const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] });
     req.user = { id: payload.sub };
     next();
   } catch {

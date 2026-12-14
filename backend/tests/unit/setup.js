@@ -10,12 +10,18 @@ if (!dbName.toLowerCase().includes('test')) {
   );
 }
 
-// Rate limiting is tested in rateLimit.test.js only. Everywhere else it would just get in the way.
-vi.mock('../../src/middleware/rateLimiters.js', () => ({
-  loginLimiter: (req, res, next) => next(),
-  registerLimiter: (req, res, next) => next(),
-  forgotPasswordLimiter: (req, res, next) => next(),
-}));
+// Rate limiting is tested in rateLimit*.test.js only. Everywhere else it would just get in the way.
+vi.mock('../../src/middleware/rateLimiters.js', () => {
+  const pass = (req, res, next) => next();
+  return {
+    loginLimiter: pass,
+    registerLimiter: pass,
+    forgotPasswordLimiter: pass,
+    apiLimiter: pass,
+    uploadLimiter: pass,
+    createRecipeLimiter: pass,
+  };
+});
 
 beforeEach(resetDb);
 afterAll(() => prisma.$disconnect());

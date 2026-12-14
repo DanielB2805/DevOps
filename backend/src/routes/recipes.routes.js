@@ -4,7 +4,9 @@ import validate from '../middleware/validate.js';
 import optionalAuth from '../middleware/optionalAuth.js';
 import requireAuth from '../middleware/requireAuth.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { createRecipeLimiter } from '../middleware/rateLimiters.js';
 import { missingToPublish } from '../services/recipeRules.js';
+import { isOwnImageUrl } from '../services/storage.service.js';
 import * as ctrl from '../controllers/recipes.controller.js';
 
 const router = Router();
@@ -58,21 +60,24 @@ const ingredientSchema = z.object({
   note: optionalText(200),
 });
 
+// Upper limits for the lists, far above any real recipe. Without them one request
+// could create thousands of rows.
 const sectionSchema = z.object({
   title: optionalText(100), // null = ingredients without a section
-  ingredients: z.array(ingredientSchema).default([]),
+  ingredients: z.array(ingredientSchema).max(100, 'At most 100 ingredients').default([]),
 });
 
 const stepSchema = z.object({
   title: optionalText(150),
-  description: requiredText('Description is required'),
+  description: requiredText('Description is required').max(2000),
 });
 
 // Field rules from docs/API.md (POST /recipes)
 const recipeBodySchema = z.object({
   title: requiredText('Title is required').max(150),
   description: optionalText(2000),
-  coverUrl: optionalText(500).refine((url) => !url || /^(\/uploads\/|https?:\/\/)/.test(url), {
+  // Only images uploaded through our own API (POST /uploads/recipe-image)
+  coverUrl: optionalText(500).refine((url) => !url || isOwnImageUrl(url), {
     message: 'Must be an uploaded image URL',
   }),
   // Upper limits keep values inside the integer columns (and sensible)
@@ -83,9 +88,9 @@ const recipeBodySchema = z.object({
   cookNote: optionalText(2000),
   visibility: z.enum(['public', 'private']).default('public'),
   allowComments: z.boolean().default(true),
-  categoryIds: z.array(z.number().int().positive()).default([]),
-  ingredientSections: z.array(sectionSchema).default([]),
-  steps: z.array(stepSchema).default([]),
+  categoryIds: z.array(z.number().int().positive()).max(20, 'At most 20 categories').default([]),
+  ingredientSections: z.array(sectionSchema).max(20, 'At most 20 sections').default([]),
+  steps: z.array(stepSchema).max(100, 'At most 100 steps').default([]),
   publish: z.boolean().default(false),
 });
 
@@ -112,7 +117,13 @@ const updateSchema = z.object({
 
 router.get('/', optionalAuth, validate(listSchema), asyncHandler(ctrl.list));
 router.get('/:id', optionalAuth, asyncHandler(ctrl.getById));
-router.post('/', requireAuth, validate(createSchema), asyncHandler(ctrl.create));
+router.post(
+  '/',
+  requireAuth,
+  createRecipeLimiter,
+  validate(createSchema),
+  asyncHandler(ctrl.create),
+);
 router.put('/:id', requireAuth, validate(updateSchema), asyncHandler(ctrl.update));
 router.delete('/:id', requireAuth, asyncHandler(ctrl.remove));
 

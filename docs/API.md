@@ -56,8 +56,20 @@ All errors use one format (A-02):
 | `404 Not Found`             | Resource or route does not exist; also for private recipes of other users |
 | `409 Conflict`              | Email already registered                                                  |
 | `413 Payload Too Large`     | Upload is too big                                                         |
-| `429 Too Many Requests`     | Rate limit hit (login, register, forgot password)                         |
+| `429 Too Many Requests`     | Rate limit hit (see [Rate limits](#rate-limits))                          |
 | `500 Internal Server Error` | Unexpected error                                                          |
+
+### Rate limits
+
+| What                                                    | Limit             | Counted per |
+| ------------------------------------------------------- | ----------------- | ----------- |
+| Every `/api` request (except `GET /health`)             | 200 per minute    | IP          |
+| `POST /auth/login` (only failed logins count)           | 5 per 15 min      | IP          |
+| `POST /auth/register`, `POST /auth/forgot-password`     | 5 per 15 min each | IP          |
+| Image uploads (recipe image, avatar and cover together) | 30 per hour       | User        |
+| `POST /recipes`                                         | 30 per hour       | User        |
+
+The `RateLimit-*` response headers show the remaining requests.
 
 ---
 
@@ -467,7 +479,7 @@ Response `200`:
 { "avatarUrl": "/uploads/avatars/a1b2c3.webp" }
 ```
 
-(or `coverUrl` for the cover). Errors: `400` (no file or not a jpg/png/webp image), `413`.
+(or `coverUrl` for the cover). Errors: `400` (no file or not a jpg/png/webp image), `413`, `429` (upload limit, see [Rate limits](#rate-limits)).
 
 ### `DELETE /users/me/avatar` / `DELETE /users/me/cover`
 
@@ -643,8 +655,10 @@ Validation:
 | ---------------------------- | --------------------- | ------------------------------------ |
 | `title`                      | Required, max 150     | Required, max 150                    |
 | `coverUrl`                   | Optional              | **Required**                         |
-| `ingredientSections`         | Optional              | At least 1 ingredient in total       |
-| `steps`                      | Optional              | At least 1 step                      |
+| `ingredientSections`         | Optional, max 20      | At least 1 ingredient in total       |
+| `section.ingredients`        | Optional, max 100     | Optional, max 100                    |
+| `steps`                      | Optional, max 100     | At least 1 step, max 100             |
+| `categoryIds`                | Optional, max 20      | Optional, max 20                     |
 | `prepMinutes`, `cookMinutes` | Optional, integer ≥ 0 | Required, integer ≥ 0                |
 | `servings`                   | Optional, integer ≥ 1 | Required, integer ≥ 1                |
 | `difficulty`                 | Optional              | Required, `easy` / `medium` / `hard` |
@@ -653,9 +667,11 @@ Validation:
 | `ingredient.unit`            | Optional, max 20      | Optional, max 20                     |
 | `ingredient.quantity`        | Optional, number > 0  | Optional, number > 0                 |
 | `step.title`                 | Optional, max 150     | Optional, max 150                    |
-| `step.description`           | Required              | Required                             |
+| `step.description`           | Required, max 2000    | Required, max 2000                   |
 
-Response `201`: `RecipeDetail`. Errors: `400`, `401`.
+`coverUrl` must be a URL returned by [`POST /uploads/recipe-image`](#post-uploadsrecipe-image): `/uploads/...` locally, our own Cloudinary account in production. Images from other sites are rejected, because their server would see the IP of every visitor.
+
+Response `201`: `RecipeDetail`. Errors: `400`, `401`, `429` (more than 30 new recipes per hour).
 
 ### `PUT /recipes/:id`
 
@@ -707,6 +723,7 @@ Errors:
 - `400`: no file, a different field name, more than one file, or not a jpg/png/webp image. The backend checks the real file content, not just the extension or the sent content type.
 - `401`: not logged in.
 - `413`: larger than 5 MB.
+- `429`: more than 30 uploads per hour (recipe images, avatars and covers together).
 
 Locally the URL is relative (`/uploads/recipes/9f8e7d.webp`, served by the backend). In production the images are stored on Cloudinary (D-16) and the URL is absolute (`https://res.cloudinary.com/...`). The response format stays the same.
 

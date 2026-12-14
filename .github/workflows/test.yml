@@ -61,3 +61,12 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      # Fails on critical vulnerabilities in the packages that run in production. Only critical:
+      # a "high" one inside Prisma's CLI (effect) has no fix without downgrading Prisma.
+      - name: Check backend dependencies for known vulnerabilities
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Check frontend dependencies for known vulnerabilities
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=critical

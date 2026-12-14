@@ -3,7 +3,24 @@ import { emptyIngredient, emptySection } from '../utils/ingredientsForm';
 import plusIcon from '../assets/icons/plus.svg';
 import xIcon from '../assets/icons/x.svg';
 
-const UNIT_SUGGESTIONS = ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pinch', 'piece', 'clove'];
+// Units to choose from (a select like Difficulty). Includes every unit of the seed data.
+const UNITS = [
+  'g',
+  'kg',
+  'ml',
+  'l',
+  'tsp',
+  'tbsp',
+  'cup',
+  'pinch',
+  'clove',
+  'slices',
+  'piece',
+  'handful',
+  'bunch',
+  'can',
+  'jar',
+];
 
 // Ingredients card of the recipe form (C-12). Styles live in pages/RecipeForm.css.
 // `setSections` is the state setter of the form, so every change works on the latest state.
@@ -72,12 +89,6 @@ export default function IngredientsEditor({
         </button>
       </div>
 
-      <datalist id="unit-suggestions">
-        {UNIT_SUGGESTIONS.map((unit) => (
-          <option key={unit} value={unit} />
-        ))}
-      </datalist>
-
       {sections.map((section, sectionIndex) => (
         <div key={section.key} className="recipe-form-ingredient-section">
           {/* The first section holds ingredients without a section, so it has no title */}
@@ -126,16 +137,25 @@ export default function IngredientsEditor({
                     aria-label={`Quantity of ${label}`}
                     autoFocus={focusKey === row.key}
                   />
-                  <input
-                    className={`recipe-form-ingredient-unit ${errors.unit ? 'has-error' : ''}`}
-                    type="text"
-                    list="unit-suggestions"
+                  <select
+                    className={`recipe-form-ingredient-unit ${errors.unit ? 'has-error' : ''} ${
+                      row.unit ? '' : 'is-empty'
+                    }`}
                     value={row.unit}
                     onChange={(e) => updateRow(section.key, row.key, 'unit', e.target.value)}
-                    placeholder="Unit"
-                    maxLength={20}
                     aria-label={`Unit of ${label}`}
-                  />
+                  >
+                    <option value="">Unit</option>
+                    {/* A saved unit that is not in the list (older recipes) stays choosable */}
+                    {row.unit && !UNITS.includes(row.unit) && (
+                      <option value={row.unit}>{row.unit}</option>
+                    )}
+                    {UNITS.map((unit) => (
+                      <option key={unit} value={unit}>
+                        {unit}
+                      </option>
+                    ))}
+                  </select>
                   <input
                     className={`recipe-form-ingredient-name ${errors.name ? 'has-error' : ''}`}
                     type="text"

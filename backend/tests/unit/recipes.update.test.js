@@ -4,7 +4,8 @@ import app from '../../src/app.js';
 import { prisma } from '../../src/config/prisma.js';
 import { UNKNOWN_UUID, bearer, createUser } from './helpers.js';
 
-const complete = {
+// Everything that publishing needs, except the meal category (it only exists per test)
+const recipeFields = {
   title: 'Udon',
   description: 'Chewy noodles',
   coverUrl: '/uploads/recipes/a.webp',
@@ -22,7 +23,8 @@ const complete = {
 
 let author;
 let other;
-let categories;
+let categories; // dinner (meal), vegan (diet), noodles (dish)
+let complete;
 
 const create = async (body) => {
   const res = await request(app).post('/api/recipes').set(bearer(author)).send(body);
@@ -37,9 +39,14 @@ beforeEach(async () => {
   author = await createUser();
   other = await createUser();
   categories = [];
-  for (const slug of ['dinner', 'vegan', 'noodles']) {
-    categories.push(await prisma.category.create({ data: { name: slug, slug, type: 'dish' } }));
+  for (const [slug, type] of [
+    ['dinner', 'meal'],
+    ['vegan', 'diet'],
+    ['noodles', 'dish'],
+  ]) {
+    categories.push(await prisma.category.create({ data: { name: slug, slug, type } }));
   }
+  complete = { ...recipeFields, categoryIds: [categories[0].id] };
 });
 
 describe('PUT /api/recipes/:id (C-16): access', () => {
@@ -265,5 +272,31 @@ describe('PUT /api/recipes/:id (C-16): publishing', () => {
     expect(res.status).toBe(400);
     expect(fields(res)).toEqual(['steps']);
     expect(await prisma.step.count({ where: { recipeId: id } })).toBe(2);
+  });
+
+  it('refuses to publish a draft without a meal', async () => {
+    const { id } = await create({ ...complete, categoryIds: [] });
+    const res = await put(id, { ...complete, categoryIds: [categories[1].id], publish: true });
+    expect(res.status).toBe(400);
+    expect(res.body.error.details).toEqual([
+      { field: 'categoryIds', message: 'Choose a meal to publish' },
+    ]);
+    expect((await prisma.recipe.findUnique({ where: { id } })).publishedAt).toBeNull();
+  });
+
+  it('refuses to remove the meal from a published recipe, even without publish', async () => {
+    const { id } = await create({ ...complete, publish: true });
+    const res = await put(id, { ...complete, categoryIds: [categories[2].id] });
+    expect(res.status).toBe(400);
+    expect(fields(res)).toEqual(['categoryIds']);
+    const saved = await prisma.recipeCategory.findMany({ where: { recipeId: id } });
+    expect(saved.map((c) => c.categoryId)).toEqual([categories[0].id]);
+  });
+
+  it('lets a recipe without a meal become a draft again', async () => {
+    const { id } = await create({ ...complete, publish: true });
+    const res = await put(id, { ...complete, categoryIds: [], publish: false });
+    expect(res.status).toBe(200);
+    expect(res.body.publishedAt).toBeNull();
   });
 });

@@ -127,6 +127,22 @@ describe('GET /api/recipes (C-20): filters', () => {
     expect(await titles(`?author=${UNKNOWN_UUID}`)).toEqual([]);
   });
 
+  it('filters by several difficulties: recipes with any of them', async () => {
+    await recipe('Easy one', { difficulty: 'easy' });
+    await recipe('Medium one', { difficulty: 'medium' });
+    await recipe('Hard one', { difficulty: 'hard' });
+    await recipe('No difficulty');
+    expect((await titles('?difficulty=easy,medium')).sort()).toEqual(['Easy one', 'Medium one']);
+    expect((await titles('?difficulty=HARD,,easy,easy,')).sort()).toEqual(['Easy one', 'Hard one']);
+    expect((await titles('?difficulty=easy,medium,hard')).sort()).toEqual([
+      'Easy one',
+      'Hard one',
+      'Medium one',
+    ]);
+    const res = await list('?difficulty=easy,medium&limit=1');
+    expect(res.body.total).toBe(2);
+  });
+
   it('compares maxTime with the total time and leaves out recipes without a time', async () => {
     await recipe('Quick', { prepMinutes: 10, cookMinutes: 20 });
     await recipe('Prep only', { prepMinutes: 25 });
@@ -231,6 +247,7 @@ describe('GET /api/recipes (C-20): invalid values', () => {
   it.each([
     ['?sort=best', 'sort'],
     ['?difficulty=extreme', 'difficulty'],
+    ['?difficulty=easy,extreme', 'difficulty'],
     ['?maxTime=abc', 'maxTime'],
     ['?maxTime=-1', 'maxTime'],
     ['?maxTime=1.5', 'maxTime'],

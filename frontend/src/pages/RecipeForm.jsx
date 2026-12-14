@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import CoverPhoto from '../components/CoverPhoto';
@@ -53,8 +53,9 @@ const formFromRecipe = (recipe) => ({
   categoryIds: recipe.categories.map((c) => c.id),
 });
 
-// Same rules as the backend (docs/API.md, POST /recipes), so most mistakes show up before sending
-function validate(form, publish) {
+// Same rules as the backend (docs/API.md, POST /recipes), so most mistakes show up before sending.
+// `categories`: all categories, to know which of the chosen ones are meals.
+function validate(form, publish, categories) {
   const errors = {};
   if (!form.title.trim()) errors.title = 'Title is required';
   else if (form.title.trim().length > 150) errors.title = 'At most 150 characters';
@@ -74,6 +75,12 @@ function validate(form, publish) {
     }
   }
   if (publish && !form.difficulty) errors.difficulty = 'Required to publish';
+
+  // A published recipe needs a meal. Without loaded categories the backend checks it alone.
+  const meals = categories.filter((c) => c.type === 'meal').map((c) => c.id);
+  if (publish && meals.length > 0 && !form.categoryIds.some((id) => meals.includes(id))) {
+    errors.categoryIds = 'Choose a meal to publish';
+  }
   return errors;
 }
 
@@ -130,6 +137,31 @@ export default function RecipeForm({ recipe: saved = null }) {
   const [errors, setErrors] = useState({});
   const [formErrors, setFormErrors] = useState([]); // errors without an input on this page
   const [saving, setSaving] = useState(null); // null | 'draft' | 'publish'
+  const [errorScroll, setErrorScroll] = useState(0); // counts up: scroll to the first error
+  const headerActions = useRef(null);
+  const [showBar, setShowBar] = useState(false);
+
+  // Once the buttons at the top are scrolled out of view, a bar with the same buttons stays at
+  // the top of the window, so nobody has to scroll back up to save
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) =>
+      setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+    );
+    observer.observe(headerActions.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // The buttons can be clicked far below the fields, so the first error is brought into view
+  const showFirstError = () => setErrorScroll((n) => n + 1);
+  useEffect(() => {
+    if (errorScroll === 0) return;
+    const first = document.querySelector(
+      '.recipe-form-page .recipe-form-alert, .recipe-form-page .has-error, .recipe-form-page .recipe-form-error',
+    );
+    if (!first) return;
+    first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    first.querySelector('input, textarea, select')?.focus({ preventScroll: true });
+  }, [errorScroll]);
 
   useEffect(() => {
     let ignore = false;
@@ -162,7 +194,7 @@ export default function RecipeForm({ recipe: saved = null }) {
   // A recipe that is published afterwards must be complete (docs/API.md, PUT /recipes/:id).
   const save = async (publish) => {
     const complete = publish ?? isPublished;
-    const clientErrors = validate(form, complete);
+    const clientErrors = validate(form, complete, categories);
     const { rowErrors, cardError } = validateIngredients(sections, complete);
     const stepCheck = validateSteps(steps, complete);
     setErrors(clientErrors);
@@ -176,7 +208,10 @@ export default function RecipeForm({ recipe: saved = null }) {
       cardError ||
       stepCheck.cardError ||
       coverError;
-    if (hasErrors) return;
+    if (hasErrors) {
+      showFirstError();
+      return;
+    }
 
     const { body: ingredientSections, positions } = toIngredientSections(sections);
     const { body: stepsBody, keys: stepKeys } = toSteps(steps);
@@ -223,6 +258,7 @@ export default function RecipeForm({ recipe: saved = null }) {
       setMethodErrors(splitStepErrors(details, stepKeys));
       setFormErrors(details.length > 0 ? other : [getErrorMessage(error)]);
       setSaving(null);
+      showFirstError();
     }
   };
 
@@ -277,27 +313,27 @@ export default function RecipeForm({ recipe: saved = null }) {
               <h1 className="recipe-form-title">{saved ? 'Edit recipe' : 'New recipe'}</h1>
               <p className="recipe-form-hint">{hint}</p>
             </div>
-            <div className="recipe-form-actions">
-              <button
-                type="button"
-                className="recipe-form-button"
-                onClick={() => save(false)}
-                disabled={saving !== null}
-              >
-                {isPublished && (saving === 'draft' ? 'Unpublishing…' : 'Unpublish')}
-                {!isPublished && (saving === 'draft' ? 'Saving…' : 'Save draft')}
-              </button>
-              <button
-                type="submit"
-                className="recipe-form-button recipe-form-button-primary"
-                disabled={saving !== null}
-              >
-                <img src={checkIcon} width="17" height="17" alt="" />
-                {isPublished && (saving === 'publish' ? 'Updating…' : 'Update recipe')}
-                {!isPublished && (saving === 'publish' ? 'Publishing…' : 'Publish')}
-              </button>
+            <div className="recipe-form-actions" ref={headerActions}>
+              <ActionButtons
+                isPublished={isPublished}
+                saving={saving}
+                onDraft={() => save(false)}
+              />
             </div>
           </header>
+
+          {showBar && (
+            <div className="recipe-form-stickybar">
+              <p className="recipe-form-stickybar-title">{saved ? 'Edit recipe' : 'New recipe'}</p>
+              <div className="recipe-form-actions">
+                <ActionButtons
+                  isPublished={isPublished}
+                  saving={saving}
+                  onDraft={() => save(false)}
+                />
+              </div>
+            </div>
+          )}
 
           {formErrors.length > 0 && (
             <div className="recipe-form-alert" role="alert">
@@ -426,7 +462,11 @@ export default function RecipeForm({ recipe: saved = null }) {
                   if (options.length === 0) return null;
                   return (
                     <div key={type} className="recipe-form-chip-group">
-                      <p className="recipe-form-group-label">{label}</p>
+                      <div className="recipe-form-group-header">
+                        <p className="recipe-form-group-label">{label}</p>
+                        {/* Needed to publish (backend: assertCategories) */}
+                        {type === 'meal' && <p className="recipe-form-required">Required</p>}
+                      </div>
                       <div className="recipe-form-chips">
                         {options.map((category) => {
                           const selected = form.categoryIds.includes(category.id);
@@ -484,6 +524,33 @@ export default function RecipeForm({ recipe: saved = null }) {
           </div>
         </form>
       </main>
+    </>
+  );
+}
+
+// Save draft / Publish (or Unpublish / Update recipe), in the header and in the sticky bar.
+// The main button submits the form, so Enter in a field does the same.
+function ActionButtons({ isPublished, saving, onDraft }) {
+  return (
+    <>
+      <button
+        type="button"
+        className="recipe-form-button"
+        onClick={onDraft}
+        disabled={saving !== null}
+      >
+        {isPublished && (saving === 'draft' ? 'Unpublishing…' : 'Unpublish')}
+        {!isPublished && (saving === 'draft' ? 'Saving…' : 'Save draft')}
+      </button>
+      <button
+        type="submit"
+        className="recipe-form-button recipe-form-button-primary"
+        disabled={saving !== null}
+      >
+        <img src={checkIcon} width="17" height="17" alt="" />
+        {isPublished && (saving === 'publish' ? 'Updating…' : 'Update recipe')}
+        {!isPublished && (saving === 'publish' ? 'Publishing…' : 'Publish')}
+      </button>
     </>
   );
 }

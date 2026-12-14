@@ -183,6 +183,16 @@ export default function RecipeList({ showAll = false }) {
   const selectedDiets = diets.filter((c) => isSelected(c.slug));
   const allActive = !filters.category.some((slug) => typeOf(slug) !== 'diet');
 
+  // Several difficulties add up (recipes with any of them). Always in the order easy, medium,
+  // hard, so the same choice gives the same URL. All three are the same as none.
+  const toggleDifficulty = (level) => {
+    const chosen = filters.difficulty.includes(level)
+      ? filters.difficulty.filter((d) => d !== level)
+      : [...filters.difficulty, level];
+    const next = DIFFICULTIES.filter((d) => chosen.includes(d));
+    changeFilters({ difficulty: next.length === DIFFICULTIES.length ? [] : next });
+  };
+
   const setLiked = (id, isLiked) =>
     setLoaded((current) =>
       current?.recipes
@@ -233,8 +243,8 @@ export default function RecipeList({ showAll = false }) {
     },
     {
       label: 'Beginner-friendly',
-      active: filters.difficulty === 'easy',
-      apply: () => changeFilters({ difficulty: filters.difficulty === 'easy' ? '' : 'easy' }),
+      active: filters.difficulty.includes('easy'),
+      apply: () => toggleDifficulty('easy'),
     },
   ].filter(Boolean);
 
@@ -315,27 +325,42 @@ export default function RecipeList({ showAll = false }) {
             </FilterMenu>
             <FilterMenu
               icon={slidersIcon}
-              label={filters.difficulty ? capitalize(filters.difficulty) : 'Difficulty'}
-              active={Boolean(filters.difficulty)}
+              label={
+                filters.difficulty.length
+                  ? DIFFICULTIES.filter((d) => filters.difficulty.includes(d))
+                      .map(capitalize)
+                      .join(' + ')
+                  : 'Difficulty'
+              }
+              active={filters.difficulty.length > 0}
             >
-              {(close) =>
-                [['', 'Any difficulty'], ...DIFFICULTIES.map((d) => [d, capitalize(d)])].map(
-                  ([value, text]) => (
+              {/* Several can be chosen, so the menu stays open; "Any" clears and closes */}
+              {(close) => (
+                <>
+                  <button
+                    type="button"
+                    className="recipe-list-menu-option"
+                    aria-pressed={filters.difficulty.length === 0}
+                    onClick={() => {
+                      changeFilters({ difficulty: [] });
+                      close();
+                    }}
+                  >
+                    Any difficulty
+                  </button>
+                  {DIFFICULTIES.map((level) => (
                     <button
-                      key={text}
+                      key={level}
                       type="button"
                       className="recipe-list-menu-option"
-                      aria-pressed={filters.difficulty === value}
-                      onClick={() => {
-                        changeFilters({ difficulty: value });
-                        close();
-                      }}
+                      aria-pressed={filters.difficulty.includes(level)}
+                      onClick={() => toggleDifficulty(level)}
                     >
-                      {text}
+                      {capitalize(level)}
                     </button>
-                  ),
-                )
-              }
+                  ))}
+                </>
+              )}
             </FilterMenu>
           </div>
         </div>

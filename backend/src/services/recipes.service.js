@@ -55,7 +55,8 @@ function listConditions({ search, category, difficulty, maxTime, author }) {
   // Only published, public recipes show up in lists, also for logged-in users
   const conditions = [Prisma.sql`r.published_at IS NOT NULL`, Prisma.sql`r.visibility = 'public'`];
   if (search) conditions.push(Prisma.sql`r.title ILIKE ${`%${escapeLike(search)}%`}`);
-  if (difficulty) conditions.push(Prisma.sql`r.difficulty = ${difficulty}`);
+  // Several difficulties: any of them (unlike categories, a recipe has only one)
+  if (difficulty.length > 0) conditions.push(Prisma.sql`r.difficulty = ANY(${difficulty})`);
   if (author) conditions.push(Prisma.sql`r.author_id = ${author}::uuid`);
   if (maxTime !== undefined) {
     // Same total as totalMinutes in the response; recipes without any time are left out
@@ -162,12 +163,22 @@ export async function getRecipe(id, userId) {
   };
 }
 
-// Unknown category ids are a client mistake, so they count as a validation error
-async function assertCategoriesExist(categoryIds, db = prisma) {
-  const found = await db.category.count({ where: { id: { in: categoryIds } } });
-  if (found !== categoryIds.length) {
+// Unknown category ids are a client mistake, so they count as a validation error.
+// A published recipe also needs a meal (breakfast, lunch, ...), so it shows up under the meal
+// chips of the recipe list. Diets and dishes stay optional. Drafts need neither.
+async function assertCategories(categoryIds, published, db = prisma) {
+  const found = await db.category.findMany({
+    where: { id: { in: categoryIds } },
+    select: { type: true },
+  });
+  if (found.length !== categoryIds.length) {
     throw new AppError('Validation failed', 400, [
       { field: 'categoryIds', message: 'Unknown category' },
+    ]);
+  }
+  if (published && !found.some((c) => c.type === 'meal')) {
+    throw new AppError('Validation failed', 400, [
+      { field: 'categoryIds', message: 'Choose a meal to publish' },
     ]);
   }
 }
@@ -206,7 +217,7 @@ async function saveIngredients(tx, recipeId, ingredientSections) {
 export async function createRecipe(authorId, data) {
   const { categoryIds, ingredientSections, steps, publish, ...fields } = data;
   const uniqueCategoryIds = [...new Set(categoryIds)];
-  await assertCategoriesExist(uniqueCategoryIds);
+  await assertCategories(uniqueCategoryIds, publish);
 
   const id = await prisma.$transaction(async (tx) => {
     const recipe = await tx.recipe.create({
@@ -257,7 +268,7 @@ export async function updateRecipe(id, userId, data) {
     if (missing.length > 0) throw new AppError('Validation failed', 400, missing);
 
     const uniqueCategoryIds = [...new Set(categoryIds)];
-    await assertCategoriesExist(uniqueCategoryIds, tx);
+    await assertCategories(uniqueCategoryIds, published, tx);
 
     // Ingredients first: they point to the sections
     await tx.ingredient.deleteMany({ where: { recipeId: id } });

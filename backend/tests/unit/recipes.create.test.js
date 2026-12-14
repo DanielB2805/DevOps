@@ -4,8 +4,9 @@ import app from '../../src/app.js';
 import { prisma } from '../../src/config/prisma.js';
 import { UNKNOWN_UUID, bearer, createUser } from './helpers.js';
 
-// Everything that publishing needs (docs/API.md, POST /recipes)
-const complete = {
+// Everything that publishing needs (docs/API.md, POST /recipes), except the meal category:
+// that one only exists per test, see `complete` below
+const recipeFields = {
   title: 'Spicy Garlic Udon',
   description: 'Chewy noodles in a quick chili-garlic sauce.',
   coverUrl: '/uploads/recipes/udon.webp',
@@ -33,6 +34,8 @@ const complete = {
 
 let author;
 let other;
+let lunch; // a meal: publishing needs one
+let complete;
 
 const post = (body, user = author) =>
   request(app).post('/api/recipes').set(bearer(user)).send(body);
@@ -42,6 +45,8 @@ const recipeCount = () => prisma.recipe.count();
 beforeEach(async () => {
   author = await createUser();
   other = await createUser();
+  lunch = await prisma.category.create({ data: { name: 'Lunch', slug: 'lunch', type: 'meal' } });
+  complete = { ...recipeFields, categoryIds: [lunch.id] };
 });
 
 describe('POST /api/recipes (C-10): access', () => {
@@ -172,6 +177,45 @@ describe('POST /api/recipes (C-10): publishing', () => {
     expect((await request(app).get(`/api/recipes/${body.id}`).set(bearer(author))).status).toBe(
       200,
     );
+  });
+});
+
+describe('POST /api/recipes: a meal is required to publish', () => {
+  const MEAL_MISSING = [{ field: 'categoryIds', message: 'Choose a meal to publish' }];
+
+  it('returns 400 when publishing without any category, and saves nothing', async () => {
+    const res = await post({ ...complete, categoryIds: [], publish: true });
+    expect(res.status).toBe(400);
+    expect(res.body.error.details).toEqual(MEAL_MISSING);
+    expect(await recipeCount()).toBe(0);
+  });
+
+  it('does not count diets and dishes as a meal', async () => {
+    const vegan = await prisma.category.create({
+      data: { name: 'Vegan', slug: 'vegan', type: 'diet' },
+    });
+    const soup = await prisma.category.create({
+      data: { name: 'Soup', slug: 'soup', type: 'dish' },
+    });
+    const res = await post({ ...complete, categoryIds: [vegan.id, soup.id], publish: true });
+    expect(res.status).toBe(400);
+    expect(res.body.error.details).toEqual(MEAL_MISSING);
+    expect(await recipeCount()).toBe(0);
+  });
+
+  it('publishes with a meal, with or without diets and dishes', async () => {
+    const vegan = await prisma.category.create({
+      data: { name: 'Vegan', slug: 'vegan', type: 'diet' },
+    });
+    const res = await post({ ...complete, categoryIds: [vegan.id, lunch.id], publish: true });
+    expect(res.status).toBe(201);
+    expect(res.body.categories.map((c) => c.slug).sort()).toEqual(['lunch', 'vegan']);
+  });
+
+  it('saves a draft without a meal', async () => {
+    const res = await post({ ...complete, categoryIds: [], publish: false });
+    expect(res.status).toBe(201);
+    expect(res.body.publishedAt).toBeNull();
   });
 });
 

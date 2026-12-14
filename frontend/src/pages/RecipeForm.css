@@ -115,6 +115,48 @@
   outline-offset: 2px;
 }
 
+/* Same buttons, fixed at the top once the header is scrolled away */
+.recipe-form-stickybar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 76px;
+  border-bottom: 1px solid var(--recipe-form-border);
+  background: var(--recipe-form-bg);
+  box-shadow: 0 6px 18px rgba(56, 43, 27, 0.08);
+  animation: recipe-form-stickybar-in 0.15s ease-out;
+}
+
+.recipe-form-stickybar-title {
+  overflow: hidden;
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recipe-form-stickybar .recipe-form-actions {
+  flex-shrink: 0;
+}
+
+@keyframes recipe-form-stickybar-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-form-stickybar {
+    animation: none;
+  }
+}
+
 .recipe-form-alert {
   margin-bottom: 22px;
   padding: 16px 20px;
@@ -269,6 +311,13 @@
 .recipe-form-group-label {
   font-size: 12px;
   font-weight: 800;
+}
+
+.recipe-form-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .recipe-form-chips {
@@ -589,7 +638,8 @@
   justify-content: space-between;
 }
 
-.recipe-form-photo-header p {
+.recipe-form-photo-header p,
+.recipe-form-required {
   font-size: 11px;
   font-weight: 800;
   color: var(--recipe-form-accent);
@@ -687,11 +737,28 @@
   .recipe-form-layout {
     grid-template-columns: 1fr;
   }
+
+  .recipe-form-stickybar {
+    padding: 10px 32px;
+  }
 }
 
 @media (max-width: 600px) {
   .recipe-form-page {
     padding: 0 16px 48px;
+  }
+
+  /* Phones: only the two buttons, side by side over the full width */
+  .recipe-form-stickybar {
+    padding: 10px 16px;
+  }
+
+  .recipe-form-stickybar-title {
+    display: none;
+  }
+
+  .recipe-form-stickybar .recipe-form-actions {
+    flex-shrink: 1;
   }
 
   .recipe-form-title {

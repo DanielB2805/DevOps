@@ -663,6 +663,7 @@ Validation:
 | `servings`                   | Optional, integer ≥ 1 | Required, integer ≥ 1                |
 | `difficulty`                 | Optional              | Required, `easy` / `medium` / `hard` |
 | `visibility`                 | Default `public`      | `public` / `private`                 |
+| `categoryIds`                | Optional              | At least 1 category of type `meal`   |
 | `ingredient.name`            | Required, max 200     | Required, max 200                    |
 | `ingredient.unit`            | Optional, max 20      | Optional, max 20                     |
 | `ingredient.quantity`        | Optional, number > 0  | Optional, number > 0                 |

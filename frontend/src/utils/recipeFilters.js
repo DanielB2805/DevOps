@@ -1,5 +1,5 @@
 // Filters of the recipe lists (C-21). The URL is the single source of truth, so filters survive
-// a reload, the back button and shared links: ?search=pasta&category=dinner,vegan&maxTime=30
+// a reload, the back button and shared links: ?search=pasta&category=dinner,vegan&difficulty=easy,medium
 
 // Pages that show the recipe list; the navbar search filters them while typing
 export const LIST_PATHS = ['/', '/recipes'];
@@ -11,20 +11,22 @@ export function readFilters(params) {
   return {
     search: params.get('search') ?? '',
     category: (params.get('category') ?? '').split(',').filter(Boolean),
-    difficulty: params.get('difficulty') ?? '',
+    difficulty: (params.get('difficulty') ?? '').split(',').filter(Boolean),
     maxTime: params.get('maxTime') ?? '',
   };
 }
 
 export const hasFilters = (filters) =>
-  Boolean(filters.search || filters.category.length || filters.difficulty || filters.maxTime);
+  Boolean(
+    filters.search || filters.category.length || filters.difficulty.length || filters.maxTime,
+  );
 
 // Query parameters for GET /recipes, without the empty ones (docs/API.md)
 export function toApiParams(filters) {
   const params = {};
   if (filters.search) params.search = filters.search;
   if (filters.category.length) params.category = filters.category.join(',');
-  if (filters.difficulty) params.difficulty = filters.difficulty;
+  if (filters.difficulty.length) params.difficulty = filters.difficulty.join(',');
   if (filters.maxTime) params.maxTime = filters.maxTime;
   return params;
 }

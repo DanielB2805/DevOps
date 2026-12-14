@@ -55,7 +55,8 @@ function listConditions({ search, category, difficulty, maxTime, author }) {
   // Only published, public recipes show up in lists, also for logged-in users
   const conditions = [Prisma.sql`r.published_at IS NOT NULL`, Prisma.sql`r.visibility = 'public'`];
   if (search) conditions.push(Prisma.sql`r.title ILIKE ${`%${escapeLike(search)}%`}`);
-  if (difficulty) conditions.push(Prisma.sql`r.difficulty = ${difficulty}`);
+  // Several difficulties: any of them (unlike categories, a recipe has only one)
+  if (difficulty.length > 0) conditions.push(Prisma.sql`r.difficulty = ANY(${difficulty})`);
   if (author) conditions.push(Prisma.sql`r.author_id = ${author}::uuid`);
   if (maxTime !== undefined) {
     // Same total as totalMinutes in the response; recipes without any time are left out

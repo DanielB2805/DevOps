@@ -11,6 +11,8 @@ import * as ctrl from '../controllers/recipes.controller.js';
 
 const router = Router();
 
+const DIFFICULTIES = ['easy', 'medium', 'hard'];
+
 // An empty query value (?difficulty=) counts as "not set", like a missing one
 const optionalParam = (schema) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
@@ -32,7 +34,19 @@ const listSchema = z.object({
         ),
       ])
       .pipe(z.array(z.string().max(50)).max(10, 'At most 10 categories')),
-    difficulty: optionalParam(z.enum(['easy', 'medium', 'hard'])),
+    // One or more: "easy,medium" -> ['easy', 'medium'] (recipes with any of them)
+    difficulty: optionalParam(z.string().max(50))
+      .transform((value) => [
+        ...new Set(
+          (value ?? '')
+            .split(',')
+            .map((d) => d.trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      ])
+      .refine((values) => values.every((d) => DIFFICULTIES.includes(d)), {
+        message: 'Use easy, medium or hard',
+      }),
     maxTime: optionalParam(z.coerce.number().int().min(0).max(10000)),
     author: optionalParam(z.guid('Must be a user id')),
     sort: optionalParam(z.enum(['newest', 'trending', 'popular'])).transform(
@@ -84,7 +98,7 @@ const recipeBodySchema = z.object({
   prepMinutes: z.number().int().min(0).max(10000).nullish(),
   cookMinutes: z.number().int().min(0).max(10000).nullish(),
   servings: z.number().int().min(1).max(1000).nullish(),
-  difficulty: z.enum(['easy', 'medium', 'hard']).nullish(),
+  difficulty: z.enum(DIFFICULTIES).nullish(),
   cookNote: optionalText(2000),
   visibility: z.enum(['public', 'private']).default('public'),
   allowComments: z.boolean().default(true),

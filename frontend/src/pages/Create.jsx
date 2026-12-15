@@ -4,6 +4,7 @@ import hero from '../assets/Create Images/chickenpizza.jpg';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
+import { toggleTheme, useTheme } from '../utils/theme';
 import { getCategories } from '../services/categories';
 
 const NAME_MAX = 100;
@@ -111,7 +112,7 @@ export default function Create() {
   const [passwort, setPasswort] = useState('');
   const [bestaetigung, setBestaetigung] = useState('');
   const [auswahl, setAuswahl] = useState([]); // ids of the chosen diet categories
-  const [dunkel, setDunkel] = useState(false);
+  const dunkel = useTheme() === 'dark'; // the same mode as every other page (utils/theme.js)
   const [diaeten, setDiaeten] = useState(null); // diet categories from the database
   const [fehler, setFehler] = useState({}); // input id -> message
   const [formFehler, setFormFehler] = useState('');
@@ -218,7 +219,7 @@ export default function Create() {
           <button
             type="button"
             className="create-toggle"
-            onClick={() => setDunkel(!dunkel)}
+            onClick={toggleTheme}
             aria-label={dunkel ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             <span className="create-toggle-knob">

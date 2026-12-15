@@ -4,12 +4,13 @@ import hero from '../assets/Login Images/loginimagetest.avif';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
+import { toggleTheme, useTheme } from '../utils/theme';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [passwort, setPassword] = useState('');
   const [zeigePassword, setZeigePassword] = useState(false);
-  const [dunkel, setDunkel] = useState(false);
+  const dunkel = useTheme() === 'dark'; // the same mode as every other page (utils/theme.js)
   const [fehler, setFehler] = useState('');
   const [sendet, setSendet] = useState(false);
 
@@ -62,7 +63,7 @@ export default function Login() {
           <button
             type="button"
             className="login-toggle"
-            onClick={() => setDunkel(!dunkel)}
+            onClick={toggleTheme}
             aria-label={dunkel ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             <span className="login-toggle-knob">
@@ -130,14 +131,10 @@ export default function Login() {
             </div>
 
             <div className="login-field">
-              <div className="login-label-row">
-                <label className="login-label" htmlFor="password">
-                  Password
-                </label>
-                <a className="login-link" href="#">
-                  Forgot password?
-                </a>
-              </div>
+              {/* No "Forgot password?": there is no mail provider to send the reset link */}
+              <label className="login-label" htmlFor="password">
+                Password
+              </label>
               <div className="login-input-wrap">
                 <input
                   className="login-input login-input-with-action"

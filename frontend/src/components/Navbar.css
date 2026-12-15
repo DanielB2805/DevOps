@@ -159,6 +159,35 @@
   color: var(--nav-accent);
 }
 
+/* Light / dark mode switch, between the search and "Share a recipe" */
+.navbar-theme {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--nav-text);
+  background: #fffcf5;
+  border: 1px solid var(--nav-border);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.navbar-theme:hover {
+  color: var(--nav-accent);
+  border-color: var(--nav-accent);
+}
+
+.navbar-theme:focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 2px;
+}
+
 .navbar-signin,
 .navbar-signup,
 .navbar-share {

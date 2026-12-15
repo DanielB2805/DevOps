@@ -897,5 +897,1154 @@
     ],
     "steps": [],
     "createdAt": "2026-10-18T07:45:00Z"
+  },
+  {
+    "id": "4f7a2c9e-1b3d-4e5f-8a6c-2d9e0f1a3b5c",
+    "title": "Sauerbraten with Potato Dumplings",
+    "description": "Beef marinated for three days in wine and vinegar, braised until tender and served with a sweet and sour gravy.",
+    "coverUrl": "/uploads/recipes/s4u3rb.webp",
+    "prepMinutes": 30,
+    "cookMinutes": 180,
+    "totalMinutes": 210,
+    "servings": 6,
+    "difficulty": "hard",
+    "visibility": "public",
+    "categories": [{ "id": 3, "name": "Dinner", "slug": "dinner", "type": "meal" }],
+    "author": {
+      "id": "2d4e6f80-1a3c-4e5b-8d7f-9a0b1c2d3e4f",
+      "firstName": "Jonas",
+      "lastName": "Weber",
+      "avatarUrl": null
+    },
+    "stats": { "likes": 76, "comments": 9 },
+    "isLiked": false,
+    "publishedAt": "2026-10-19T18:30:00Z",
+    "updatedAt": "2026-10-19T18:30:00Z",
+    "cookNote": "Start three days ahead: the beef needs the time in the marinade to become tender.",
+    "allowComments": true,
+    "ingredientSections": [
+      {
+        "id": null,
+        "title": null,
+        "position": 0,
+        "ingredients": [
+          {
+            "id": 65,
+            "position": 0,
+            "quantity": 1.5,
+            "unit": "kg",
+            "name": "beef roast",
+            "note": "silverside or topside"
+          },
+          {
+            "id": 66,
+            "position": 1,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "clarified butter",
+            "note": null
+          },
+          { "id": 67, "position": 2, "quantity": 1, "unit": "tsp", "name": "salt", "note": null }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "For the marinade",
+        "position": 1,
+        "ingredients": [
+          {
+            "id": 68,
+            "position": 0,
+            "quantity": 500,
+            "unit": "ml",
+            "name": "red wine",
+            "note": null
+          },
+          {
+            "id": 69,
+            "position": 1,
+            "quantity": 250,
+            "unit": "ml",
+            "name": "red wine vinegar",
+            "note": null
+          },
+          { "id": 70, "position": 2, "quantity": 250, "unit": "ml", "name": "water", "note": null },
+          {
+            "id": 71,
+            "position": 3,
+            "quantity": 2,
+            "unit": null,
+            "name": "onions",
+            "note": "sliced"
+          },
+          {
+            "id": 72,
+            "position": 4,
+            "quantity": 1,
+            "unit": null,
+            "name": "carrot",
+            "note": "sliced"
+          },
+          {
+            "id": 73,
+            "position": 5,
+            "quantity": 2,
+            "unit": null,
+            "name": "bay leaves",
+            "note": null
+          },
+          {
+            "id": 74,
+            "position": 6,
+            "quantity": 5,
+            "unit": null,
+            "name": "juniper berries",
+            "note": "crushed"
+          },
+          { "id": 75, "position": 7, "quantity": 5, "unit": null, "name": "cloves", "note": null },
+          {
+            "id": 76,
+            "position": 8,
+            "quantity": 1,
+            "unit": "tsp",
+            "name": "black peppercorns",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "title": "For the gravy and to serve",
+        "position": 2,
+        "ingredients": [
+          {
+            "id": 77,
+            "position": 0,
+            "quantity": 50,
+            "unit": "g",
+            "name": "gingerbread",
+            "note": "crumbled"
+          },
+          {
+            "id": 78,
+            "position": 1,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "raisins",
+            "note": null
+          },
+          { "id": 79, "position": 2, "quantity": 1, "unit": "tbsp", "name": "sugar", "note": null },
+          {
+            "id": 80,
+            "position": 3,
+            "quantity": 12,
+            "unit": null,
+            "name": "potato dumplings",
+            "note": "ready-made"
+          },
+          {
+            "id": 81,
+            "position": 4,
+            "quantity": 1,
+            "unit": "jar",
+            "name": "red cabbage",
+            "note": null
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": 23,
+        "position": 1,
+        "title": "Marinate the beef",
+        "description": "Bring all marinade ingredients to the boil, let them cool and pour them over the beef. Cover and keep it in the fridge for 3 days, turning it once a day."
+      },
+      {
+        "id": 24,
+        "position": 2,
+        "title": "Sear the meat",
+        "description": "Take the beef out, pat it dry and season with salt. Brown it on all sides in the clarified butter in a heavy pot."
+      },
+      {
+        "id": 25,
+        "position": 3,
+        "title": "Braise",
+        "description": "Strain the marinade, pour half of it over the meat and add the vegetables. Cover and braise on low heat for about 3 hours, adding more marinade when needed."
+      },
+      {
+        "id": 26,
+        "position": 4,
+        "title": "Make the gravy",
+        "description": "Take out the meat and keep it warm. Strain the braising liquid, stir in gingerbread, raisins and sugar and simmer until the gravy thickens."
+      },
+      {
+        "id": 27,
+        "position": 5,
+        "title": "Serve",
+        "description": "Cook the dumplings as written on the pack and warm the red cabbage. Slice the beef and serve it with gravy, dumplings and red cabbage."
+      }
+    ],
+    "createdAt": "2026-10-19T18:00:00Z"
+  },
+  {
+    "id": "6b8d0f2a-3c5e-4a7b-9d1f-4e6a8c0b2d4f",
+    "title": "Potato Pancakes with Apple Sauce",
+    "description": "Crispy fried potato pancakes with cold apple sauce. A favourite at every German Christmas market.",
+    "coverUrl": "/uploads/recipes/p0t4tp.webp",
+    "prepMinutes": 20,
+    "cookMinutes": 20,
+    "totalMinutes": 40,
+    "servings": 4,
+    "difficulty": "easy",
+    "visibility": "public",
+    "categories": [
+      { "id": 2, "name": "Lunch", "slug": "lunch", "type": "meal" },
+      { "id": 5, "name": "Vegetarian", "slug": "vegetarian", "type": "diet" }
+    ],
+    "author": {
+      "id": "8c7b6a59-4d3e-4f2a-b1c0-d9e8f7a6b5c4",
+      "firstName": "Mia",
+      "lastName": "Schulz",
+      "avatarUrl": "/uploads/avatars/m1a5c7.webp"
+    },
+    "stats": { "likes": 143, "comments": 17 },
+    "isLiked": false,
+    "publishedAt": "2026-10-20T12:15:00Z",
+    "updatedAt": "2026-10-20T12:15:00Z",
+    "cookNote": "Squeeze the grated potatoes really dry, otherwise the pancakes will not get crispy.",
+    "allowComments": true,
+    "ingredientSections": [
+      {
+        "id": null,
+        "title": null,
+        "position": 0,
+        "ingredients": [
+          {
+            "id": 82,
+            "position": 0,
+            "quantity": 1,
+            "unit": "kg",
+            "name": "floury potatoes",
+            "note": "peeled"
+          },
+          { "id": 83, "position": 1, "quantity": 1, "unit": null, "name": "onion", "note": null },
+          { "id": 84, "position": 2, "quantity": 2, "unit": null, "name": "eggs", "note": null },
+          { "id": 85, "position": 3, "quantity": 3, "unit": "tbsp", "name": "flour", "note": null },
+          { "id": 86, "position": 4, "quantity": 1, "unit": "tsp", "name": "salt", "note": null },
+          {
+            "id": 87,
+            "position": 5,
+            "quantity": null,
+            "unit": null,
+            "name": "nutmeg",
+            "note": "a pinch"
+          },
+          {
+            "id": 88,
+            "position": 6,
+            "quantity": 100,
+            "unit": "ml",
+            "name": "vegetable oil",
+            "note": "for frying"
+          },
+          {
+            "id": 89,
+            "position": 7,
+            "quantity": 400,
+            "unit": "g",
+            "name": "apple sauce",
+            "note": "to serve"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": 28,
+        "position": 1,
+        "title": "Grate",
+        "description": "Finely grate the potatoes and the onion. Put them in a clean kitchen towel and squeeze out as much liquid as you can."
+      },
+      {
+        "id": 29,
+        "position": 2,
+        "title": "Mix",
+        "description": "Mix the potatoes with eggs, flour, salt and nutmeg."
+      },
+      {
+        "id": 30,
+        "position": 3,
+        "title": "Fry",
+        "description": "Heat the oil in a large pan. Add 2 tablespoons of the mixture per pancake, press it flat and fry for 3 to 4 minutes on each side until golden brown."
+      },
+      {
+        "id": 31,
+        "position": 4,
+        "title": "Serve",
+        "description": "Drain the pancakes on kitchen paper and serve them hot with the apple sauce."
+      }
+    ],
+    "createdAt": "2026-10-20T11:45:00Z"
+  },
+  {
+    "id": "8d0f2b4c-5e7a-4c9d-a1b3-6f8a0c2e4b6d",
+    "title": "Apple Strudel",
+    "description": "Thin crisp pastry rolled around apples, raisins and cinnamon. Best warm with vanilla sauce.",
+    "coverUrl": "/uploads/recipes/4ppl3s.webp",
+    "prepMinutes": 40,
+    "cookMinutes": 40,
+    "totalMinutes": 80,
+    "servings": 8,
+    "difficulty": "medium",
+    "visibility": "public",
+    "categories": [
+      { "id": 4, "name": "Dessert", "slug": "dessert", "type": "meal" },
+      { "id": 5, "name": "Vegetarian", "slug": "vegetarian", "type": "diet" }
+    ],
+    "author": {
+      "id": "6f1c2a9e-3b7d-4c1a-9f2e-8a5b4c3d2e1f",
+      "firstName": "Lena",
+      "lastName": "Hofer",
+      "avatarUrl": "/uploads/avatars/a1b2c3.webp"
+    },
+    "stats": { "likes": 198, "comments": 22 },
+    "isLiked": false,
+    "publishedAt": "2026-10-21T15:00:00Z",
+    "updatedAt": "2026-10-21T15:00:00Z",
+    "cookNote": "Toast the breadcrumbs in butter first: they soak up the apple juice so the pastry stays crisp.",
+    "allowComments": true,
+    "ingredientSections": [
+      {
+        "id": null,
+        "title": null,
+        "position": 0,
+        "ingredients": [
+          {
+            "id": 90,
+            "position": 0,
+            "quantity": 6,
+            "unit": "slices",
+            "name": "filo pastry",
+            "note": null
+          },
+          {
+            "id": 91,
+            "position": 1,
+            "quantity": 60,
+            "unit": "g",
+            "name": "butter",
+            "note": "melted"
+          },
+          {
+            "id": 92,
+            "position": 2,
+            "quantity": 1,
+            "unit": "tbsp",
+            "name": "icing sugar",
+            "note": "to dust"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "title": "For the filling",
+        "position": 1,
+        "ingredients": [
+          {
+            "id": 93,
+            "position": 0,
+            "quantity": 1,
+            "unit": "kg",
+            "name": "tart apples",
+            "note": "peeled and thinly sliced"
+          },
+          { "id": 94, "position": 1, "quantity": 80, "unit": "g", "name": "sugar", "note": null },
+          {
+            "id": 95,
+            "position": 2,
+            "quantity": 1,
+            "unit": "tsp",
+            "name": "cinnamon",
+            "note": null
+          },
+          { "id": 96, "position": 3, "quantity": 50, "unit": "g", "name": "raisins", "note": null },
+          {
+            "id": 97,
+            "position": 4,
+            "quantity": 1,
+            "unit": "tbsp",
+            "name": "lemon juice",
+            "note": null
+          },
+          {
+            "id": 98,
+            "position": 5,
+            "quantity": 50,
+            "unit": "g",
+            "name": "breadcrumbs",
+            "note": null
+          },
+          {
+            "id": 99,
+            "position": 6,
+            "quantity": 30,
+            "unit": "g",
+            "name": "butter",
+            "note": "for the breadcrumbs"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": 32,
+        "position": 1,
+        "title": "Make the filling",
+        "description": "Toast the breadcrumbs in the butter until golden. Mix the apples with sugar, cinnamon, raisins and lemon juice."
+      },
+      {
+        "id": 33,
+        "position": 2,
+        "title": "Layer the pastry",
+        "description": "Lay the filo sheets on a kitchen towel, each one slightly overlapping, and brush every sheet with melted butter."
+      },
+      {
+        "id": 34,
+        "position": 3,
+        "title": "Roll",
+        "description": "Scatter the breadcrumbs over the pastry, spread the apples on top and roll it up with the help of the towel."
+      },
+      {
+        "id": 35,
+        "position": 4,
+        "title": "Bake",
+        "description": "Place the strudel on a lined baking tray with the seam underneath, brush it with butter and bake at 190 °C for about 40 minutes."
+      },
+      {
+        "id": 36,
+        "position": 5,
+        "title": "Serve",
+        "description": "Let it cool a little, dust with icing sugar and serve warm."
+      }
+    ],
+    "createdAt": "2026-10-21T14:30:00Z"
+  },
+  {
+    "id": "0f2b4d6e-7a9c-4e1f-b3d5-8a0c2e4f6b8a",
+    "title": "Königsberg Meatballs in Caper Sauce",
+    "description": "Soft meatballs simmered in stock and served in a creamy white sauce with capers and lemon.",
+    "coverUrl": "/uploads/recipes/k0n1gs.webp",
+    "prepMinutes": 25,
+    "cookMinutes": 30,
+    "totalMinutes": 55,
+    "servings": 4,
+    "difficulty": "medium",
+    "visibility": "public",
+    "categories": [{ "id": 3, "name": "Dinner", "slug": "dinner", "type": "meal" }],
+    "author": {
+      "id": "2d4e6f80-1a3c-4e5b-8d7f-9a0b1c2d3e4f",
+      "firstName": "Jonas",
+      "lastName": "Weber",
+      "avatarUrl": null
+    },
+    "stats": { "likes": 41, "comments": 4 },
+    "isLiked": false,
+    "publishedAt": "2026-10-22T18:00:00Z",
+    "updatedAt": "2026-10-22T18:00:00Z",
+    "cookNote": "Only let the meatballs simmer gently. If the water boils hard, they get firm.",
+    "allowComments": true,
+    "ingredientSections": [
+      {
+        "id": 15,
+        "title": "For the meatballs",
+        "position": 0,
+        "ingredients": [
+          {
+            "id": 100,
+            "position": 0,
+            "quantity": 500,
+            "unit": "g",
+            "name": "minced beef",
+            "note": null
+          },
+          {
+            "id": 101,
+            "position": 1,
+            "quantity": 1,
+            "unit": null,
+            "name": "bread roll",
+            "note": "from the day before, soaked in water"
+          },
+          {
+            "id": 102,
+            "position": 2,
+            "quantity": 1,
+            "unit": null,
+            "name": "onion",
+            "note": "finely diced"
+          },
+          { "id": 103, "position": 3, "quantity": 1, "unit": null, "name": "egg", "note": null },
+          {
+            "id": 104,
+            "position": 4,
+            "quantity": 2,
+            "unit": null,
+            "name": "anchovy fillets",
+            "note": "finely chopped"
+          },
+          {
+            "id": 105,
+            "position": 5,
+            "quantity": 1,
+            "unit": "l",
+            "name": "beef stock",
+            "note": null
+          },
+          {
+            "id": 106,
+            "position": 6,
+            "quantity": 1,
+            "unit": null,
+            "name": "bay leaf",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "title": "For the sauce",
+        "position": 1,
+        "ingredients": [
+          { "id": 107, "position": 0, "quantity": 30, "unit": "g", "name": "butter", "note": null },
+          { "id": 108, "position": 1, "quantity": 30, "unit": "g", "name": "flour", "note": null },
+          {
+            "id": 109,
+            "position": 2,
+            "quantity": 100,
+            "unit": "ml",
+            "name": "cream",
+            "note": null
+          },
+          {
+            "id": 110,
+            "position": 3,
+            "quantity": 3,
+            "unit": "tbsp",
+            "name": "capers",
+            "note": null
+          },
+          {
+            "id": 111,
+            "position": 4,
+            "quantity": 1,
+            "unit": "tbsp",
+            "name": "lemon juice",
+            "note": null
+          },
+          {
+            "id": 112,
+            "position": 5,
+            "quantity": 800,
+            "unit": "g",
+            "name": "potatoes",
+            "note": "boiled, to serve"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": 37,
+        "position": 1,
+        "title": "Shape the meatballs",
+        "description": "Squeeze the bread roll well and mix it with beef, onion, egg, anchovies, salt and pepper. Shape 12 meatballs with wet hands."
+      },
+      {
+        "id": 38,
+        "position": 2,
+        "title": "Simmer",
+        "description": "Bring the stock with the bay leaf to the boil, lower the heat and let the meatballs simmer for 15 minutes. Lift them out and keep 500 ml of the stock."
+      },
+      {
+        "id": 39,
+        "position": 3,
+        "title": "Make the sauce",
+        "description": "Melt the butter, stir in the flour and slowly whisk in the stock. Simmer for 5 minutes, then add cream, capers and lemon juice."
+      },
+      {
+        "id": 40,
+        "position": 4,
+        "title": "Serve",
+        "description": "Warm the meatballs in the sauce and serve them with boiled potatoes."
+      }
+    ],
+    "createdAt": "2026-10-22T17:30:00Z"
+  },
+  {
+    "id": "2b4d6f8a-9c1e-4a3b-a5d7-0e2a4c6b8d0f",
+    "title": "German Cheesecake",
+    "description": "Käsekuchen made with quark instead of cream cheese: light, creamy and with a buttery shortcrust base.",
+    "coverUrl": "/uploads/recipes/ch33s3.webp",
+    "prepMinutes": 30,
+    "cookMinutes": 70,
+    "totalMinutes": 100,
+    "servings": 12,
+    "difficulty": "medium",
+    "visibility": "public",
+    "categories": [
+      { "id": 4, "name": "Dessert", "slug": "dessert", "type": "meal" },
+      { "id": 5, "name": "Vegetarian", "slug": "vegetarian", "type": "diet" }
+    ],
+    "author": {
+      "id": "8c7b6a59-4d3e-4f2a-b1c0-d9e8f7a6b5c4",
+      "firstName": "Mia",
+      "lastName": "Schulz",
+      "avatarUrl": "/uploads/avatars/m1a5c7.webp"
+    },
+    "stats": { "likes": 167, "comments": 19 },
+    "isLiked": false,
+    "publishedAt": "2026-10-23T14:00:00Z",
+    "updatedAt": "2026-10-23T14:00:00Z",
+    "cookNote": "Let the cake cool in the switched-off oven with the door slightly open, so the top does not crack.",
+    "allowComments": true,
+    "ingredientSections": [
+      {
+        "id": 17,
+        "title": "For the base",
+        "position": 0,
+        "ingredients": [
+          { "id": 113, "position": 0, "quantity": 200, "unit": "g", "name": "flour", "note": null },
+          { "id": 114, "position": 1, "quantity": 80, "unit": "g", "name": "sugar", "note": null },
+          {
+            "id": 115,
+            "position": 2,
+            "quantity": 100,
+            "unit": "g",
+            "name": "butter",
+            "note": "cold, in cubes"
+          },
+          { "id": 116, "position": 3, "quantity": 1, "unit": null, "name": "egg", "note": null }
+        ]
+      },
+      {
+        "id": 18,
+        "title": "For the filling",
+        "position": 1,
+        "ingredients": [
+          {
+            "id": 117,
+            "position": 0,
+            "quantity": 1,
+            "unit": "kg",
+            "name": "quark",
+            "note": "low-fat"
+          },
+          { "id": 118, "position": 1, "quantity": 180, "unit": "g", "name": "sugar", "note": null },
+          { "id": 119, "position": 2, "quantity": 4, "unit": null, "name": "eggs", "note": null },
+          {
+            "id": 120,
+            "position": 3,
+            "quantity": 40,
+            "unit": "g",
+            "name": "vanilla custard powder",
+            "note": null
+          },
+          {
+            "id": 121,
+            "position": 4,
+            "quantity": 100,
+            "unit": "g",
+            "name": "butter",
+            "note": "melted"
+          },
+          {
+            "id": 122,
+            "position": 5,
+            "quantity": 1,
+            "unit": null,
+            "name": "lemon",
+            "note": "zest only"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": 41,
+        "position": 1,
+        "title": "Make the base",
+        "description": "Knead flour, sugar, butter and egg into a smooth dough. Press it into a greased 26 cm springform tin and push it up the sides by 3 cm."
+      },
+      {
+        "id": 42,
+        "position": 2,
+        "title": "Make the filling",
+        "description": "Whisk quark, sugar, eggs, custard powder, melted butter and lemon zest until smooth, then pour it onto the base."
+      },
+      {
+        "id": 43,
+        "position": 3,
+        "title": "Bake",
+        "description": "Bake at 170 °C for about 70 minutes, until the middle only wobbles a little."
+      },
+      {
+        "id": 44,
+        "position": 4,
+        "title": "Cool",
+        "description": "Switch off the oven and leave the cake inside with the door slightly open for 1 hour. Let it cool completely before you cut it."
+      }
+    ],
+    "createdAt": "2026-10-23T13:30:00Z"
+  },
+  {
+    "id": "4d6f8b0c-1e3a-4c5d-b7f9-2a4c6e8b0d2f",
+    "title": "Lentil Soup",
+    "description": "A thick, warming lentil soup with carrots and potatoes, finished with a splash of vinegar the German way.",
+    "coverUrl": "/uploads/recipes/l3nt1l.webp",
+    "prepMinutes": 15,
+    "cookMinutes": 30,
+    "totalMinutes": 45,
+    "servings": 4,
+    "difficulty": "easy",
+    "visibility": "public",
+    "categories": [
+      { "id": 2, "name": "Lunch", "slug": "lunch", "type": "meal" },
+      { "id": 6, "name": "Vegan", "slug": "vegan", "type": "diet" },
+      { "id": 10, "name": "Soup", "slug": "soup", "type": "dish" }
+    ],
+    "author": {
+      "id": "6f1c2a9e-3b7d-4c1a-9f2e-8a5b4c3d2e1f",
+      "firstName": "Lena",
+      "lastName": "Hofer",
+      "avatarUrl": "/uploads/avatars/a1b2c3.webp"
+    },
+    "stats": { "likes": 52, "comments": 5 },
+    "isLiked": false,
+    "publishedAt": "2026-10-24T12:00:00Z",
+    "updatedAt": "2026-10-24T12:00:00Z",
+    "cookNote": "The splash of vinegar at the end is the secret: it makes the lentils taste fresh.",
+    "allowComments": true,
+    "ingredientSections": [
+      {
+        "id": null,
+        "title": null,
+        "position": 0,
+        "ingredients": [
+          {
+            "id": 123,
+            "position": 0,
+            "quantity": 250,
+            "unit": "g",
+            "name": "red lentils",
+            "note": "rinsed"
+          },
+          {
+            "id": 124,
+            "position": 1,
+            "quantity": 1,
+            "unit": null,
+            "name": "onion",
+            "note": "diced"
+          },
+          {
+            "id": 125,
+            "position": 2,
+            "quantity": 2,
+            "unit": null,
+            "name": "carrots",
+            "note": "diced"
+          },
+          {
+            "id": 126,
+            "position": 3,
+            "quantity": 2,
+            "unit": null,
+            "name": "potatoes",
+            "note": "peeled and diced"
+          },
+          {
+            "id": 127,
+            "position": 4,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "olive oil",
+            "note": null
+          },
+          {
+            "id": 128,
+            "position": 5,
+            "quantity": 1,
+            "unit": "tbsp",
+            "name": "tomato paste",
+            "note": null
+          },
+          {
+            "id": 129,
+            "position": 6,
+            "quantity": 1.2,
+            "unit": "l",
+            "name": "vegetable stock",
+            "note": null
+          },
+          {
+            "id": 130,
+            "position": 7,
+            "quantity": 1,
+            "unit": "tsp",
+            "name": "dried marjoram",
+            "note": null
+          },
+          {
+            "id": 131,
+            "position": 8,
+            "quantity": 1,
+            "unit": "tbsp",
+            "name": "apple cider vinegar",
+            "note": null
+          },
+          {
+            "id": 132,
+            "position": 9,
+            "quantity": 1,
+            "unit": "bunch",
+            "name": "parsley",
+            "note": "chopped"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": 45,
+        "position": 1,
+        "title": "Soften the vegetables",
+        "description": "Heat the oil in a pot and cook onion, carrots and potatoes for 5 minutes. Stir in the tomato paste."
+      },
+      {
+        "id": 46,
+        "position": 2,
+        "title": "Simmer",
+        "description": "Add lentils, stock and marjoram and simmer for 20 to 25 minutes, until the lentils fall apart."
+      },
+      {
+        "id": 47,
+        "position": 3,
+        "title": "Season and serve",
+        "description": "Blend a third of the soup and stir it back in. Season with salt, pepper and the vinegar and serve with parsley and bread."
+      }
+    ],
+    "createdAt": "2026-10-24T11:30:00Z"
+  },
+  {
+    "id": "6f8b0d2e-3a5c-4e7f-89b1-4c6e8a0d2f4b",
+    "title": "Bratwurst with Sauerkraut",
+    "description": "Pan-fried bratwurst on slowly braised sauerkraut with apple, served with fried potatoes and mustard.",
+    "coverUrl": "/uploads/recipes/br4tw5.webp",
+    "prepMinutes": 10,
+    "cookMinutes": 40,
+    "totalMinutes": 50,
+    "servings": 4,
+    "difficulty": "easy",
+    "visibility": "public",
+    "categories": [{ "id": 3, "name": "Dinner", "slug": "dinner", "type": "meal" }],
+    "author": {
+      "id": "2d4e6f80-1a3c-4e5b-8d7f-9a0b1c2d3e4f",
+      "firstName": "Jonas",
+      "lastName": "Weber",
+      "avatarUrl": null
+    },
+    "stats": { "likes": 88, "comments": 11 },
+    "isLiked": false,
+    "publishedAt": "2026-10-25T19:00:00Z",
+    "updatedAt": "2026-10-25T19:00:00Z",
+    "cookNote": "Do not prick the sausages, otherwise they lose their juice and get dry.",
+    "allowComments": true,
+    "ingredientSections": [
+      {
+        "id": null,
+        "title": null,
+        "position": 0,
+        "ingredients": [
+          {
+            "id": 133,
+            "position": 0,
+            "quantity": 8,
+            "unit": null,
+            "name": "bratwurst",
+            "note": "raw"
+          },
+          {
+            "id": 134,
+            "position": 1,
+            "quantity": 800,
+            "unit": "g",
+            "name": "waxy potatoes",
+            "note": null
+          },
+          {
+            "id": 135,
+            "position": 2,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "butter",
+            "note": null
+          },
+          {
+            "id": 136,
+            "position": 3,
+            "quantity": null,
+            "unit": null,
+            "name": "mustard",
+            "note": "to serve"
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "title": "For the sauerkraut",
+        "position": 1,
+        "ingredients": [
+          {
+            "id": 137,
+            "position": 0,
+            "quantity": 1,
+            "unit": "jar",
+            "name": "sauerkraut",
+            "note": "about 700 g, drained"
+          },
+          {
+            "id": 138,
+            "position": 1,
+            "quantity": 1,
+            "unit": null,
+            "name": "onion",
+            "note": "diced"
+          },
+          {
+            "id": 139,
+            "position": 2,
+            "quantity": 1,
+            "unit": null,
+            "name": "apple",
+            "note": "grated"
+          },
+          {
+            "id": 140,
+            "position": 3,
+            "quantity": 200,
+            "unit": "ml",
+            "name": "apple juice",
+            "note": null
+          },
+          {
+            "id": 141,
+            "position": 4,
+            "quantity": 1,
+            "unit": null,
+            "name": "bay leaf",
+            "note": null
+          },
+          {
+            "id": 142,
+            "position": 5,
+            "quantity": 5,
+            "unit": null,
+            "name": "juniper berries",
+            "note": null
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": 48,
+        "position": 1,
+        "title": "Braise the sauerkraut",
+        "description": "Soften the onion in half of the butter, add sauerkraut, apple, apple juice, bay leaf and juniper berries. Cover and braise on low heat for 30 minutes."
+      },
+      {
+        "id": 49,
+        "position": 2,
+        "title": "Fry the potatoes",
+        "description": "Boil the potatoes in their skins, peel and slice them, then fry them in the rest of the butter until golden."
+      },
+      {
+        "id": 50,
+        "position": 3,
+        "title": "Fry the bratwurst",
+        "description": "Fry the sausages in a pan on medium heat for about 12 minutes, turning them often, until brown on all sides."
+      },
+      {
+        "id": 51,
+        "position": 4,
+        "title": "Serve",
+        "description": "Serve the bratwurst on the sauerkraut with the fried potatoes and mustard."
+      }
+    ],
+    "createdAt": "2026-10-25T18:30:00Z"
+  },
+  {
+    "id": "8b0d2f4a-5c7e-4a9b-91d3-6e8a0c2b4d6f",
+    "title": "Bee Sting Cake",
+    "description": "Bienenstich: soft yeast cake with a crunchy honey almond topping and a vanilla cream filling.",
+    "coverUrl": "/uploads/recipes/b33st1.webp",
+    "prepMinutes": 60,
+    "cookMinutes": 25,
+    "totalMinutes": 85,
+    "servings": 12,
+    "difficulty": "hard",
+    "visibility": "public",
+    "categories": [
+      { "id": 4, "name": "Dessert", "slug": "dessert", "type": "meal" },
+      { "id": 5, "name": "Vegetarian", "slug": "vegetarian", "type": "diet" }
+    ],
+    "author": {
+      "id": "6f1c2a9e-3b7d-4c1a-9f2e-8a5b4c3d2e1f",
+      "firstName": "Lena",
+      "lastName": "Hofer",
+      "avatarUrl": "/uploads/avatars/a1b2c3.webp"
+    },
+    "stats": { "likes": 121, "comments": 13 },
+    "isLiked": false,
+    "publishedAt": "2026-10-26T15:30:00Z",
+    "updatedAt": "2026-10-26T15:30:00Z",
+    "cookNote": "Chill the cream filling well before you spread it, otherwise it runs out at the sides.",
+    "allowComments": true,
+    "ingredientSections": [
+      {
+        "id": 20,
+        "title": "For the dough",
+        "position": 0,
+        "ingredients": [
+          { "id": 143, "position": 0, "quantity": 400, "unit": "g", "name": "flour", "note": null },
+          {
+            "id": 144,
+            "position": 1,
+            "quantity": 7,
+            "unit": "g",
+            "name": "dry yeast",
+            "note": null
+          },
+          { "id": 145, "position": 2, "quantity": 50, "unit": "g", "name": "sugar", "note": null },
+          {
+            "id": 146,
+            "position": 3,
+            "quantity": 200,
+            "unit": "ml",
+            "name": "milk",
+            "note": "lukewarm"
+          },
+          {
+            "id": 147,
+            "position": 4,
+            "quantity": 60,
+            "unit": "g",
+            "name": "butter",
+            "note": "soft"
+          },
+          { "id": 148, "position": 5, "quantity": 1, "unit": null, "name": "egg", "note": null },
+          {
+            "id": 149,
+            "position": 6,
+            "quantity": null,
+            "unit": null,
+            "name": "salt",
+            "note": "a pinch"
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "title": "For the topping",
+        "position": 1,
+        "ingredients": [
+          {
+            "id": 150,
+            "position": 0,
+            "quantity": 100,
+            "unit": "g",
+            "name": "butter",
+            "note": null
+          },
+          { "id": 151, "position": 1, "quantity": 100, "unit": "g", "name": "sugar", "note": null },
+          {
+            "id": 152,
+            "position": 2,
+            "quantity": 2,
+            "unit": "tbsp",
+            "name": "honey",
+            "note": null
+          },
+          { "id": 153, "position": 3, "quantity": 50, "unit": "ml", "name": "cream", "note": null },
+          {
+            "id": 154,
+            "position": 4,
+            "quantity": 200,
+            "unit": "g",
+            "name": "flaked almonds",
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "title": "For the filling",
+        "position": 2,
+        "ingredients": [
+          { "id": 155, "position": 0, "quantity": 500, "unit": "ml", "name": "milk", "note": null },
+          {
+            "id": 156,
+            "position": 1,
+            "quantity": 40,
+            "unit": "g",
+            "name": "vanilla custard powder",
+            "note": null
+          },
+          { "id": 157, "position": 2, "quantity": 80, "unit": "g", "name": "sugar", "note": null },
+          {
+            "id": 158,
+            "position": 3,
+            "quantity": 400,
+            "unit": "ml",
+            "name": "whipping cream",
+            "note": null
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "id": 52,
+        "position": 1,
+        "title": "Make the dough",
+        "description": "Knead all dough ingredients for 5 minutes until smooth. Cover and let it rise in a warm place for 1 hour."
+      },
+      {
+        "id": 53,
+        "position": 2,
+        "title": "Make the topping",
+        "description": "Melt butter, sugar, honey and cream in a pan and let it bubble for 2 minutes. Stir in the almonds and let it cool a little."
+      },
+      {
+        "id": 54,
+        "position": 3,
+        "title": "Bake",
+        "description": "Roll out the dough in a greased 26 cm springform tin, spread the topping over it and let it rise for 15 minutes. Bake at 180 °C for about 25 minutes."
+      },
+      {
+        "id": 55,
+        "position": 4,
+        "title": "Make the filling",
+        "description": "Cook a thick pudding from milk, custard powder and sugar and let it cool completely. Whip the cream and fold it in."
+      },
+      {
+        "id": 56,
+        "position": 5,
+        "title": "Fill the cake",
+        "description": "Cut the cooled cake in half horizontally. Cut the top into 12 pieces, spread the filling on the base and place the pieces on top. Chill for 2 hours."
+      }
+    ],
+    "createdAt": "2026-10-26T15:00:00Z"
   }
 ]

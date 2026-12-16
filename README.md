@@ -6,7 +6,7 @@ This repository contains the DevOps application frontend and backend.
 
 - [Node.js](https://nodejs.org/) 24 or later (the backend loads the generated Prisma client as TypeScript, which older versions can't run). Check with `node -v`; with nvm: `nvm install 24`
 - npm (included with Node.js)
-- [Docker](https://www.docker.com/) with Docker Compose (for the local PostgreSQL database)
+- [Docker](https://www.docker.com/) with Docker Compose (for the local PostgreSQL database) wdawda
 
 ## Installation
 

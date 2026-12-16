@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { emptyIngredient, emptySection } from '../utils/ingredientsForm';
+import { emptyIngredient, emptySection, MAX_INGREDIENT_TEXT } from '../utils/ingredientsForm';
+import CharCount from './CharCount';
 import plusIcon from '../assets/icons/plus.svg';
 import xIcon from '../assets/icons/x.svg';
 
@@ -162,7 +163,7 @@ export default function IngredientsEditor({
                     value={row.name}
                     onChange={(e) => updateRow(section.key, row.key, 'name', e.target.value)}
                     placeholder="Ingredient, e.g. thick udon noodles"
-                    maxLength={200}
+                    maxLength={MAX_INGREDIENT_TEXT}
                     aria-label={`Name of ${label}`}
                   />
                   <input
@@ -171,7 +172,7 @@ export default function IngredientsEditor({
                     value={row.note}
                     onChange={(e) => updateRow(section.key, row.key, 'note', e.target.value)}
                     placeholder="Note, e.g. finely sliced"
-                    maxLength={200}
+                    maxLength={MAX_INGREDIENT_TEXT}
                     aria-label={`Note for ${label}`}
                   />
                   <button
@@ -183,6 +184,8 @@ export default function IngredientsEditor({
                     <img src={xIcon} width="17" height="17" alt="" />
                   </button>
                 </div>
+                <CharCount value={row.name} max={MAX_INGREDIENT_TEXT} label="Ingredient" />
+                <CharCount value={row.note} max={MAX_INGREDIENT_TEXT} label="Note" />
                 {Object.keys(errors).length > 0 && (
                   <p className="recipe-form-error">{Object.values(errors).join(' · ')}</p>
                 )}

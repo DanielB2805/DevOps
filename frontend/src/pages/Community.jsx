@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toggleTheme, useTheme } from '../utils/theme';
 import './Community.css';
 
 export default function Community() {
-  const [dunkel, setDunkel] = useState(false);
+  const dunkel = useTheme() === 'dark'; // the same mode as every other page (utils/theme.js)
 
   return (
     <div className={`community-page ${dunkel ? 'community-dark' : ''}`}>
@@ -21,7 +21,7 @@ export default function Community() {
         <button
           type="button"
           className="community-toggle"
-          onClick={() => setDunkel(!dunkel)}
+          onClick={toggleTheme}
           aria-label={dunkel ? 'Switch to light mode' : 'Switch to dark mode'}
         >
           <span className="community-toggle-knob">

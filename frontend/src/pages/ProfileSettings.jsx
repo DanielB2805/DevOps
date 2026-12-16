@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import AccessibilitySettings from '../components/AccessibilitySettings';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../services/api';
 import { getCategories } from '../services/categories';
@@ -52,6 +53,8 @@ export default function ProfileSettings() {
 
         {/* key: start over with the saved values after a new login */}
         <DetailsForm key={user.id} user={user} />
+
+        <AccessibilitySettings />
       </main>
     </div>
   );

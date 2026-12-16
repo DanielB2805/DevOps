@@ -1,6 +1,11 @@
 // State and helpers for the method part of the recipe form (C-13).
 // Form state: [{ key, title, description }]; the array order is the step order.
 
+// Backend limits (docs/API.md, POST /recipes)
+export const MAX_STEPS = 100;
+export const MAX_STEP_TITLE = 150;
+export const MAX_STEP_DESCRIPTION = 2000;
+
 let lastKey = 0;
 
 export const emptyStep = () => ({ key: `s${++lastKey}`, title: '', description: '' });

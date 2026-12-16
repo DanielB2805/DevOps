@@ -2,6 +2,9 @@
 // Form state: [{ key, title, ingredients: [{ key, quantity, unit, name, note }] }]
 // The first section has no title: ingredients without a section (docs/API.md).
 
+// Backend limit for ingredient.name and ingredient.note (docs/API.md, POST /recipes)
+export const MAX_INGREDIENT_TEXT = 200;
+
 let lastKey = 0;
 const nextKey = () => `k${++lastKey}`;
 

@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toggleTheme, useTheme } from '../utils/theme';
 import './Privacy.css';
 
 export default function Privacy() {
-  const [dunkel, setDunkel] = useState(false);
+  const dunkel = useTheme() === 'dark'; // the same mode as every other page (utils/theme.js)
 
   return (
     <div className={`privacy-page ${dunkel ? 'privacy-dark' : ''}`}>
@@ -21,7 +21,7 @@ export default function Privacy() {
         <button
           type="button"
           className="privacy-toggle"
-          onClick={() => setDunkel(!dunkel)}
+          onClick={toggleTheme}
           aria-label={dunkel ? 'Switch to light mode' : 'Switch to dark mode'}
         >
           <span className="privacy-toggle-knob">

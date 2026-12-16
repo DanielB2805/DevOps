@@ -21,15 +21,12 @@ import {
   getAllUserRecipes,
   getUserProfile,
   unfollowUser,
-  uploadProfileImage,
 } from '../services/users';
 import { likeRecipe, unlikeRecipe } from '../services/likes';
 import { formatDate } from '../utils/recipeFormat';
 import './Profile.css';
 
 const SKELETON_COUNT = 3;
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const COVER_MAX_MB = 5; // backend limit for the cover (users.routes.js)
 
 // /profile: your own profile (login required, see App.jsx).
 // /users/:id: anyone's public profile (B-11), open to guests. Your own id redirects to /profile.
@@ -364,25 +361,23 @@ function ProfilePage({ profileId, isOwn }) {
             </div>
 
             <div className="profile-cover-actions">
+              {/* Cover and profile picture are changed on the settings page */}
               {isOwn ? (
-                <>
-                  <CoverUploadButton onUploaded={refreshProfile} />
-                  <Link to="/settings/profile" className="profile-button profile-button-accent">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 20l4-1 11-11-3-3L5 16z" />
-                    </svg>
-                    Edit profile
-                  </Link>
-                </>
+                <Link to="/settings/profile" className="profile-button profile-button-accent">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M4 20l4-1 11-11-3-3L5 16z" />
+                  </svg>
+                  Edit profile
+                </Link>
               ) : (
                 profile && (
                   <button
@@ -582,7 +577,8 @@ function ProfilePage({ profileId, isOwn }) {
 }
 
 // Recipe cards of one tab, with loading, error and empty states.
-// With `onDelete` (your own recipes) every card gets Edit and Delete buttons underneath.
+// With `onDelete` (your own recipes) every card gets Edit and Delete buttons inside its box,
+// at the bottom. RecipeCard itself stays unchanged: Profile.css merges both into one box.
 function RecipeGrid({ result, onRetry, onLike, onDelete, label, empty }) {
   if (!result) {
     return (
@@ -616,18 +612,23 @@ function RecipeGrid({ result, onRetry, onLike, onDelete, label, empty }) {
         onDelete ? (
           <div key={recipe.id} className="profile-card">
             <RecipeCard recipe={recipe} onLike={onLike} />
+            {!recipe.publishedAt && <span className="profile-card-badge">Draft</span>}
+            {recipe.publishedAt && recipe.visibility === 'private' && (
+              <span className="profile-card-badge">Private</span>
+            )}
             <div className="profile-card-actions">
-              {!recipe.publishedAt && <span className="profile-card-badge">Draft</span>}
-              {recipe.publishedAt && recipe.visibility === 'private' && (
-                <span className="profile-card-badge">Private</span>
-              )}
-              <Link className="profile-card-action" to={`/recipes/${recipe.id}/edit`}>
+              <Link
+                className="profile-card-action"
+                to={`/recipes/${recipe.id}/edit`}
+                aria-label={`Edit ${recipe.title}`}
+              >
                 Edit
               </Link>
               <button
                 type="button"
                 className="profile-card-action profile-card-action-danger"
                 onClick={() => onDelete(recipe)}
+                aria-label={`Delete ${recipe.title}`}
               >
                 Delete
               </button>
@@ -636,78 +637,6 @@ function RecipeGrid({ result, onRetry, onLike, onDelete, label, empty }) {
         ) : (
           <RecipeCard key={recipe.id} recipe={recipe} onLike={onLike} />
         ),
-      )}
-    </div>
-  );
-}
-
-// "Change cover": picks an image and uploads it straight away (POST /users/me/cover).
-// Everything else about the profile is changed on the settings page ("Edit profile").
-function CoverUploadButton({ onUploaded }) {
-  const { updateUser } = useAuth();
-  const input = useRef(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function handleFile(event) {
-    const file = event.target.files[0];
-    event.target.value = ''; // picking the same file again still triggers a change
-    if (!file) return;
-    // Same checks as the backend, so a wrong file fails without waiting for the upload
-    if (!IMAGE_TYPES.includes(file.type))
-      return setError('Please choose a JPG, PNG or WebP image.');
-    if (file.size > COVER_MAX_MB * 1024 * 1024) {
-      return setError(`The image is too large. The maximum is ${COVER_MAX_MB} MB.`);
-    }
-
-    setError('');
-    setBusy(true);
-    try {
-      updateUser(await uploadProfileImage('cover', file)); // { coverUrl }
-      onUploaded();
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="profile-cover-upload">
-      <input
-        ref={input}
-        className="profile-file-input"
-        type="file"
-        accept={IMAGE_TYPES.join(',')}
-        onChange={handleFile}
-        tabIndex={-1}
-        aria-hidden="true"
-      />
-      <button
-        type="button"
-        className="profile-button profile-button-light"
-        onClick={() => input.current.click()}
-        disabled={busy}
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
-        </svg>
-        {busy ? 'Uploading…' : 'Change cover'}
-      </button>
-      {error && (
-        <p className="profile-cover-error" role="alert">
-          {error}
-        </p>
       )}
     </div>
   );

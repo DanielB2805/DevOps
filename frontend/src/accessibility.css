@@ -1,0 +1,22 @@
+/* Accessibility settings (utils/accessibility.js). The classes sit on <html>. */
+
+/* Higher contrast: dark gets darker, light gets lighter, on every page at once.
+   A filter on the root element does not break position: fixed / sticky. */
+.a11y-contrast {
+  filter: contrast(var(--a11y-contrast, 1));
+}
+
+/* Thicker text: a thin outline in the text color around every letter */
+.a11y-bold {
+  -webkit-text-stroke-width: var(--a11y-stroke, 0);
+}
+
+/* Fewer animations: everything happens at once, nothing slides or blinks */
+.a11y-reduce-motion *,
+.a11y-reduce-motion *::before,
+.a11y-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

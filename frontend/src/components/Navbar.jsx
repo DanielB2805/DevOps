@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LIST_PATHS, withFilters } from '../utils/recipeFilters';
+import { toggleTheme, useTheme } from '../utils/theme';
 import './Navbar.css';
 
 const BRAND_NAME = 'Mahlzeit';
@@ -55,6 +56,7 @@ export default function Navbar() {
 
       <div className="navbar-actions">
         <NavbarSearch />
+        <ThemeToggle />
 
         {/* While the session is restored, show neither, so nothing flickers */}
         {status === 'guest' && (
@@ -96,6 +98,40 @@ export default function Navbar() {
         )}
       </div>
     </header>
+  );
+}
+
+// Light / dark mode for every page (utils/theme.js): a sun in light mode, a moon in dark mode
+function ThemeToggle() {
+  const dark = useTheme() === 'dark';
+  return (
+    <button
+      type="button"
+      className="navbar-theme"
+      onClick={toggleTheme}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={dark ? 'Light mode' : 'Dark mode'}
+    >
+      {dark ? (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />
+        </svg>
+      ) : (
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      )}
+    </button>
   );
 }
 

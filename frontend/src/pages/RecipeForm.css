@@ -800,3 +800,21 @@
     margin: -8px 0;
   }
 }
+
+/* Character count under a field near its limit (components/CharCount.jsx) */
+.recipe-form-count {
+  margin: 0;
+  font-size: 12px;
+  color: var(--recipe-form-muted);
+  text-align: right;
+}
+
+.recipe-form-count.is-full {
+  font-weight: 600;
+  color: var(--recipe-form-error);
+}
+
+/* "Add step" at the 100-step limit: not busy, just not possible */
+.recipe-form-method .recipe-form-card-header .recipe-form-button:disabled {
+  cursor: not-allowed;
+}

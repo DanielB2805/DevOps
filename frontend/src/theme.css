@@ -1,0 +1,296 @@
+/* Dark mode for the whole app (utils/theme.js puts data-theme="dark" on <html>).
+   Every page keeps its own light colors as CSS variables; this file only swaps them, so the
+   page files stay untouched. The palette is the one of the Login page's dark mode.
+   New page or new hard-coded color? Add its dark value here. */
+
+:root[data-theme='dark'] {
+  --dm-bg: #1c1a17;
+  --dm-surface: #262320;
+  --dm-raised: #2f2b27; /* inputs, hover, skeletons */
+  --dm-border: #3d3831;
+  --dm-text: #f3eee4;
+  --dm-muted: #a8a193;
+  --dm-accent: #e8694a;
+  --dm-accent-hover: #f07a5c;
+  --dm-error: #ff9b85;
+  --dm-error-bg: #3a221b;
+  --dm-green: #33402a; /* the light green step numbers and notes */
+  --dm-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+
+  background: var(--dm-bg);
+}
+
+/* Pages without their own background (between page switches, overscroll) */
+:root[data-theme='dark'] body {
+  background: var(--dm-bg);
+  color: var(--dm-text);
+}
+
+/* Dark line icons (<img src="...svg">, stroke #272b23) would vanish on dark backgrounds */
+:root[data-theme='dark'] .recipe-detail-pill img,
+:root[data-theme='dark'] .recipe-form-button:not(.recipe-form-button-primary) img,
+:root[data-theme='dark'] .recipe-form-icon-button img,
+:root[data-theme='dark'] .recipe-form-photo-empty img {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ---------- Navbar ---------- */
+:root[data-theme='dark'] .navbar {
+  --nav-bg: var(--dm-bg);
+  --nav-accent: var(--dm-accent);
+  --nav-accent-hover: var(--dm-accent-hover);
+  --nav-text: var(--dm-text);
+  --nav-muted: var(--dm-muted);
+  --nav-border: var(--dm-border);
+}
+
+:root[data-theme='dark'] .navbar-search-input,
+:root[data-theme='dark'] .navbar-search-toggle,
+:root[data-theme='dark'] .navbar-theme {
+  background: var(--dm-surface);
+}
+
+:root[data-theme='dark'] .navbar-avatar {
+  background: var(--dm-raised);
+}
+
+/* ---------- Recipe cards ---------- */
+:root[data-theme='dark'] .recipe-card {
+  --recipe-card-bg: var(--dm-surface);
+  --recipe-card-shadow: var(--dm-shadow);
+  --recipe-card-accent: var(--dm-accent);
+  --recipe-card-title: var(--dm-text);
+  --recipe-card-muted: var(--dm-muted);
+  --recipe-card-placeholder-bg: var(--dm-raised);
+}
+
+/* The heart keeps its light circle: it sits on the photo, like the Draft badge */
+
+/* ---------- Recipe lists (Discover, all recipes) ---------- */
+:root[data-theme='dark'] .recipe-list-page {
+  --recipe-list-bg: var(--dm-bg);
+  --recipe-list-accent: var(--dm-accent);
+  --recipe-list-accent-hover: var(--dm-accent-hover);
+  --recipe-list-title: var(--dm-text);
+  --recipe-list-title-color: var(--dm-text);
+  --recipe-list-muted: var(--dm-muted);
+  --recipe-list-skeleton: var(--dm-raised);
+  --recipe-list-skeleton-shine: var(--dm-surface);
+  --recipe-list-border: var(--dm-border);
+  --recipe-list-surface: var(--dm-surface);
+  color: var(--dm-text);
+}
+
+:root[data-theme='dark'] .recipe-list-chip:hover {
+  border-color: var(--dm-text);
+}
+
+:root[data-theme='dark'] .recipe-list-chip.is-active {
+  color: var(--dm-bg);
+  background: var(--dm-text);
+  border-color: var(--dm-text);
+}
+
+:root[data-theme='dark'] .recipe-list-menu-panel {
+  box-shadow: var(--dm-shadow);
+}
+
+:root[data-theme='dark'] .recipe-list-menu-option {
+  color: var(--dm-text);
+}
+
+:root[data-theme='dark'] .recipe-list-menu-option:hover {
+  background: var(--dm-raised);
+}
+
+:root[data-theme='dark'] .recipe-list-more-error {
+  color: var(--dm-error);
+}
+
+/* ---------- Recipe page ---------- */
+:root[data-theme='dark'] .recipe-detail-page {
+  --recipe-detail-bg: var(--dm-bg);
+  --recipe-detail-surface: var(--dm-surface);
+  --recipe-detail-border: var(--dm-border);
+  --recipe-detail-text: var(--dm-text);
+  --recipe-detail-muted: var(--dm-muted);
+  --recipe-detail-accent: var(--dm-accent);
+  --recipe-detail-accent-hover: var(--dm-accent-hover);
+  --recipe-detail-green: var(--dm-green);
+  --recipe-detail-note-label: var(--dm-accent-hover);
+  --recipe-detail-shadow: var(--dm-shadow);
+}
+
+/* The ingredient checkboxes are white boxes: a little dimmer */
+:root[data-theme='dark'] .recipe-detail-ingredient img {
+  filter: brightness(0.85);
+}
+
+/* ---------- Recipe form (new / edit) ---------- */
+:root[data-theme='dark'] .recipe-form-page {
+  --recipe-form-bg: var(--dm-bg);
+  --recipe-form-surface: var(--dm-surface);
+  --recipe-form-border: var(--dm-border);
+  --recipe-form-text: var(--dm-text);
+  --recipe-form-muted: var(--dm-muted);
+  --recipe-form-accent: var(--dm-accent);
+  --recipe-form-accent-hover: var(--dm-accent-hover);
+  --recipe-form-error: var(--dm-error);
+  --recipe-form-shadow: var(--dm-shadow);
+}
+
+/* These fields are white in light mode (the others use the surface color) */
+:root[data-theme='dark'] .recipe-form-ingredient-fields input,
+:root[data-theme='dark'] .recipe-form-ingredient-fields select,
+:root[data-theme='dark'] .recipe-form-step-fields input,
+:root[data-theme='dark'] .recipe-form-step-fields textarea {
+  background: var(--dm-raised);
+}
+
+/* Selected chips are filled with the text color, which is light now: dark text on top */
+:root[data-theme='dark'] .recipe-form-chip.is-selected {
+  color: var(--dm-bg);
+}
+
+:root[data-theme='dark'] .recipe-form-alert {
+  background: var(--dm-error-bg);
+}
+
+:root[data-theme='dark'] .recipe-form-step-number {
+  background: var(--dm-green);
+}
+
+:root[data-theme='dark'] .recipe-form-icon-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme='dark'] .recipe-form-stickybar {
+  box-shadow: var(--dm-shadow);
+}
+
+/* ---------- Profile ---------- */
+:root[data-theme='dark'] .profile-layout {
+  --profile-bg: var(--dm-bg);
+  --profile-accent: var(--dm-accent);
+  --profile-accent-hover: var(--dm-accent-hover);
+  --profile-text: var(--dm-text);
+  --profile-muted: var(--dm-muted);
+  --profile-border: var(--dm-border);
+  --profile-surface: var(--dm-surface);
+  --profile-cover: #4a4237;
+}
+
+:root[data-theme='dark'] .profile-avatar {
+  background: var(--dm-raised);
+  border-color: var(--dm-bg);
+}
+
+:root[data-theme='dark'] .profile-avatar-camera {
+  border-color: var(--dm-bg);
+}
+
+:root[data-theme='dark'] .profile-card {
+  box-shadow: var(--dm-shadow);
+}
+
+:root[data-theme='dark'] .profile-card-action-danger:hover {
+  color: var(--dm-error);
+  border-color: var(--dm-error);
+}
+
+:root[data-theme='dark'] .profile-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--dm-raised) 25%,
+    var(--dm-surface) 50%,
+    var(--dm-raised) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* "Edit profile" / "Following" on the cover photo: a dark pill instead of a white one */
+:root[data-theme='dark'] .profile-button-light {
+  color: var(--dm-text);
+  background: var(--dm-surface);
+}
+
+:root[data-theme='dark'] .profile-button-light:hover {
+  background: var(--dm-raised);
+}
+
+/* ---------- Edit profile ---------- */
+:root[data-theme='dark'] .settings-layout {
+  --settings-bg: var(--dm-bg);
+  --settings-surface: var(--dm-surface);
+  --settings-input-bg: var(--dm-raised);
+  --settings-border: var(--dm-border);
+  --settings-text: var(--dm-text);
+  --settings-muted: var(--dm-muted);
+  --settings-accent: var(--dm-accent);
+  --settings-accent-hover: var(--dm-accent-hover);
+  --settings-cover: #4a4237;
+  --settings-error: var(--dm-error);
+  --settings-success: #a9c97a;
+}
+
+:root[data-theme='dark'] .settings-image-preview {
+  background: var(--dm-raised);
+}
+
+/* ---------- Dialogs (delete, followers) ---------- */
+:root[data-theme='dark'] .confirm-dialog {
+  --confirm-surface: var(--dm-surface);
+  --confirm-border: var(--dm-border);
+  --confirm-text: var(--dm-text);
+  --confirm-muted: var(--dm-muted);
+  --confirm-accent: var(--dm-accent);
+  --confirm-danger: #d9534a;
+}
+
+:root[data-theme='dark'] .user-list-dialog {
+  --user-list-surface: var(--dm-surface);
+  --user-list-border: var(--dm-border);
+  --user-list-text: var(--dm-text);
+  --user-list-muted: var(--dm-muted);
+  --user-list-accent: var(--dm-accent);
+}
+
+:root[data-theme='dark'] .confirm-dialog,
+:root[data-theme='dark'] .user-list-dialog {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='dark'] .confirm-dialog::backdrop,
+:root[data-theme='dark'] .user-list-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='dark'] .user-list-close:hover,
+:root[data-theme='dark'] .user-list-item:hover,
+:root[data-theme='dark'] .user-list-item:focus-visible {
+  background: var(--dm-raised);
+}
+
+:root[data-theme='dark'] .user-list-avatar {
+  background: var(--dm-raised);
+}
+
+/* ---------- 404 ---------- */
+:root[data-theme='dark'] .notfound-page {
+  color: var(--dm-text);
+  background: var(--dm-bg);
+}
+
+:root[data-theme='dark'] .notfound-card {
+  background: var(--dm-surface);
+  border-color: var(--dm-border);
+}
+
+:root[data-theme='dark'] .notfound-eyebrow,
+:root[data-theme='dark'] .notfound-link {
+  color: var(--dm-accent);
+}
+
+:root[data-theme='dark'] .notfound-text {
+  color: var(--dm-muted);
+}

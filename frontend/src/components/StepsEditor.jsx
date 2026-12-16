@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { emptyStep } from '../utils/stepsForm';
+import { emptyStep, MAX_STEP_DESCRIPTION, MAX_STEP_TITLE, MAX_STEPS } from '../utils/stepsForm';
+import CharCount from './CharCount';
 import plusIcon from '../assets/icons/plus.svg';
 import trashIcon from '../assets/icons/trash.svg';
 
@@ -13,7 +14,10 @@ export default function StepsEditor({ steps, setSteps, onStepChange, stepErrors,
     setSteps((current) => current.map((s) => (s.key === key ? { ...s, [field]: value } : s)));
   };
 
+  const full = steps.length >= MAX_STEPS; // the backend takes at most 100 steps
+
   const addStep = () => {
+    if (full) return;
     const step = emptyStep();
     setFocusKey(step.key);
     setSteps((current) => [...current, step]);
@@ -41,9 +45,19 @@ export default function StepsEditor({ steps, setSteps, onStepChange, stepErrors,
       <div className="recipe-form-card-header">
         <div>
           <h2 id="method-title">Method</h2>
-          <p className="recipe-form-card-hint">Keep each step clear, useful and easy to scan.</p>
+          <p className="recipe-form-card-hint">
+            {full
+              ? `That’s the maximum of ${MAX_STEPS} steps.`
+              : 'Keep each step clear, useful and easy to scan.'}
+          </p>
         </div>
-        <button type="button" className="recipe-form-button" onClick={addStep}>
+        <button
+          type="button"
+          className="recipe-form-button"
+          onClick={addStep}
+          disabled={full}
+          title={full ? `A recipe can have at most ${MAX_STEPS} steps` : undefined}
+        >
           <img src={plusIcon} width="17" height="17" alt="" />
           Add step
         </button>
@@ -65,19 +79,21 @@ export default function StepsEditor({ steps, setSteps, onStepChange, stepErrors,
                   value={step.title}
                   onChange={(e) => updateStep(step.key, 'title', e.target.value)}
                   placeholder="Step title (optional)"
-                  maxLength={150}
+                  maxLength={MAX_STEP_TITLE}
                   aria-label={`Title of ${label}`}
                   autoFocus={focusKey === step.key}
                 />
+                <CharCount value={step.title} max={MAX_STEP_TITLE} label="Title" />
                 <textarea
                   className={errors.description ? 'has-error' : ''}
                   rows={2}
                   value={step.description}
                   onChange={(e) => updateStep(step.key, 'description', e.target.value)}
                   placeholder="What happens in this step?"
-                  maxLength={2000}
+                  maxLength={MAX_STEP_DESCRIPTION}
                   aria-label={`Description of ${label}`}
                 />
+                <CharCount value={step.description} max={MAX_STEP_DESCRIPTION} />
                 {(errors.title || errors.description) && (
                   <p className="recipe-form-error">
                     {[errors.title, errors.description].filter(Boolean).join(' · ')}

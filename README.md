@@ -2,6 +2,13 @@
 
 This repository contains the DevOps application frontend and backend.
 
+## Live demo
+
+- Website: https://mahlzeit-sigma.vercel.app
+- API health check: https://mahlzeit-api.onrender.com/api/health
+
+The backend runs on Render's free plan and sleeps after 15 minutes without visitors, so the first page load can take about a minute.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 24 or later (the backend loads the generated Prisma client as TypeScript, which older versions can't run). Check with `node -v`; with nvm: `nvm install 24`
